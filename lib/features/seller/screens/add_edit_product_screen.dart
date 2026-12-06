@@ -1,21 +1,147 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/product.dart';
+import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/mock/mock_categories.dart';
 
-class AddEditProductScreen extends StatefulWidget {
-  const AddEditProductScreen({super.key});
+class AddEditProductScreen extends ConsumerStatefulWidget {
+  final String? productId;
+
+  const AddEditProductScreen({super.key, this.productId});
 
   @override
-  State<AddEditProductScreen> createState() => _AddEditProductScreenState();
+  ConsumerState<AddEditProductScreen> createState() => _AddEditProductScreenState();
 }
 
-class _AddEditProductScreenState extends State<AddEditProductScreen> {
+class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   final _formKey = GlobalKey<FormState>();
-  String _selectedCategory = 'Moda';
+  final _nameController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _originalPriceController = TextEditingController();
+  final _stockController = TextEditingController();
+  String _selectedCategoryId = '1';
+  bool _isLoading = false;
+  bool _initialized = false;
+
+  bool get isEditing => widget.productId != null;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    _priceController.dispose();
+    _originalPriceController.dispose();
+    _stockController.dispose();
+    super.dispose();
+  }
+
+  void _initFromProduct(Product product) {
+    if (_initialized) return;
+    _initialized = true;
+    _nameController.text = product.name;
+    _descriptionController.text = product.description;
+    _priceController.text = product.price.toStringAsFixed(0);
+    if (product.originalPrice != null) {
+      _originalPriceController.text = product.originalPrice!.toStringAsFixed(0);
+    }
+    _stockController.text = product.stock.toString();
+    _selectedCategoryId = product.categoryId;
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final actions = ref.read(productActionsProvider);
+      final price = double.parse(_priceController.text);
+      final originalPrice = _originalPriceController.text.isNotEmpty
+          ? double.parse(_originalPriceController.text)
+          : null;
+      final stock = int.tryParse(_stockController.text) ?? 0;
+
+      if (isEditing) {
+        final existing = await ref.read(productRepositoryProvider).getById(widget.productId!);
+        if (existing == null) throw Exception('Produto não encontrado');
+
+        await actions.updateProduct(existing.copyWith(
+          name: _nameController.text,
+          description: _descriptionController.text,
+          price: price,
+          originalPrice: originalPrice,
+          categoryId: _selectedCategoryId,
+          stock: stock,
+        ));
+      } else {
+        await actions.addProduct(Product(
+          id: '',
+          name: _nameController.text,
+          description: _descriptionController.text,
+          price: price,
+          originalPrice: originalPrice,
+          imageUrls: ['https://picsum.photos/seed/${DateTime.now().millisecondsSinceEpoch}/400/400'],
+          categoryId: _selectedCategoryId,
+          sellerId: '',
+          sellerName: '',
+          stock: stock,
+          createdAt: DateTime.now(),
+        ));
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(isEditing ? 'Produto actualizado!' : 'Produto adicionado!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isEditing) {
+      final productAsync = ref.watch(productDetailProvider(widget.productId!));
+      return productAsync.when(
+        loading: () => Scaffold(
+          appBar: AppBar(title: const Text('Editar Produto')),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (e, _) => Scaffold(
+          appBar: AppBar(title: const Text('Editar Produto')),
+          body: Center(child: Text('Erro: $e')),
+        ),
+        data: (product) {
+          if (product == null) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Editar Produto')),
+              body: const Center(child: Text('Produto não encontrado')),
+            );
+          }
+          _initFromProduct(product);
+          return _buildForm();
+        },
+      );
+    }
+    return _buildForm();
+  }
+
+  Widget _buildForm() {
     return Scaffold(
-      appBar: AppBar(title: const Text('Novo Produto')),
+      appBar: AppBar(title: Text(isEditing ? 'Editar Produto' : 'Novo Produto')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -43,6 +169,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               ),
               const SizedBox(height: 20),
               TextFormField(
+                controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Nome do Produto',
                   hintText: 'Ex: Ténis Esportivos Nike',
@@ -51,6 +178,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               ),
               const SizedBox(height: 14),
               TextFormField(
+                controller: _descriptionController,
                 decoration: const InputDecoration(
                   labelText: 'Descrição',
                   hintText: 'Descreva o seu produto...',
@@ -62,6 +190,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                 children: [
                   Expanded(
                     child: TextFormField(
+                      controller: _priceController,
                       decoration: const InputDecoration(
                         labelText: 'Preço (MT)',
                         prefixText: 'MT ',
@@ -73,6 +202,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: TextFormField(
+                      controller: _originalPriceController,
                       decoration: const InputDecoration(
                         labelText: 'Preço Original (MT)',
                         prefixText: 'MT ',
@@ -84,6 +214,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               ),
               const SizedBox(height: 14),
               TextFormField(
+                controller: _stockController,
                 decoration: const InputDecoration(
                   labelText: 'Stock disponível',
                 ),
@@ -91,12 +222,13 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                value: _selectedCategoryId,
                 decoration: const InputDecoration(labelText: 'Categoria'),
-                items: ['Moda', 'Eletrónicos', 'Casa', 'Beleza', 'Desporto', 'Alimentação']
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                items: mockCategories
+                    .where((c) => c.id != '8')
+                    .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
                     .toList(),
-                onChanged: (v) => setState(() => _selectedCategory = v!),
+                onChanged: (v) => setState(() => _selectedCategoryId = v!),
               ),
               const SizedBox(height: 20),
               Container(
@@ -122,18 +254,14 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Produto adicionado com sucesso!'),
-                          backgroundColor: AppColors.success,
-                        ),
-                      );
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text('Publicar Produto'),
+                  onPressed: _isLoading ? null : _save,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text(isEditing ? 'Guardar Alterações' : 'Publicar Produto'),
                 ),
               ),
             ],

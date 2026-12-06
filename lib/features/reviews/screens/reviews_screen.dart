@@ -1,0 +1,307 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/review_provider.dart';
+import '../../../core/models/review.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/rating_stars.dart';
+
+class ReviewsScreen extends ConsumerWidget {
+  final String productId;
+  final String productName;
+
+  const ReviewsScreen({super.key, required this.productId, required this.productName});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reviewsAsync = ref.watch(productReviewsProvider(productId));
+    final summaryAsync = ref.watch(reviewSummaryProvider(productId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Avaliações - $productName')),
+      body: reviewsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Erro: $e')),
+        data: (reviews) {
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: summaryAsync.when(
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, __) => const SizedBox.shrink(),
+                  data: (summary) => _ReviewSummaryCard(summary: summary),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      Text('${reviews.length} avaliações', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: () => _showAddReviewDialog(context, ref),
+                        icon: const Icon(Icons.rate_review_outlined, size: 18),
+                        label: const Text('Avaliar'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => _ReviewCard(review: reviews[index], productId: productId),
+                  childCount: reviews.length,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _showAddReviewDialog(BuildContext context, WidgetRef ref) {
+    double rating = 5;
+    final commentController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Avaliar Produto', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (i) {
+                  return IconButton(
+                    icon: Icon(
+                      i < rating ? Icons.star : Icons.star_border,
+                      color: AppColors.rating,
+                      size: 36,
+                    ),
+                    onPressed: () => setState(() => rating = (i + 1).toDouble()),
+                  );
+                }),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: commentController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Escreva a sua avaliação...',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () async {
+                    if (commentController.text.trim().isEmpty) return;
+                    await ref.read(reviewActionsProvider).addReview(
+                      productId: productId,
+                      rating: rating,
+                      comment: commentController.text.trim(),
+                    );
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Avaliação enviada com sucesso!')),
+                      );
+                    }
+                  },
+                  child: const Text('Enviar Avaliação'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewSummaryCard extends StatelessWidget {
+  final ReviewSummary summary;
+
+  const _ReviewSummaryCard({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              Text(summary.averageRating.toStringAsFixed(1),
+                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              RatingStars(rating: summary.averageRating),
+              Text('${summary.totalReviews} avaliações', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ],
+          ),
+          const SizedBox(width: 24),
+          Expanded(
+            child: Column(
+              children: [5, 4, 3, 2, 1].map((star) {
+                final count = summary.distribution[star] ?? 0;
+                final percent = summary.totalReviews > 0 ? count / summary.totalReviews : 0.0;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Text('$star', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      const Icon(Icons.star, size: 12, color: AppColors.rating),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: percent,
+                          backgroundColor: AppColors.border,
+                          color: AppColors.rating,
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(width: 24, child: Text('$count', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends ConsumerWidget {
+  final Review review;
+  final String productId;
+
+  const _ReviewCard({required this.review, required this.productId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.primarySurface,
+                child: Text(review.userName.substring(0, 1),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(review.userName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        if (review.isVerifiedPurchase) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text('Compra verificada',
+                                style: TextStyle(fontSize: 9, color: AppColors.success, fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        RatingStars(rating: review.rating, size: 14),
+                        const SizedBox(width: 8),
+                        Text(_timeAgo(review.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(review.comment, style: const TextStyle(fontSize: 13, height: 1.4)),
+          if (review.sellerReply != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.store, size: 14, color: AppColors.primary),
+                      SizedBox(width: 4),
+                      Text('Resposta do Vendedor', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(review.sellerReply!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              InkWell(
+                onTap: () {
+                  ref.read(reviewActionsProvider).markHelpful(review.id, productId);
+                },
+                child: Row(
+                  children: [
+                    const Icon(Icons.thumb_up_outlined, size: 14, color: AppColors.textHint),
+                    const SizedBox(width: 4),
+                    Text('Útil (${review.helpfulCount})', style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _timeAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inDays > 30) return 'Há ${(diff.inDays / 30).floor()} meses';
+    if (diff.inDays > 0) return 'Há ${diff.inDays} dias';
+    if (diff.inHours > 0) return 'Há ${diff.inHours}h';
+    return 'Agora';
+  }
+}

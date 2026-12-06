@@ -1,114 +1,137 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
-class SellerFinanceScreen extends StatelessWidget {
+class SellerFinanceScreen extends ConsumerWidget {
   const SellerFinanceScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ordersAsync = ref.watch(sellerOrdersProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Finanças')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    'Saldo Disponível',
-                    style: TextStyle(fontSize: 14, color: Colors.white70),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '38.930 MT',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.primary,
-                    ),
-                    child: const Text('Pedir Levantamento'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
+      body: ordersAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Erro: $e')),
+        data: (orders) {
+          final totalSales = orders.fold<double>(0, (s, o) => s + o.totalAmount);
+          final commission = totalSales * 0.15;
+          final balance = totalSales - commission;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _InfoCard(
-                    label: 'Total Vendas',
-                    value: '45.800 MT',
-                    icon: Icons.arrow_upward,
-                    color: AppColors.success,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primary, AppColors.primaryDark],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Saldo Disponível',
+                        style: TextStyle(fontSize: 14, color: Colors.white70),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${balance.toStringAsFixed(0)} MT',
+                        style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Funcionalidade de levantamento em breve!'),
+                              backgroundColor: AppColors.primary,
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.primary,
+                        ),
+                        child: const Text('Pedir Levantamento'),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _InfoCard(
-                    label: 'Comissão (15%)',
-                    value: '6.870 MT',
-                    icon: Icons.percent,
-                    color: AppColors.warning,
-                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _InfoCard(
+                        label: 'Total Vendas',
+                        value: '${totalSales.toStringAsFixed(0)} MT',
+                        icon: Icons.arrow_upward,
+                        color: AppColors.success,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _InfoCard(
+                        label: 'Comissão (15%)',
+                        value: '${commission.toStringAsFixed(0)} MT',
+                        icon: Icons.percent,
+                        color: AppColors.warning,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Extrato Recente',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 12),
+                ...orders.take(5).expand((order) => [
+                      _TransactionItem(
+                        title: 'Venda #${order.orderNumber}',
+                        subtitle: order.items.map((i) => i.productName).join(', '),
+                        amount: '+${order.totalAmount.toStringAsFixed(0)} MT',
+                        date: _formatDate(order.createdAt),
+                        isCredit: true,
+                      ),
+                      _TransactionItem(
+                        title: 'Comissão BANCA',
+                        subtitle: 'Pedido #${order.orderNumber}',
+                        amount: '-${(order.totalAmount * 0.15).toStringAsFixed(0)} MT',
+                        date: _formatDate(order.createdAt),
+                        isCredit: false,
+                      ),
+                    ]),
               ],
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Extrato Recente',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            _TransactionItem(
-              title: 'Venda #BANCA12345',
-              subtitle: 'Ténis Esportivos',
-              amount: '+1.274 MT',
-              date: 'Hoje, 14:30',
-              isCredit: true,
-            ),
-            _TransactionItem(
-              title: 'Comissão BANCA',
-              subtitle: 'Pedido #BANCA12345',
-              amount: '-225 MT',
-              date: 'Hoje, 14:30',
-              isCredit: false,
-            ),
-            _TransactionItem(
-              title: 'Venda #BANCA12340',
-              subtitle: 'Smartphone Galaxy A15',
-              amount: '+11.049 MT',
-              date: 'Ontem, 10:15',
-              isCredit: true,
-            ),
-            _TransactionItem(
-              title: 'Levantamento M-Pesa',
-              subtitle: 'Para +258 84 ***567',
-              amount: '-20.000 MT',
-              date: '03 Dez, 09:00',
-              isCredit: false,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
+  }
+
+  String _formatDate(DateTime date) {
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inDays == 0) return 'Hoje';
+    if (diff.inDays == 1) return 'Ontem';
+    return '${date.day.toString().padLeft(2, '0')} ${_monthName(date.month)}';
+  }
+
+  String _monthName(int month) {
+    const months = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+        'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    return months[month];
   }
 }
 
@@ -197,7 +220,12 @@ class _TransactionItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),

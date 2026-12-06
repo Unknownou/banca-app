@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/notification_provider.dart';
+import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/category_chip.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/store_card.dart';
 import '../../../data/mock/mock_categories.dart';
-import '../../../data/mock/mock_products.dart';
 import '../../../data/mock/mock_stores.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final screenWidth = MediaQuery.of(context).size.width;
     final crossAxisCount = screenWidth > 600 ? 3 : 2;
+    final unreadCount = ref.watch(unreadCountProvider);
+    final productsAsync = ref.watch(productsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -59,9 +63,14 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const Spacer(),
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () => context.push('/notifications'),
                           icon: Badge(
-                            label: const Text('2'),
+                            label: unreadCount.when(
+                              data: (c) => c > 0 ? Text('$c') : null,
+                              loading: () => null,
+                              error: (_, __) => null,
+                            ),
+                            isLabelVisible: unreadCount.valueOrNull != null && unreadCount.valueOrNull! > 0,
                             child: const Icon(Icons.notifications_outlined),
                           ),
                         ),
@@ -170,24 +179,35 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  childAspectRatio: 0.62,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final product = mockProducts[index];
-                    return ProductCard(
-                      product: product,
-                      onTap: () => context.push('/product/${product.id}'),
-                    );
-                  },
-                  childCount: 4,
+            productsAsync.when(
+              loading: () => const SliverToBoxAdapter(
+                child: Center(child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+                )),
+              ),
+              error: (e, _) => SliverToBoxAdapter(
+                child: Center(child: Text('Erro: $e')),
+              ),
+              data: (products) => SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    childAspectRatio: 0.62,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final product = products[index];
+                      return ProductCard(
+                        product: product,
+                        onTap: () => context.push('/product/${product.id}'),
+                      );
+                    },
+                    childCount: products.length > 4 ? 4 : products.length,
+                  ),
                 ),
               ),
             ),
@@ -227,24 +247,28 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 260,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: mockProducts.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final product = mockProducts[index];
-                    return SizedBox(
-                      width: 160,
-                      child: ProductCard(
-                        product: product,
-                        onTap: () => context.push('/product/${product.id}'),
-                      ),
-                    );
-                  },
+            productsAsync.when(
+              loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              data: (products) => SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 260,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: products.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      return SizedBox(
+                        width: 160,
+                        child: ProductCard(
+                          product: product,
+                          onTap: () => context.push('/product/${product.id}'),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -259,24 +283,28 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 260,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: mockProducts.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final product = mockProducts[mockProducts.length - 1 - index];
-                    return SizedBox(
-                      width: 160,
-                      child: ProductCard(
-                        product: product,
-                        onTap: () => context.push('/product/${product.id}'),
-                      ),
-                    );
-                  },
+            productsAsync.when(
+              loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              data: (products) => SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 260,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: products.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final product = products[products.length - 1 - index];
+                      return SizedBox(
+                        width: 160,
+                        child: ProductCard(
+                          product: product,
+                          onTap: () => context.push('/product/${product.id}'),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

@@ -17,6 +17,7 @@ class Product {
   final String deliveryCity;
   final List<ProductVariant> variants;
   final DateTime createdAt;
+  final bool isActive;
 
   const Product({
     required this.id,
@@ -37,6 +38,7 @@ class Product {
     this.deliveryCity = 'Maputo',
     this.variants = const [],
     required this.createdAt,
+    this.isActive = true,
   });
 
   int? get discountPercent {
@@ -47,6 +49,50 @@ class Product {
   String get formattedPrice => '${price.toStringAsFixed(0)} MT';
   String get formattedOriginalPrice =>
       originalPrice != null ? '${originalPrice!.toStringAsFixed(0)} MT' : '';
+
+  Product copyWith({
+    String? id,
+    String? name,
+    String? description,
+    double? price,
+    double? originalPrice,
+    List<String>? imageUrls,
+    String? categoryId,
+    String? sellerId,
+    String? sellerName,
+    bool? sellerVerified,
+    double? rating,
+    int? reviewCount,
+    int? stock,
+    int? deliveryDaysMin,
+    int? deliveryDaysMax,
+    String? deliveryCity,
+    List<ProductVariant>? variants,
+    DateTime? createdAt,
+    bool? isActive,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      price: price ?? this.price,
+      originalPrice: originalPrice ?? this.originalPrice,
+      imageUrls: imageUrls ?? this.imageUrls,
+      categoryId: categoryId ?? this.categoryId,
+      sellerId: sellerId ?? this.sellerId,
+      sellerName: sellerName ?? this.sellerName,
+      sellerVerified: sellerVerified ?? this.sellerVerified,
+      rating: rating ?? this.rating,
+      reviewCount: reviewCount ?? this.reviewCount,
+      stock: stock ?? this.stock,
+      deliveryDaysMin: deliveryDaysMin ?? this.deliveryDaysMin,
+      deliveryDaysMax: deliveryDaysMax ?? this.deliveryDaysMax,
+      deliveryCity: deliveryCity ?? this.deliveryCity,
+      variants: variants ?? this.variants,
+      createdAt: createdAt ?? this.createdAt,
+      isActive: isActive ?? this.isActive,
+    );
+  }
 }
 
 class ProductVariant {

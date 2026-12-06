@@ -1,52 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/order.dart';
+import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
-class SellerOrdersScreen extends StatelessWidget {
+class SellerOrdersScreen extends ConsumerWidget {
   const SellerOrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Pedidos Recebidos'),
-          bottom: const TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: 'Novos (3)'),
-              Tab(text: 'Preparação'),
-              Tab(text: 'Enviados'),
-              Tab(text: 'Concluídos'),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            _OrdersList(orders: _mockSellerOrders.where((o) => o['status'] == 'new').toList()),
-            _OrdersList(orders: _mockSellerOrders.where((o) => o['status'] == 'preparing').toList()),
-            _OrdersList(orders: _mockSellerOrders.where((o) => o['status'] == 'shipped').toList()),
-            _OrdersList(orders: _mockSellerOrders.where((o) => o['status'] == 'done').toList()),
-          ],
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ordersAsync = ref.watch(sellerOrdersProvider);
+
+    return ordersAsync.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Pedidos Recebidos')),
+        body: const Center(child: CircularProgressIndicator()),
       ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Pedidos Recebidos')),
+        body: Center(child: Text('Erro: $e')),
+      ),
+      data: (orders) {
+        final pending = orders.where((o) =>
+            o.status == OrderStatus.pending || o.status == OrderStatus.confirmed).toList();
+        final preparing = orders.where((o) => o.status == OrderStatus.preparing).toList();
+        final shipped = orders.where((o) => o.status == OrderStatus.inTransit).toList();
+        final done = orders.where((o) => o.status == OrderStatus.delivered).toList();
+
+        return DefaultTabController(
+          length: 4,
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Pedidos Recebidos'),
+              bottom: TabBar(
+                isScrollable: true,
+                tabs: [
+                  Tab(text: 'Novos (${pending.length})'),
+                  Tab(text: 'Preparação (${preparing.length})'),
+                  Tab(text: 'Enviados (${shipped.length})'),
+                  Tab(text: 'Concluídos (${done.length})'),
+                ],
+              ),
+            ),
+            body: TabBarView(
+              children: [
+                _OrdersList(orders: pending, ref: ref),
+                _OrdersList(orders: preparing, ref: ref),
+                _OrdersList(orders: shipped, ref: ref),
+                _OrdersList(orders: done, ref: ref),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-final _mockSellerOrders = [
-  {'id': '1', 'number': 'BANCA12345', 'customer': 'Maria Silva', 'product': 'Ténis Esportivos', 'total': '1.499 MT', 'status': 'new', 'time': 'Há 10 min'},
-  {'id': '2', 'number': 'BANCA12346', 'customer': 'Pedro Nunes', 'product': 'Mala Feminina', 'total': '1.999 MT', 'status': 'new', 'time': 'Há 25 min'},
-  {'id': '3', 'number': 'BANCA12347', 'customer': 'Ana Costa', 'product': 'Fones Bluetooth', 'total': '2.499 MT', 'status': 'new', 'time': 'Há 1 hora'},
-  {'id': '4', 'number': 'BANCA12340', 'customer': 'Carlos Matos', 'product': 'Smartphone Galaxy A15', 'total': '12.999 MT', 'status': 'preparing', 'time': 'Ontem'},
-  {'id': '5', 'number': 'BANCA12338', 'customer': 'Luísa Tembe', 'product': 'Conjunto de Panelas', 'total': '4.999 MT', 'status': 'shipped', 'time': '2 dias'},
-  {'id': '6', 'number': 'BANCA12330', 'customer': 'João Macamo', 'product': 'Creme Hidratante', 'total': '599 MT', 'status': 'done', 'time': '5 dias'},
-];
-
 class _OrdersList extends StatelessWidget {
-  final List<Map<String, String>> orders;
+  final List<Order> orders;
+  final WidgetRef ref;
 
-  const _OrdersList({required this.orders});
+  const _OrdersList({required this.orders, required this.ref});
+
+  String _timeAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inMinutes < 60) return 'Há ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'Há ${diff.inHours}h';
+    if (diff.inDays < 7) return 'Há ${diff.inDays} dias';
+    return '${date.day}/${date.month}/${date.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,50 +101,37 @@ class _OrdersList extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '#${order['number']}',
+                    '#${order.orderNumber}',
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   Text(
-                    order['time']!,
+                    _timeAgo(order.createdAt),
                     style: const TextStyle(fontSize: 12, color: AppColors.textHint),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(order['customer']!, style: const TextStyle(fontSize: 14)),
+              Text('Comprador: ${order.buyerId}', style: const TextStyle(fontSize: 14)),
               const SizedBox(height: 4),
-              Text(
-                order['product']!,
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
+              ...order.items.map((item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      '${item.productName} × ${item.quantity}',
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                  )),
               const Divider(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    order['total']!,
+                    order.formattedGrandTotal,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
                   ),
-                  if (order['status'] == 'new')
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 13),
-                      ),
-                      child: const Text('Aceitar'),
-                    ),
-                  if (order['status'] == 'preparing')
-                    OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      ),
-                      child: const Text('Marcar Enviado'),
-                    ),
+                  _buildActionButton(context, order),
                 ],
               ),
             ],
@@ -129,5 +139,99 @@ class _OrdersList extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _buildActionButton(BuildContext context, Order order) {
+    switch (order.status) {
+      case OrderStatus.pending:
+        return ElevatedButton(
+          onPressed: () => _updateStatus(
+            context, order.id, OrderStatus.confirmed, 'Pedido aceite',
+          ),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            textStyle: const TextStyle(fontSize: 13),
+          ),
+          child: const Text('Aceitar'),
+        );
+      case OrderStatus.confirmed:
+        return ElevatedButton(
+          onPressed: () => _updateStatus(
+            context, order.id, OrderStatus.preparing, 'Em preparação',
+          ),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            textStyle: const TextStyle(fontSize: 13),
+          ),
+          child: const Text('Preparar'),
+        );
+      case OrderStatus.preparing:
+        return OutlinedButton(
+          onPressed: () => _updateStatus(
+            context, order.id, OrderStatus.inTransit, 'Enviado',
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+          child: const Text('Marcar Enviado'),
+        );
+      case OrderStatus.inTransit:
+        return OutlinedButton(
+          onPressed: () => _updateStatus(
+            context, order.id, OrderStatus.delivered, 'Entregue ao cliente',
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+          child: const Text('Confirmar Entrega'),
+        );
+      case OrderStatus.delivered:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.success.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Text(
+            'Concluído',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success),
+          ),
+        );
+      case OrderStatus.cancelled:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.error.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Text(
+            'Cancelado',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.error),
+          ),
+        );
+    }
+  }
+
+  Future<void> _updateStatus(
+    BuildContext context, String orderId, OrderStatus status, String description,
+  ) async {
+    try {
+      final actions = ref.read(orderActionsProvider);
+      await actions.updateOrderStatus(orderId, status, description: description);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Pedido actualizado: ${status.label}'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    }
   }
 }

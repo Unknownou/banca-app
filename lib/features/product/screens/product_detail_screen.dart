@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/models/product.dart';
 import '../../../core/providers/cart_provider.dart';
+import '../../../core/providers/product_provider.dart';
+import '../../../core/providers/review_provider.dart';
+import '../../../core/providers/wishlist_provider.dart';
+import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/chat_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/rating_stars.dart';
-import '../../../data/mock/mock_products.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -22,242 +25,374 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
   int _currentImage = 0;
 
-  Product get _product =>
-      mockProducts.firstWhere((p) => p.id == widget.productId);
-
   @override
   Widget build(BuildContext context) {
-    final product = _product;
+    final productAsync = ref.watch(productDetailProvider(widget.productId));
+    final isWishlisted = ref.watch(isWishlistedProvider(widget.productId));
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.share_outlined)),
-          IconButton(
-              onPressed: () {},
-              icon: const Icon(Icons.favorite_outline)),
-        ],
+    return productAsync.when(
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 320,
-              child: PageView.builder(
-                itemCount: product.imageUrls.length,
-                onPageChanged: (i) => setState(() => _currentImage = i),
-                itemBuilder: (context, index) {
-                  return Container(
-                    color: AppColors.surfaceVariant,
-                    child: Image.network(
-                      product.imageUrls[index],
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Center(
-                        child: Icon(Icons.image, size: 64, color: AppColors.textHint),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            if (product.imageUrls.length > 1)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    product.imageUrls.length,
-                    (i) => Container(
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == _currentImage
-                            ? AppColors.primary
-                            : AppColors.border,
-                      ),
-                    ),
-                  ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text('Erro: $e')),
+      ),
+      data: (product) {
+        if (product == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: Text('Produto não encontrado')),
+          );
+        }
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            actions: [
+              IconButton(
+                  onPressed: () {},
+                  icon: const Icon(Icons.share_outlined)),
+              IconButton(
+                onPressed: () => ref
+                    .read(wishlistProvider.notifier)
+                    .toggle(widget.productId),
+                icon: Icon(
+                  isWishlisted ? Icons.favorite : Icons.favorite_outline,
+                  color: isWishlisted ? AppColors.error : null,
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+            ],
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 320,
+                  child: PageView.builder(
+                    itemCount: product.imageUrls.length,
+                    onPageChanged: (i) => setState(() => _currentImage = i),
+                    itemBuilder: (context, index) {
+                      return Container(
+                        color: AppColors.surfaceVariant,
+                        child: Image.network(
+                          product.imageUrls[index],
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Center(
+                            child: Icon(Icons.image,
+                                size: 64, color: AppColors.textHint),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                if (product.imageUrls.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        product.imageUrls.length,
+                        (i) => Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == _currentImage
+                                ? AppColors.primary
+                                : AppColors.border,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  RatingStars(
-                    rating: product.rating,
-                    reviewCount: product.reviewCount,
-                    size: 18,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PriceTag(
-                        price: product.price,
-                        originalPrice: product.originalPrice,
-                        fontSize: 22,
-                      ),
-                      if (product.discountPercent != null) ...[
-                        const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '-${product.discountPercent}%',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(Icons.local_shipping_outlined,
-                          size: 20, color: AppColors.textSecondary),
-                      const SizedBox(width: 8),
                       Text(
-                        'Entrega: ${product.deliveryDaysMin} a ${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
+                        product.name,
                         style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(Icons.storefront_outlined,
-                          size: 20, color: AppColors.textSecondary),
-                      const SizedBox(width: 8),
-                      Text(
-                        product.sellerName,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      if (product.sellerVerified) ...[
-                        const SizedBox(width: 4),
-                        const Icon(Icons.verified,
-                            size: 16, color: AppColors.verified),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Text(
-                    product.description,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.border),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: [
-                            IconButton(
-                              onPressed: _quantity > 1
-                                  ? () => setState(() => _quantity--)
-                                  : null,
-                              icon: const Icon(Icons.remove, size: 20),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
+                      const SizedBox(height: 8),
+                      RatingStars(
+                        rating: product.rating,
+                        reviewCount: product.reviewCount,
+                        size: 18,
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          PriceTag(
+                            price: product.price,
+                            originalPrice: product.originalPrice,
+                            fontSize: 22,
+                          ),
+                          if (product.discountPercent != null) ...[
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.primarySurface,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               child: Text(
-                                '$_quantity',
+                                '-${product.discountPercent}%',
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
-                            IconButton(
-                              onPressed: () => setState(() => _quantity++),
-                              icon: const Icon(Icons.add, size: 20),
-                            ),
                           ],
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const Divider(),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(Icons.local_shipping_outlined,
+                              size: 20, color: AppColors.textSecondary),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Entrega: ${product.deliveryDaysMin} a ${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
+                            style: const TextStyle(
+                                fontSize: 14, color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const Icon(Icons.storefront_outlined,
+                              size: 20, color: AppColors.textSecondary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Text(
+                                  product.sellerName,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                if (product.sellerVerified) ...[
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.verified,
+                                      size: 16, color: AppColors.verified),
+                                ],
+                              ],
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () {
+                              final user = ref.read(authProvider).user;
+                              if (user == null) return;
+                              final chat = ref.read(chatProvider.notifier).startConversation(
+                                buyerId: user.id,
+                                buyerName: user.name,
+                                sellerId: product.sellerId,
+                                sellerName: product.sellerName,
+                                productId: product.id,
+                                productName: product.name,
+                              );
+                              context.push('/chat/${chat.id}');
+                            },
+                            icon: const Icon(Icons.chat_outlined, size: 16),
+                            label: const Text('Contactar', style: TextStyle(fontSize: 12)),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const Divider(),
+                      const SizedBox(height: 12),
+                      Text(
+                        product.description,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                          height: 1.6,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
+                      const SizedBox(height: 20),
+                      _ReviewsSection(productId: widget.productId),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.border),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  onPressed: _quantity > 1
+                                      ? () => setState(() => _quantity--)
+                                      : null,
+                                  icon: const Icon(Icons.remove, size: 20),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8),
+                                  child: Text(
+                                    '$_quantity',
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () =>
+                                      setState(() => _quantity++),
+                                  icon: const Icon(Icons.add, size: 20),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .addItem(product, quantity: _quantity);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content:
+                                        Text('Adicionado ao carrinho!'),
+                                    backgroundColor: AppColors.success,
+                                    duration: Duration(seconds: 1),
+                                  ),
+                                );
+                              },
+                              icon:
+                                  const Icon(Icons.shopping_cart_outlined),
+                              label:
+                                  const Text('Adicionar ao Carrinho'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
                           onPressed: () {
                             ref
                                 .read(cartProvider.notifier)
                                 .addItem(product, quantity: _quantity);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Adicionado ao carrinho!'),
-                                backgroundColor: AppColors.success,
-                                duration: Duration(seconds: 1),
-                              ),
-                            );
+                            context.push('/checkout');
                           },
-                          icon: const Icon(Icons.shopping_cart_outlined),
-                          label: const Text('Adicionar ao Carrinho'),
+                          icon: const Icon(Icons.flash_on),
+                          label: const Text('Comprar Agora'),
                         ),
                       ),
+                      const SizedBox(height: 20),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        ref
-                            .read(cartProvider.notifier)
-                            .addItem(product, quantity: _quantity);
-                        context.push('/checkout');
-                      },
-                      icon: const Icon(Icons.flash_on),
-                      label: const Text('Comprar Agora'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ReviewsSection extends ConsumerWidget {
+  final String productId;
+
+  const _ReviewsSection({required this.productId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reviewsAsync = ref.watch(productReviewsProvider(productId));
+
+    return reviewsAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (reviews) {
+        if (reviews.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Divider(),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Avaliações (${reviews.length})',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                TextButton(
+                  onPressed: () => context.push('/reviews/$productId?name=Produto'),
+                  child: const Text('Ver todas'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...reviews.take(3).map((review) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(review.userName,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13)),
+                            const Spacer(),
+                            ...List.generate(
+                                5,
+                                (i) => Icon(
+                                      i < review.rating
+                                          ? Icons.star
+                                          : Icons.star_border,
+                                      size: 14,
+                                      color: AppColors.rating,
+                                    )),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(review.comment,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary)),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
+                )),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

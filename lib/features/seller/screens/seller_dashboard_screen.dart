@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/order_provider.dart';
+import '../../../core/providers/product_provider.dart';
+import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 
-class SellerDashboardScreen extends StatelessWidget {
+class SellerDashboardScreen extends ConsumerWidget {
   const SellerDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+    final productsAsync = ref.watch(mySellerProductsProvider);
+    final ordersAsync = ref.watch(sellerOrdersProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('A Minha Banca'),
@@ -42,20 +51,20 @@ class SellerDashboardScreen extends StatelessWidget {
                         child: Icon(Icons.store, color: Colors.white),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Loja do João',
-                              style: TextStyle(
+                              'Loja do ${user?.name.split(' ').first ?? 'Vendedor'}',
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
                             ),
-                            SizedBox(height: 2),
-                            Row(
+                            const SizedBox(height: 2),
+                            const Row(
                               children: [
                                 Icon(Icons.verified, size: 14, color: Colors.white70),
                                 SizedBox(width: 4),
@@ -71,47 +80,67 @@ class SellerDashboardScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _StatCard(
-                          label: 'Vendas Hoje',
-                          value: '15.400 MT',
-                          change: '+12%',
-                          isPositive: true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _StatCard(
-                          label: 'Pedidos',
-                          value: '8',
-                          change: '+25%',
-                          isPositive: true,
-                        ),
-                      ),
-                    ],
+                  ordersAsync.when(
+                    loading: () => const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
+                    error: (_, __) => const SizedBox.shrink(),
+                    data: (orders) {
+                      final totalRevenue = orders.fold<double>(
+                        0, (sum, o) => sum + o.totalAmount,
+                      );
+                      final pendingOrders = orders.where(
+                        (o) => o.status == OrderStatus.pending || o.status == OrderStatus.confirmed,
+                      ).length;
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: _StatCard(
+                              label: 'Total Vendas',
+                              value: '${totalRevenue.toStringAsFixed(0)} MT',
+                              subtitle: '${orders.length} pedidos',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _StatCard(
+                              label: 'Novos Pedidos',
+                              value: '$pendingOrders',
+                              subtitle: 'Aguardam acção',
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.primarySurface,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.info_outline, color: AppColors.primary, size: 18),
-                  SizedBox(width: 8),
-                  Text(
-                    'Comissão BANCA: 15% sobre cada venda',
-                    style: TextStyle(fontSize: 13, color: AppColors.primary),
+            productsAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (products) {
+                final active = products.where((p) => p.isActive).length;
+                final inactive = products.length - active;
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySurface,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ],
-              ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, color: AppColors.primary, size: 18),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$active produtos activos${inactive > 0 ? ' · $inactive inactivos' : ''}',
+                        style: const TextStyle(fontSize: 13, color: AppColors.primary),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 24),
             const Text(
@@ -203,14 +232,12 @@ class SellerDashboardScreen extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   final String label;
   final String value;
-  final String change;
-  final bool isPositive;
+  final String subtitle;
 
   const _StatCard({
     required this.label,
     required this.value,
-    required this.change,
-    required this.isPositive,
+    required this.subtitle,
   });
 
   @override
@@ -235,22 +262,9 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(
-                isPositive ? Icons.arrow_upward : Icons.arrow_downward,
-                size: 14,
-                color: isPositive ? Colors.greenAccent : Colors.redAccent,
-              ),
-              Text(
-                change,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isPositive ? Colors.greenAccent : Colors.redAccent,
-                ),
-              ),
-            ],
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
         ],
       ),

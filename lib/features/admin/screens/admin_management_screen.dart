@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/admin_provider.dart';
+import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../data/mock/mock_admin.dart';
 
-class AdminManagementScreen extends StatelessWidget {
+class AdminManagementScreen extends ConsumerWidget {
   const AdminManagementScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -33,15 +35,17 @@ class AdminManagementScreen extends StatelessWidget {
   }
 }
 
-class _UsersTab extends StatelessWidget {
+class _UsersTab extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final users = ref.watch(adminUsersProvider);
+
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: mockAdminUsers.length,
+      itemCount: users.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final user = mockAdminUsers[index];
+        final user = users[index];
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -65,10 +69,30 @@ class _UsersTab extends StatelessWidget {
                   children: [
                     Text(user['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(user['email']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text('Tipo: ${user['type'] == 'buyer' ? 'Comprador' : 'Vendedor'}',
+                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
                   ],
                 ),
               ),
               _StatusChip(status: user['status']!),
+              const SizedBox(width: 8),
+              PopupMenuButton<String>(
+                onSelected: (action) {
+                  if (action == 'toggle') {
+                    ref.read(adminUsersProvider.notifier).toggleUserStatus(index);
+                    final newStatus = user['status'] == 'active' ? 'suspenso' : 'activado';
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Utilizador $newStatus'), backgroundColor: AppColors.primary),
+                    );
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'toggle',
+                    child: Text(user['status'] == 'active' ? 'Suspender' : 'Activar'),
+                  ),
+                ],
+              ),
             ],
           ),
         );
@@ -77,20 +101,25 @@ class _UsersTab extends StatelessWidget {
   }
 }
 
-class _SellersTab extends StatelessWidget {
+class _SellersTab extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sellers = ref.watch(adminSellersProvider);
+
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: mockAdminSellers.length,
+      itemCount: sellers.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final seller = mockAdminSellers[index];
+        final seller = sellers[index];
+        final isPending = seller['status'] == 'pending';
+
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
+            border: isPending ? Border.all(color: AppColors.warning.withValues(alpha: 0.3)) : null,
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
           ),
           child: Row(
@@ -105,11 +134,35 @@ class _SellersTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(seller['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text('${seller['products']} produtos • ${seller['revenue']}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text('${seller['products']} produtos • ${seller['revenue']}',
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text('Proprietário: ${seller['owner']}',
+                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
                   ],
                 ),
               ),
               _StatusChip(status: seller['status']!),
+              if (isPending) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.error, size: 20),
+                  onPressed: () {
+                    ref.read(adminSellersProvider.notifier).rejectSeller(index);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Vendedor rejeitado'), backgroundColor: AppColors.error),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.check, color: AppColors.success, size: 20),
+                  onPressed: () {
+                    ref.read(adminSellersProvider.notifier).approveSeller(index);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Vendedor aprovado!'), backgroundColor: AppColors.success),
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         );
@@ -118,20 +171,100 @@ class _SellersTab extends StatelessWidget {
   }
 }
 
-class _ProductsTab extends StatelessWidget {
+class _ProductsTab extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textHint),
-          SizedBox(height: 16),
-          Text('Gestão de Produtos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          SizedBox(height: 8),
-          Text('8.920 produtos activos na plataforma', style: TextStyle(color: AppColors.textSecondary)),
-        ],
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final productsAsync = ref.watch(productsProvider);
+
+    return productsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Erro: $e')),
+      data: (products) {
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: products.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      product.imageUrls.first,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 50, height: 50,
+                        color: AppColors.surfaceVariant,
+                        child: const Icon(Icons.image, color: AppColors.textHint),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        Text('${product.formattedPrice} • Stock: ${product.stock}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text('Vendedor: ${product.sellerName}',
+                            style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: product.isActive
+                          ? AppColors.success.withValues(alpha: 0.1)
+                          : AppColors.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      product.isActive ? 'Activo' : 'Inactivo',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: product.isActive ? AppColors.success : AppColors.error,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  PopupMenuButton<String>(
+                    onSelected: (action) {
+                      if (action == 'toggle') {
+                        ref.read(productActionsProvider).toggleActive(product.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(product.isActive ? 'Produto desactivado' : 'Produto activado'),
+                            backgroundColor: AppColors.primary,
+                          ),
+                        );
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: 'toggle',
+                        child: Text(product.isActive ? 'Desactivar' : 'Activar'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

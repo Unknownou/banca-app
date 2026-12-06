@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/models/order.dart';
+import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../data/mock/mock_orders.dart';
 
-class MyOrdersScreen extends StatelessWidget {
+class MyOrdersScreen extends ConsumerWidget {
   const MyOrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ordersAsync = ref.watch(buyerOrdersProvider);
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -22,24 +25,30 @@ class MyOrdersScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            _OrderList(
-              orders: mockOrders
-                  .where((o) => o.status != OrderStatus.delivered && o.status != OrderStatus.cancelled)
-                  .toList(),
-            ),
-            _OrderList(
-              orders: mockOrders
-                  .where((o) => o.status == OrderStatus.delivered)
-                  .toList(),
-            ),
-            _OrderList(
-              orders: mockOrders
-                  .where((o) => o.status == OrderStatus.cancelled)
-                  .toList(),
-            ),
-          ],
+        body: ordersAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Erro: $e')),
+          data: (orders) => TabBarView(
+            children: [
+              _OrderList(
+                orders: orders
+                    .where((o) =>
+                        o.status != OrderStatus.delivered &&
+                        o.status != OrderStatus.cancelled)
+                    .toList(),
+              ),
+              _OrderList(
+                orders: orders
+                    .where((o) => o.status == OrderStatus.delivered)
+                    .toList(),
+              ),
+              _OrderList(
+                orders: orders
+                    .where((o) => o.status == OrderStatus.cancelled)
+                    .toList(),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -58,9 +67,11 @@ class _OrderList extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.receipt_long_outlined, size: 64, color: AppColors.textHint),
+            Icon(Icons.receipt_long_outlined,
+                size: 64, color: AppColors.textHint),
             SizedBox(height: 16),
-            Text('Nenhum pedido', style: TextStyle(color: AppColors.textSecondary)),
+            Text('Nenhum pedido',
+                style: TextStyle(color: AppColors.textSecondary)),
           ],
         ),
       );
@@ -93,17 +104,15 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '#${order.orderNumber}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                    ),
+                    Text('#${order.orderNumber}',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _statusColor(order.status).withValues(alpha: 0.1),
+                        color: _statusColor(order.status)
+                            .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -120,27 +129,22 @@ class _OrderList extends StatelessWidget {
                 const SizedBox(height: 10),
                 ...order.items.map((item) => Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        '${item.quantity}x ${item.productName}',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+                      child: Text('${item.quantity}x ${item.productName}',
+                          style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary)),
                     )),
                 const Divider(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      order.formattedTotal,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.textHint),
+                    Text(order.formattedTotal,
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary)),
+                    const Icon(Icons.chevron_right,
+                        color: AppColors.textHint),
                   ],
                 ),
               ],

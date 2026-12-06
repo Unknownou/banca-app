@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/theme_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -135,9 +136,25 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/wishlist'),
           ),
           _MenuItem(
+            icon: Icons.chat_outlined,
+            label: 'Mensagens',
+            onTap: () => context.push('/chats'),
+          ),
+          _MenuItem(
+            icon: Icons.local_offer_outlined,
+            label: 'Meus Cupões',
+            onTap: () => context.push('/coupons'),
+          ),
+          _MenuItem(
+            icon: Icons.stars_outlined,
+            label: 'Programa de Fidelidade',
+            color: AppColors.warning,
+            onTap: () => context.push('/loyalty'),
+          ),
+          _MenuItem(
             icon: Icons.location_on_outlined,
             label: 'Endereços',
-            onTap: () {},
+            onTap: () => context.push('/addresses'),
           ),
           _MenuItem(
             icon: Icons.payment_outlined,
@@ -147,9 +164,24 @@ class ProfileScreen extends ConsumerWidget {
           _MenuItem(
             icon: Icons.notifications_outlined,
             label: 'Notificações',
-            onTap: () {},
+            onTap: () => context.push('/notifications'),
           ),
           const Divider(height: 32),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: ListTile(
+              leading: Icon(
+                ref.watch(themeProvider) == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
+                color: AppColors.textSecondary,
+              ),
+              title: const Text('Modo Escuro'),
+              trailing: Switch(
+                value: ref.watch(themeProvider) == ThemeMode.dark,
+                onChanged: (_) => ref.read(themeProvider.notifier).toggleTheme(),
+              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
           _MenuItem(
             icon: Icons.help_outline,
             label: 'Ajuda / FAQ',

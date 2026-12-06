@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/admin_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../data/mock/mock_admin.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final statsAsync = ref.watch(adminStatsProvider);
+    final sellers = ref.watch(adminSellersProvider);
+    final pendingSellers = sellers.where((s) => s['status'] == 'pending').toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Painel Admin'),
@@ -42,56 +46,82 @@ class AdminDashboardScreen extends ConsumerWidget {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Bem-vindo, Administrador',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
-                  ),
+                  Text('Bem-vindo, Administrador',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
                   SizedBox(height: 4),
-                  Text(
-                    'Plataforma BANCA - Visão Geral',
-                    style: TextStyle(fontSize: 14, color: Colors.white70),
-                  ),
+                  Text('Plataforma BANCA - Visão Geral',
+                      style: TextStyle(fontSize: 14, color: Colors.white70)),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(child: _StatCard(label: 'Utilizadores', value: '12.4k', icon: Icons.people, color: AppColors.primary)),
-                const SizedBox(width: 12),
-                Expanded(child: _StatCard(label: 'Vendedores', value: '342', icon: Icons.storefront, color: AppColors.secondary)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _StatCard(label: 'Produtos', value: '8.9k', icon: Icons.inventory_2, color: AppColors.warning)),
-                const SizedBox(width: 12),
-                Expanded(child: _StatCard(label: 'Pedidos', value: '45.2k', icon: Icons.receipt_long, color: AppColors.info)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _StatCard(label: 'Receita Total', value: '15.8M MT', icon: Icons.monetization_on, color: AppColors.success)),
-                const SizedBox(width: 12),
-                Expanded(child: _StatCard(label: 'Comissões (15%)', value: '2.37M MT', icon: Icons.percent, color: AppColors.error)),
-              ],
+            statsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Erro: $e')),
+              data: (stats) => Column(
+                children: [
+                  Row(children: [
+                    Expanded(child: _StatCard(label: 'Utilizadores', value: '${stats.totalUsers}', icon: Icons.people, color: AppColors.primary)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _StatCard(label: 'Vendedores', value: '${stats.totalSellers}', icon: Icons.storefront, color: AppColors.secondary)),
+                  ]),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: _StatCard(label: 'Produtos', value: '${stats.totalProducts}', icon: Icons.inventory_2, color: AppColors.warning)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _StatCard(label: 'Pedidos', value: '${stats.totalOrders}', icon: Icons.receipt_long, color: AppColors.info)),
+                  ]),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: _StatCard(
+                      label: 'Receita Total',
+                      value: '${(stats.totalRevenue / 1000).toStringAsFixed(1)}K MT',
+                      icon: Icons.monetization_on,
+                      color: AppColors.success,
+                    )),
+                    const SizedBox(width: 12),
+                    Expanded(child: _StatCard(
+                      label: 'Comissões (15%)',
+                      value: '${(stats.totalCommissions / 1000).toStringAsFixed(1)}K MT',
+                      icon: Icons.percent,
+                      color: AppColors.error,
+                    )),
+                  ]),
+                ],
+              ),
             ),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Aprovações Pendentes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const Text('Aprovações Pendentes',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 Badge(
-                  label: Text('${mockAdminStats.pendingApprovals}'),
+                  label: Text('${pendingSellers.length}'),
                   child: const Icon(Icons.pending_actions),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            ...mockAdminSellers.where((s) => s['status'] == 'pending').map((seller) =>
+            if (pendingSellers.isEmpty)
               Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.check_circle, color: AppColors.success),
+                    SizedBox(width: 12),
+                    Text('Sem aprovações pendentes', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ...pendingSellers.map((seller) {
+              final sellerIndex = sellers.indexOf(seller);
+              return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -111,12 +141,28 @@ class AdminDashboardScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(seller['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          Text('Proprietário: ${seller['owner']}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text('Proprietário: ${seller['owner']}',
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                         ],
                       ),
                     ),
+                    IconButton(
+                      onPressed: () {
+                        ref.read(adminSellersProvider.notifier).rejectSeller(sellerIndex);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Vendedor rejeitado'), backgroundColor: AppColors.error),
+                        );
+                      },
+                      icon: const Icon(Icons.close, color: AppColors.error, size: 20),
+                    ),
+                    const SizedBox(width: 4),
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        ref.read(adminSellersProvider.notifier).approveSeller(sellerIndex);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Vendedor aprovado!'), backgroundColor: AppColors.success),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.success,
                         foregroundColor: Colors.white,
@@ -126,8 +172,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),

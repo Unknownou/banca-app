@@ -20,6 +20,7 @@ import '../../features/orders/screens/order_detail_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/screens/edit_profile_screen.dart';
 import '../../features/profile/screens/wishlist_screen.dart';
+import '../../features/profile/screens/notifications_screen.dart';
 import '../../features/seller/screens/seller_dashboard_screen.dart';
 import '../../features/seller/screens/seller_products_screen.dart';
 import '../../features/seller/screens/add_edit_product_screen.dart';
@@ -35,6 +36,13 @@ import '../../features/admin/screens/admin_reports_screen.dart';
 import '../../features/admin/screens/admin_settings_screen.dart';
 import 'seller_shell.dart';
 import 'admin_shell.dart';
+import '../../features/chat/screens/chat_list_screen.dart';
+import '../../features/chat/screens/chat_detail_screen.dart';
+import '../../features/coupons/screens/coupons_screen.dart';
+import '../../features/reviews/screens/reviews_screen.dart';
+import '../../features/tracking/screens/tracking_screen.dart';
+import '../../features/addresses/screens/addresses_screen.dart';
+import '../../features/loyalty/screens/loyalty_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -151,6 +159,56 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const WishlistScreen(),
       ),
+      GoRoute(
+        path: '/notifications',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/chats',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ChatListScreen(),
+      ),
+      GoRoute(
+        path: '/chat/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final chatId = state.pathParameters['id']!;
+          return ChatDetailScreen(chatId: chatId);
+        },
+      ),
+      GoRoute(
+        path: '/coupons',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CouponsScreen(),
+      ),
+      GoRoute(
+        path: '/reviews/:productId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final productId = state.pathParameters['productId']!;
+          final productName = state.uri.queryParameters['name'] ?? 'Produto';
+          return ReviewsScreen(productId: productId, productName: productName);
+        },
+      ),
+      GoRoute(
+        path: '/tracking/:orderId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final orderId = state.pathParameters['orderId']!;
+          return TrackingScreen(orderId: orderId);
+        },
+      ),
+      GoRoute(
+        path: '/addresses',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AddressesScreen(),
+      ),
+      GoRoute(
+        path: '/loyalty',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const LoyaltyScreen(),
+      ),
       ShellRoute(
         navigatorKey: _sellerShellNavigatorKey,
         builder: (context, state, child) => SellerShell(child: child),
@@ -177,6 +235,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/products/add',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AddEditProductScreen(),
+      ),
+      GoRoute(
+        path: '/seller/products/edit/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return AddEditProductScreen(productId: productId);
+        },
       ),
       GoRoute(
         path: '/seller/stats',

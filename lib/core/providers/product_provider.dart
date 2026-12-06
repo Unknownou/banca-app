@@ -1,0 +1,122 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/repositories/product_repository.dart';
+import '../models/product.dart';
+import 'auth_provider.dart';
+
+final productRepositoryProvider = Provider((ref) => ProductRepository());
+
+final productsProvider = FutureProvider<List<Product>>((ref) {
+  final repo = ref.watch(productRepositoryProvider);
+  return repo.getAll();
+});
+
+final productDetailProvider = FutureProvider.family<Product?, String>((ref, id) {
+  final repo = ref.watch(productRepositoryProvider);
+  return repo.getById(id);
+});
+
+final productSearchProvider = FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
+  final repo = ref.watch(productRepositoryProvider);
+  return repo.search(
+    query: params.query,
+    categoryId: params.categoryId,
+    minPrice: params.minPrice,
+    maxPrice: params.maxPrice,
+    minRating: params.minRating,
+    sortBy: params.sortBy,
+  );
+});
+
+final sellerProductsProvider = FutureProvider.family<List<Product>, String>((ref, sellerId) {
+  final repo = ref.watch(productRepositoryProvider);
+  return repo.getBySeller(sellerId);
+});
+
+final mySellerProductsProvider = FutureProvider<List<Product>>((ref) {
+  final repo = ref.watch(productRepositoryProvider);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return Future.value([]);
+  return repo.getBySeller(user.id);
+});
+
+class ProductActions {
+  final Ref ref;
+
+  ProductActions(this.ref);
+
+  Future<Product> addProduct(Product product) async {
+    final repo = ref.read(productRepositoryProvider);
+    final user = ref.read(authProvider).user;
+    if (user == null) throw Exception('Utilizador não autenticado');
+
+    final newProduct = product.copyWith(
+      sellerId: user.id,
+      sellerName: 'Loja do ${user.name.split(' ').first}',
+      sellerVerified: user.isSeller,
+    );
+    final created = await repo.add(newProduct);
+    ref.invalidate(productsProvider);
+    ref.invalidate(mySellerProductsProvider);
+    return created;
+  }
+
+  Future<Product> updateProduct(Product product) async {
+    final repo = ref.read(productRepositoryProvider);
+    final updated = await repo.update(product);
+    ref.invalidate(productsProvider);
+    ref.invalidate(mySellerProductsProvider);
+    ref.invalidate(productDetailProvider);
+    return updated;
+  }
+
+  Future<void> toggleActive(String productId) async {
+    final repo = ref.read(productRepositoryProvider);
+    final product = await repo.getById(productId);
+    if (product == null) throw Exception('Produto não encontrado');
+
+    await repo.update(product.copyWith(isActive: !product.isActive));
+    ref.invalidate(productsProvider);
+    ref.invalidate(mySellerProductsProvider);
+  }
+
+  Future<void> deleteProduct(String productId) async {
+    final repo = ref.read(productRepositoryProvider);
+    await repo.delete(productId);
+    ref.invalidate(productsProvider);
+    ref.invalidate(mySellerProductsProvider);
+  }
+}
+
+final productActionsProvider = Provider((ref) => ProductActions(ref));
+
+class ProductSearchParams {
+  final String? query;
+  final String? categoryId;
+  final double? minPrice;
+  final double? maxPrice;
+  final double? minRating;
+  final String? sortBy;
+
+  const ProductSearchParams({
+    this.query,
+    this.categoryId,
+    this.minPrice,
+    this.maxPrice,
+    this.minRating,
+    this.sortBy,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductSearchParams &&
+          query == other.query &&
+          categoryId == other.categoryId &&
+          minPrice == other.minPrice &&
+          maxPrice == other.maxPrice &&
+          minRating == other.minRating &&
+          sortBy == other.sortBy;
+
+  @override
+  int get hashCode => Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
+}

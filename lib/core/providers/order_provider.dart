@@ -1,0 +1,78 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/repositories/order_repository.dart';
+import '../models/order.dart';
+import 'auth_provider.dart';
+import 'cart_provider.dart';
+
+final orderRepositoryProvider = Provider((ref) => OrderRepository());
+
+final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
+  final repo = ref.watch(orderRepositoryProvider);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return Future.value([]);
+  return repo.getByBuyer(user.id);
+});
+
+final sellerOrdersProvider = FutureProvider<List<Order>>((ref) {
+  final repo = ref.watch(orderRepositoryProvider);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return Future.value([]);
+  return repo.getBySeller(user.id);
+});
+
+final orderDetailProvider = FutureProvider.family<Order?, String>((ref, id) {
+  final repo = ref.watch(orderRepositoryProvider);
+  return repo.getById(id);
+});
+
+class OrderActions {
+  final Ref ref;
+
+  OrderActions(this.ref);
+
+  Future<Order> createOrder({
+    required String deliveryAddress,
+    required String paymentMethod,
+  }) async {
+    final repo = ref.read(orderRepositoryProvider);
+    final user = ref.read(authProvider).user;
+    final cartItems = ref.read(cartProvider);
+    final total = ref.read(cartTotalProvider);
+
+    if (user == null) throw Exception('Utilizador não autenticado');
+    if (cartItems.isEmpty) throw Exception('Carrinho vazio');
+
+    final orderItems = cartItems.map((item) => OrderItem(
+      productId: item.product.id,
+      productName: item.product.name,
+      productImageUrl: item.product.imageUrls.first,
+      quantity: item.quantity,
+      price: item.product.price,
+      sellerName: item.product.sellerName,
+      sellerId: item.product.sellerId,
+    )).toList();
+
+    final order = await repo.create(
+      buyerId: user.id,
+      items: orderItems,
+      totalAmount: total,
+      deliveryAddress: deliveryAddress,
+      paymentMethod: paymentMethod,
+    );
+
+    ref.read(cartProvider.notifier).clear();
+    ref.invalidate(buyerOrdersProvider);
+
+    return order;
+  }
+
+  Future<Order> updateOrderStatus(String orderId, OrderStatus status, {String? description}) async {
+    final repo = ref.read(orderRepositoryProvider);
+    final order = await repo.updateStatus(orderId, status, description: description);
+    ref.invalidate(buyerOrdersProvider);
+    ref.invalidate(sellerOrdersProvider);
+    return order;
+  }
+}
+
+final orderActionsProvider = Provider((ref) => OrderActions(ref));

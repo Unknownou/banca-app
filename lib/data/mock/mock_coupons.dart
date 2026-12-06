@@ -1,0 +1,51 @@
+import '../../core/models/coupon.dart';
+
+final mockCoupons = <Coupon>[
+  Coupon(
+    id: 'c1',
+    code: 'BANCA10',
+    description: '10% de desconto na primeira compra',
+    type: CouponType.percentage,
+    value: 10,
+    minOrderAmount: 500,
+    maxDiscount: 2000,
+    expiresAt: DateTime.now().add(const Duration(days: 30)),
+  ),
+  Coupon(
+    id: 'c2',
+    code: 'FRETE0',
+    description: 'Entrega grátis em qualquer pedido',
+    type: CouponType.freeDelivery,
+    value: 0,
+    minOrderAmount: 1000,
+    expiresAt: DateTime.now().add(const Duration(days: 15)),
+  ),
+  Coupon(
+    id: 'c3',
+    code: 'SAVE500',
+    description: '500 MT de desconto em compras acima de 5.000 MT',
+    type: CouponType.fixed,
+    value: 500,
+    minOrderAmount: 5000,
+    expiresAt: DateTime.now().add(const Duration(days: 7)),
+  ),
+  Coupon(
+    id: 'c4',
+    code: 'NATAL25',
+    description: '25% desconto especial de Natal',
+    type: CouponType.percentage,
+    value: 25,
+    minOrderAmount: 2000,
+    maxDiscount: 5000,
+    expiresAt: DateTime(2027, 1, 5),
+  ),
+  Coupon(
+    id: 'c5',
+    code: 'EXPIRED01',
+    description: 'Cupão expirado para teste',
+    type: CouponType.percentage,
+    value: 50,
+    expiresAt: DateTime.now().subtract(const Duration(days: 1)),
+    isActive: false,
+  ),
+];
