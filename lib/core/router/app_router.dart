@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../providers/auth_provider.dart';
+import '../providers/cart_provider.dart';
+import '../../features/auth/screens/splash_screen.dart';
+import '../../features/auth/screens/onboarding_screen.dart';
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/register_buyer_screen.dart';
+import '../../features/auth/screens/register_seller_screen.dart';
+import '../../features/home/screens/home_screen.dart';
+import '../../features/home/screens/search_screen.dart';
+import '../../features/home/screens/category_screen.dart';
+import '../../features/product/screens/product_detail_screen.dart';
+import '../../features/cart/screens/cart_screen.dart';
+import '../../features/checkout/screens/checkout_screen.dart';
+import '../../features/checkout/screens/order_confirmation_screen.dart';
+import '../../features/orders/screens/my_orders_screen.dart';
+import '../../features/orders/screens/order_detail_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/screens/edit_profile_screen.dart';
+import '../../features/profile/screens/wishlist_screen.dart';
+import '../../features/seller/screens/seller_dashboard_screen.dart';
+import '../../features/seller/screens/seller_products_screen.dart';
+import '../../features/seller/screens/add_edit_product_screen.dart';
+import '../../features/seller/screens/seller_orders_screen.dart';
+import '../../features/seller/screens/seller_stats_screen.dart';
+import '../../features/seller/screens/seller_finance_screen.dart';
+import '../../features/seller/screens/seller_promotions_screen.dart';
+import '../../features/seller/screens/seller_settings_screen.dart';
+import '../../features/seller/screens/seller_profile_screen.dart';
+import '../../features/admin/screens/admin_dashboard_screen.dart';
+import '../../features/admin/screens/admin_management_screen.dart';
+import '../../features/admin/screens/admin_reports_screen.dart';
+import '../../features/admin/screens/admin_settings_screen.dart';
+import 'seller_shell.dart';
+import 'admin_shell.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _shellNavigatorKey = GlobalKey<NavigatorState>();
+final _sellerShellNavigatorKey = GlobalKey<NavigatorState>();
+final _adminShellNavigatorKey = GlobalKey<NavigatorState>();
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authProvider);
+
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: '/splash',
+    redirect: (context, state) {
+      final isAuth = authState.isAuthenticated;
+      final isOnboarded = authState.hasCompletedOnboarding;
+      final path = state.matchedLocation;
+
+      if (path == '/splash') return null;
+      if (!isOnboarded && path != '/onboarding') return '/onboarding';
+      if (!isAuth && !['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+        return '/login';
+      }
+      if (isAuth && ['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+        return '/';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterBuyerScreen(),
+      ),
+      GoRoute(
+        path: '/register-seller',
+        builder: (context, state) => const RegisterSellerScreen(),
+      ),
+      ShellRoute(
+        navigatorKey: _shellNavigatorKey,
+        builder: (context, state, child) => MainShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/categories',
+            builder: (context, state) => const CategoryScreen(),
+          ),
+          GoRoute(
+            path: '/cart',
+            builder: (context, state) => const CartScreen(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/orders',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MyOrdersScreen(),
+      ),
+      GoRoute(
+        path: '/search',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/product/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return ProductDetailScreen(productId: productId);
+        },
+      ),
+      GoRoute(
+        path: '/checkout',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: '/order-confirmation',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OrderConfirmationScreen(),
+      ),
+      GoRoute(
+        path: '/order/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final orderId = state.pathParameters['id']!;
+          return OrderDetailScreen(orderId: orderId);
+        },
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/wishlist',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const WishlistScreen(),
+      ),
+      ShellRoute(
+        navigatorKey: _sellerShellNavigatorKey,
+        builder: (context, state, child) => SellerShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/seller',
+            builder: (context, state) => const SellerDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/seller/products',
+            builder: (context, state) => const SellerProductsScreen(),
+          ),
+          GoRoute(
+            path: '/seller/orders',
+            builder: (context, state) => const SellerOrdersScreen(),
+          ),
+          GoRoute(
+            path: '/seller/profile',
+            builder: (context, state) => const SellerProfileScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/seller/products/add',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AddEditProductScreen(),
+      ),
+      GoRoute(
+        path: '/seller/stats',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SellerStatsScreen(),
+      ),
+      GoRoute(
+        path: '/seller/finance',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SellerFinanceScreen(),
+      ),
+      GoRoute(
+        path: '/seller/promotions',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SellerPromotionsScreen(),
+      ),
+      GoRoute(
+        path: '/seller/settings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SellerSettingsScreen(),
+      ),
+      ShellRoute(
+        navigatorKey: _adminShellNavigatorKey,
+        builder: (context, state, child) => AdminShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/management',
+            builder: (context, state) => const AdminManagementScreen(),
+          ),
+          GoRoute(
+            path: '/admin/reports',
+            builder: (context, state) => const AdminReportsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/settings',
+            builder: (context, state) => const AdminSettingsScreen(),
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class MainShell extends ConsumerWidget {
+  final Widget child;
+
+  const MainShell({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cartCount = ref.watch(cartItemCountProvider);
+
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _calculateSelectedIndex(context),
+        onDestinationSelected: (index) => _onItemTapped(index, context),
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Início',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view),
+            label: 'Categorias',
+          ),
+          NavigationDestination(
+            icon: Badge(
+              label: cartCount > 0 ? Text('$cartCount') : null,
+              isLabelVisible: cartCount > 0,
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            selectedIcon: Badge(
+              label: cartCount > 0 ? Text('$cartCount') : null,
+              isLabelVisible: cartCount > 0,
+              child: const Icon(Icons.shopping_cart),
+            ),
+            label: 'Carrinho',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Perfil',
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _calculateSelectedIndex(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+    if (location == '/') return 0;
+    if (location == '/categories') return 1;
+    if (location == '/cart') return 2;
+    if (location == '/profile') return 3;
+    return 0;
+  }
+
+  void _onItemTapped(int index, BuildContext context) {
+    switch (index) {
+      case 0:
+        context.go('/');
+      case 1:
+        context.go('/categories');
+      case 2:
+        context.go('/cart');
+      case 3:
+        context.go('/profile');
+    }
+  }
+}
