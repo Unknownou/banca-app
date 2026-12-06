@@ -33,23 +33,52 @@ class AdminSettingsScreen extends ConsumerWidget {
           const _SettingsSection(title: 'Sistema', items: [
             _SettingsItem(icon: Icons.language, label: 'Idioma', value: 'Português'),
             _SettingsItem(icon: Icons.attach_money, label: 'Moeda', value: 'MT (Meticais)'),
-            _SettingsItem(icon: Icons.info_outline, label: 'Versão', value: 'BANCA v1.0.0'),
+            _SettingsItem(icon: Icons.info_outline, label: 'Versão', value: 'BANCA v2.0.0'),
           ]),
           const SizedBox(height: 24),
-          OutlinedButton.icon(
-            onPressed: () {
-              ref.read(authProvider.notifier).switchMode(AppMode.buyer);
-              context.go('/');
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+          const Padding(
+            padding: EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              'Mudar de Ambiente',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
             ),
-            icon: const Icon(Icons.exit_to_app),
-            label: const Text('Voltar ao Modo Comprador'),
           ),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    ref.read(authProvider.notifier).switchMode(AppMode.buyer);
+                    context.go('/');
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                  label: const Text('Comprador'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                    context.go('/seller');
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondary,
+                    side: const BorderSide(color: AppColors.secondary),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: const Icon(Icons.storefront, size: 20),
+                  label: const Text('Vendedor'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
             style: OutlinedButton.styleFrom(

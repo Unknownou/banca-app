@@ -59,6 +59,18 @@ class SellerProfileScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Vendedor',
+                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -87,16 +99,43 @@ class SellerProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/seller/settings'),
           ),
           const Divider(height: 32),
-          _MenuItem(
-            icon: Icons.shopping_bag_outlined,
-            label: 'Mudar para Comprador',
-            color: AppColors.primary,
-            onTap: () {
-              ref.read(authProvider.notifier).switchMode(AppMode.buyer);
-              context.go('/');
-            },
+          const Padding(
+            padding: EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              'Mudar de Ambiente',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+            ),
           ),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ModeCard(
+                  icon: Icons.shopping_bag_outlined,
+                  label: 'Comprador',
+                  color: AppColors.primary,
+                  onTap: () {
+                    ref.read(authProvider.notifier).switchMode(AppMode.buyer);
+                    context.go('/');
+                  },
+                ),
+              ),
+              if (user?.isAdmin == true) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _ModeCard(
+                    icon: Icons.admin_panel_settings,
+                    label: 'Admin',
+                    color: AppColors.error,
+                    onTap: () {
+                      ref.read(authProvider.notifier).switchMode(AppMode.admin);
+                      context.go('/admin');
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
             style: OutlinedButton.styleFrom(
@@ -110,11 +149,50 @@ class SellerProfileScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           const Center(
             child: Text(
-              'BANCA v1.0.0',
+              'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ModeCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ModeCard({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
       ),
     );
   }

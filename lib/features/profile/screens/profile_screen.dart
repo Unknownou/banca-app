@@ -61,6 +61,18 @@ class ProfileScreen extends ConsumerWidget {
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Comprador',
+                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -71,20 +83,52 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          if (user?.isSeller == true)
-            _MenuItem(
-              icon: Icons.storefront,
-              label: 'A Minha Banca',
-              color: AppColors.secondary,
-              onTap: () {
-                ref.read(authProvider.notifier).switchMode(AppMode.seller);
-                context.go('/seller');
-              },
+          const SizedBox(height: 16),
+          if (user?.isSeller == true || user?.isAdmin == true) ...[
+            const Padding(
+              padding: EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                'Mudar de Ambiente',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+              ),
             ),
+            Row(
+              children: [
+                if (user?.isSeller == true)
+                  Expanded(
+                    child: _ModeCard(
+                      icon: Icons.storefront,
+                      label: 'Vendedor',
+                      subtitle: 'Gerir produtos',
+                      gradient: [AppColors.secondary, AppColors.secondaryLight],
+                      onTap: () {
+                        ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                        context.go('/seller');
+                      },
+                    ),
+                  ),
+                if (user?.isSeller == true && user?.isAdmin == true)
+                  const SizedBox(width: 12),
+                if (user?.isAdmin == true)
+                  Expanded(
+                    child: _ModeCard(
+                      icon: Icons.admin_panel_settings,
+                      label: 'Admin',
+                      subtitle: 'Gerir plataforma',
+                      gradient: [AppColors.error, AppColors.error.withValues(alpha: 0.7)],
+                      onTap: () {
+                        ref.read(authProvider.notifier).switchMode(AppMode.admin);
+                        context.go('/admin');
+                      },
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
           if (user?.isSeller != true)
             Container(
-              margin: const EdgeInsets.only(bottom: 12),
+              margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
@@ -104,18 +148,11 @@ class ProfileScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Abrir minha banca',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
                           ),
                           Text(
                             'Comece a vender hoje mesmo!',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white70,
-                            ),
+                            style: TextStyle(fontSize: 12, color: Colors.white70),
                           ),
                         ],
                       ),
@@ -211,11 +248,70 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           const Center(
             child: Text(
-              'BANCA v1.0.0',
+              'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ModeCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final List<Color> gradient;
+  final VoidCallback onTap;
+
+  const _ModeCard({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: gradient),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: gradient.first.withValues(alpha: 0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: Colors.white, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.8),
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

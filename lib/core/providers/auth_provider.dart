@@ -56,6 +56,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         phone: '+258 84 123 4567',
         province: 'Maputo',
         isSeller: true,
+        isAdmin: true,
         createdAt: DateTime(2026, 1, 1),
       ),
       hasCompletedOnboarding: true,
