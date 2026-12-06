@@ -101,9 +101,37 @@ class SellerProductsScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              'Stock: ${product.stock}',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                            Row(
+                              children: [
+                                if (product.stock <= 5)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    margin: const EdgeInsets.only(right: 6),
+                                    decoration: BoxDecoration(
+                                      color: product.stock == 0
+                                          ? AppColors.error.withValues(alpha: 0.1)
+                                          : AppColors.warning.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      product.stock == 0 ? 'Esgotado' : 'Stock baixo',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: product.stock == 0 ? AppColors.error : AppColors.warning,
+                                      ),
+                                    ),
+                                  ),
+                                Text(
+                                  'Stock: ${product.stock}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: product.stock <= 5
+                                        ? (product.stock == 0 ? AppColors.error : AppColors.warning)
+                                        : AppColors.textHint,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),

@@ -142,6 +142,41 @@ class SellerDashboardScreen extends ConsumerWidget {
                 );
               },
             ),
+            productsAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (products) {
+                final lowStock = products.where((p) => p.isActive && p.stock <= 5).toList();
+                if (lowStock.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${lowStock.length} produto${lowStock.length > 1 ? 's' : ''} com stock baixo',
+                            style: const TextStyle(fontSize: 13, color: AppColors.warning, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => context.push('/seller/products'),
+                          child: const Text('Ver', style: TextStyle(fontSize: 13, color: AppColors.warning, fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 24),
             const Text(
               'Gerir',

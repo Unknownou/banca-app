@@ -51,7 +51,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           appBar: AppBar(
             actions: [
               IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Link copiado: banca.mz/produto/${product!.id}'),
+                        backgroundColor: AppColors.success,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        action: SnackBarAction(
+                          label: 'OK',
+                          textColor: Colors.white,
+                          onPressed: () {},
+                        ),
+                      ),
+                    );
+                  },
                   icon: const Icon(Icons.share_outlined)),
               IconButton(
                 onPressed: () => ref

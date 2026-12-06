@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/address.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/providers/cart_provider.dart';
+import '../../../core/providers/coupon_provider.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -19,6 +20,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String _selectedPayment = 'mpesa';
   String? _selectedAddressId;
   bool _isCreatingOrder = false;
+  final _couponController = TextEditingController();
+  String? _couponError;
 
   @override
   Widget build(BuildContext context) {
@@ -164,35 +167,126 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Step(
             title: const Text('Revisão do Pedido'),
             isActive: _currentStep >= 2,
-            content: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Resumo',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 12),
-                ...cartItems.map((item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            content: Builder(
+              builder: (context) {
+                final appliedCoupon = ref.watch(appliedCouponProvider);
+                final discount = ref.read(appliedCouponProvider.notifier).getDiscount(total, 250);
+                final finalTotal = total + 250 - discount;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Resumo',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 12),
+                    ...cartItems.map((item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(child: Text('${item.quantity}x ${item.product.name}',
+                                  style: const TextStyle(fontSize: 14))),
+                              Text('${item.totalPrice.toStringAsFixed(0)} MT',
+                                  style: const TextStyle(fontSize: 14)),
+                            ],
+                          ),
+                        )),
+                    const Divider(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: Text('${item.quantity}x ${item.product.name}',
-                              style: const TextStyle(fontSize: 14))),
-                          Text('${item.totalPrice.toStringAsFixed(0)} MT',
-                              style: const TextStyle(fontSize: 14)),
+                          const Text('Cupão de Desconto',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          if (appliedCoupon != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: AppColors.success.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.local_offer, color: AppColors.success, size: 18),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(appliedCoupon.code,
+                                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.success)),
+                                        Text('-${discount.toStringAsFixed(0)} MT',
+                                            style: const TextStyle(fontSize: 12, color: AppColors.success)),
+                                      ],
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      ref.read(appliedCouponProvider.notifier).removeCoupon();
+                                      _couponController.clear();
+                                      setState(() => _couponError = null);
+                                    },
+                                    child: const Icon(Icons.close, size: 18, color: AppColors.textHint),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _couponController,
+                                    decoration: InputDecoration(
+                                      hintText: 'Código do cupão',
+                                      errorText: _couponError,
+                                      isDense: true,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    ),
+                                    textCapitalization: TextCapitalization.characters,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    final error = ref.read(appliedCouponProvider.notifier)
+                                        .applyCoupon(_couponController.text, total, 250);
+                                    setState(() => _couponError = error);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                  ),
+                                  child: const Text('Aplicar', style: TextStyle(fontSize: 13)),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
-                    )),
-                const Divider(height: 20),
-                _SummaryRow(label: 'Subtotal', value: '${total.toStringAsFixed(0)} MT'),
-                const SizedBox(height: 8),
-                const _SummaryRow(label: 'Entrega', value: '250 MT'),
-                const Divider(height: 24),
-                _SummaryRow(
-                  label: 'Total',
-                  value: '${(total + 250).toStringAsFixed(0)} MT',
-                  isBold: true,
-                ),
-              ],
+                    ),
+                    const SizedBox(height: 12),
+                    _SummaryRow(label: 'Subtotal', value: '${total.toStringAsFixed(0)} MT'),
+                    const SizedBox(height: 8),
+                    const _SummaryRow(label: 'Entrega', value: '250 MT'),
+                    if (discount > 0) ...[
+                      const SizedBox(height: 8),
+                      _SummaryRow(label: 'Desconto', value: '-${discount.toStringAsFixed(0)} MT', isDiscount: true),
+                    ],
+                    const Divider(height: 24),
+                    _SummaryRow(
+                      label: 'Total',
+                      value: '${finalTotal.toStringAsFixed(0)} MT',
+                      isBold: true,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -474,8 +568,9 @@ class _SummaryRow extends StatelessWidget {
   final String label;
   final String value;
   final bool isBold;
+  final bool isDiscount;
 
-  const _SummaryRow({required this.label, required this.value, this.isBold = false});
+  const _SummaryRow({required this.label, required this.value, this.isBold = false, this.isDiscount = false});
 
   @override
   Widget build(BuildContext context) {
@@ -486,12 +581,12 @@ class _SummaryRow extends StatelessWidget {
             style: TextStyle(
                 fontSize: isBold ? 16 : 14,
                 fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
-                color: isBold ? AppColors.textPrimary : AppColors.textSecondary)),
+                color: isDiscount ? AppColors.success : (isBold ? AppColors.textPrimary : AppColors.textSecondary))),
         Text(value,
             style: TextStyle(
                 fontSize: isBold ? 18 : 14,
                 fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-                color: AppColors.textPrimary)),
+                color: isDiscount ? AppColors.success : AppColors.textPrimary)),
       ],
     );
   }
