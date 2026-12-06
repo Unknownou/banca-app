@@ -12,6 +12,8 @@ class WishlistNotifier extends StateNotifier<Set<String>> {
   }
 
   bool isWishlisted(String productId) => state.contains(productId);
+
+  void clear() => state = {};
 }
 
 final wishlistProvider = StateNotifierProvider<WishlistNotifier, Set<String>>((ref) {

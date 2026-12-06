@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/category_chip.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../data/mock/mock_categories.dart';
 import '../../../data/mock/mock_products.dart';
 
-class CategoryScreen extends StatefulWidget {
+class CategoryScreen extends ConsumerStatefulWidget {
   const CategoryScreen({super.key});
 
   @override
-  State<CategoryScreen> createState() => _CategoryScreenState();
+  ConsumerState<CategoryScreen> createState() => _CategoryScreenState();
 }
 
-class _CategoryScreenState extends State<CategoryScreen> {
+class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   String? _selectedCategoryId;
 
   @override
@@ -53,17 +57,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
           const Divider(height: 1),
           Expanded(
             child: filteredProducts.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Nenhum produto nesta categoria',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
+                ? EmptyState(
+                    icon: Icons.category_outlined,
+                    title: 'Nenhum produto',
+                    subtitle: 'Nenhum produto encontrado\nnesta categoria',
                   )
                 : GridView.builder(
                     padding: const EdgeInsets.all(16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
                       childAspectRatio: 0.62,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
@@ -73,8 +75,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       final product = filteredProducts[index];
                       return ProductCard(
                         product: product,
-                        onTap: () =>
-                            context.push('/product/${product.id}'),
+                        onTap: () => context.push('/product/${product.id}'),
+                        onAddToCart: product.stock > 0
+                            ? () {
+                                ref.read(cartProvider.notifier).addItem(product);
+                                AppSnackbar.success(context, '${product.name} adicionado');
+                              }
+                            : null,
                       );
                     },
                   ),

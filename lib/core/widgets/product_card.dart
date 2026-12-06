@@ -7,11 +7,13 @@ import 'rating_stars.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
+  final VoidCallback? onAddToCart;
 
   const ProductCard({
     super.key,
     required this.product,
     this.onTap,
+    this.onAddToCart,
   });
 
   @override
@@ -24,34 +26,39 @@ class ProductCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: AppColors.primary.withValues(alpha: 0.04),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  child: AspectRatio(
-                    aspectRatio: 4 / 5,
-                    child: Container(
-                      color: AppColors.surfaceVariant,
-                      child: product.imageUrls.isNotEmpty
-                          ? Image.network(
-                              product.imageUrls.first,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
+                Hero(
+                  tag: 'product-image-${product.id}',
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(16),
+                    ),
+                    child: AspectRatio(
+                      aspectRatio: 4 / 5,
+                      child: Container(
+                        color: AppColors.surfaceVariant,
+                        child: product.imageUrls.isNotEmpty
+                            ? Image.network(
+                                product.imageUrls.first,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.image,
+                                  size: 48,
+                                  color: AppColors.textHint,
+                                ),
+                              )
+                            : const Icon(
                                 Icons.image,
                                 size: 48,
                                 color: AppColors.textHint,
                               ),
-                            )
-                          : const Icon(
-                              Icons.image,
-                              size: 48,
-                              color: AppColors.textHint,
-                            ),
+                      ),
                     ),
                   ),
                 ),
@@ -74,6 +81,48 @@ class ProductCard extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (onAddToCart != null)
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: Material(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                      elevation: 2,
+                      child: InkWell(
+                        onTap: onAddToCart,
+                        borderRadius: BorderRadius.circular(10),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(
+                            Icons.add_shopping_cart,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (product.stock == 0)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        child: const Center(
+                          child: Text(
+                            'ESGOTADO',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              letterSpacing: 1,
+                            ),
+                          ),
                         ),
                       ),
                     ),

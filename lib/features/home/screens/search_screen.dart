@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/search_history_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../data/mock/mock_categories.dart';
 
@@ -282,25 +285,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               error: (e, _) => Center(child: Text('Erro: $e')),
               data: (products) {
                 if (products.isEmpty) {
-                  return const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.search_off,
-                            size: 64, color: AppColors.textHint),
-                        SizedBox(height: 16),
-                        Text('Nenhum produto encontrado',
-                            style: TextStyle(
-                                fontSize: 16, color: AppColors.textSecondary)),
-                      ],
-                    ),
+                  return EmptyState(
+                    icon: Icons.search_off,
+                    title: 'Nenhum resultado',
+                    subtitle: 'Tente palavras-chave diferentes\nou ajuste os filtros',
                   );
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
                     childAspectRatio: 0.62,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
@@ -311,6 +305,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     return ProductCard(
                       product: product,
                       onTap: () => context.push('/product/${product.id}'),
+                      onAddToCart: product.stock > 0
+                          ? () {
+                              ref.read(cartProvider.notifier).addItem(product);
+                              AppSnackbar.success(context, '${product.name} adicionado');
+                            }
+                          : null,
                     );
                   },
                 );
@@ -333,15 +333,35 @@ class _SearchHistory extends ConsumerWidget {
     final history = ref.watch(searchHistoryProvider);
 
     if (history.isEmpty) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.search, size: 64, color: AppColors.textHint),
-            SizedBox(height: 16),
-            Text('Pesquise por produtos', style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
-          ],
-        ),
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const SizedBox(height: 20),
+          const Center(
+            child: Column(
+              children: [
+                Icon(Icons.search, size: 48, color: AppColors.textHint),
+                SizedBox(height: 12),
+                Text('Pesquise por produtos', style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          const Text('Sugestões Populares', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _SuggestionChip(label: 'Ténis', onTap: () => onSelect('Ténis')),
+              _SuggestionChip(label: 'Capulana', onTap: () => onSelect('Capulana')),
+              _SuggestionChip(label: 'Samsung', onTap: () => onSelect('Samsung')),
+              _SuggestionChip(label: 'Mochila', onTap: () => onSelect('Mochila')),
+              _SuggestionChip(label: 'Camiseta', onTap: () => onSelect('Camiseta')),
+              _SuggestionChip(label: 'Relógio', onTap: () => onSelect('Relógio')),
+            ],
+          ),
+        ],
       );
     }
 
@@ -369,6 +389,25 @@ class _SearchHistory extends ConsumerWidget {
           onTap: () => onSelect(query),
         )),
       ],
+    );
+  }
+}
+
+class _SuggestionChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _SuggestionChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      label: Text(label),
+      onPressed: onTap,
+      backgroundColor: AppColors.primarySurface,
+      labelStyle: const TextStyle(color: AppColors.primary, fontSize: 13),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      side: BorderSide.none,
     );
   }
 }

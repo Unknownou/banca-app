@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/product.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../data/mock/mock_categories.dart';
 
 class AddEditProductScreen extends ConsumerStatefulWidget {
@@ -92,19 +94,12 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isEditing ? 'Produto actualizado!' : 'Produto adicionado!'),
-            backgroundColor: AppColors.success,
-          ),
-        );
+        AppSnackbar.success(context, isEditing ? 'Produto actualizado!' : 'Produto adicionado!');
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
-        );
+        AppSnackbar.error(context, 'Erro: $e');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -174,7 +169,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                   labelText: 'Nome do Produto',
                   hintText: 'Ex: Ténis Esportivos Nike',
                 ),
-                validator: (v) => v?.isEmpty == true ? 'Obrigatório' : null,
+                validator: (v) => Validators.minLength(v, 3, 'Nome'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -184,6 +180,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                   hintText: 'Descreva o seu produto...',
                 ),
                 maxLines: 4,
+                validator: (v) => Validators.minLength(v, 10, 'Descrição'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 14),
               Row(
@@ -196,7 +194,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                         prefixText: 'MT ',
                       ),
                       keyboardType: TextInputType.number,
-                      validator: (v) => v?.isEmpty == true ? 'Obrigatório' : null,
+                      validator: Validators.price,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -219,6 +218,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                   labelText: 'Stock disponível',
                 ),
                 keyboardType: TextInputType.number,
+                validator: Validators.stock,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(

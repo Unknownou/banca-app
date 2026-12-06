@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/empty_state.dart';
 
 class MyOrdersScreen extends ConsumerWidget {
   const MyOrdersScreen({super.key});
@@ -36,16 +37,25 @@ class MyOrdersScreen extends ConsumerWidget {
                         o.status != OrderStatus.delivered &&
                         o.status != OrderStatus.cancelled)
                     .toList(),
+                emptyIcon: Icons.local_shipping_outlined,
+                emptyTitle: 'Sem pedidos em andamento',
+                emptySubtitle: 'Os seus pedidos activos\naparecerão aqui',
               ),
               _OrderList(
                 orders: orders
                     .where((o) => o.status == OrderStatus.delivered)
                     .toList(),
+                emptyIcon: Icons.check_circle_outline,
+                emptyTitle: 'Sem pedidos concluídos',
+                emptySubtitle: 'Quando um pedido for entregue\naparecerá aqui',
               ),
               _OrderList(
                 orders: orders
                     .where((o) => o.status == OrderStatus.cancelled)
                     .toList(),
+                emptyIcon: Icons.cancel_outlined,
+                emptyTitle: 'Sem pedidos cancelados',
+                emptySubtitle: 'Esperamos que nunca precise\nde cancelar!',
               ),
             ],
           ),
@@ -57,23 +67,24 @@ class MyOrdersScreen extends ConsumerWidget {
 
 class _OrderList extends StatelessWidget {
   final List<Order> orders;
+  final IconData emptyIcon;
+  final String emptyTitle;
+  final String emptySubtitle;
 
-  const _OrderList({required this.orders});
+  const _OrderList({
+    required this.orders,
+    required this.emptyIcon,
+    required this.emptyTitle,
+    required this.emptySubtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.receipt_long_outlined,
-                size: 64, color: AppColors.textHint),
-            SizedBox(height: 16),
-            Text('Nenhum pedido',
-                style: TextStyle(color: AppColors.textSecondary)),
-          ],
-        ),
+      return EmptyState(
+        icon: emptyIcon,
+        title: emptyTitle,
+        subtitle: emptySubtitle,
       );
     }
 
@@ -85,7 +96,8 @@ class _OrderList extends StatelessWidget {
         final order = orders[index];
         return GestureDetector(
           onTap: () => context.push('/order/${order.id}'),
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -111,8 +123,7 @@ class _OrderList extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _statusColor(order.status)
-                            .withValues(alpha: 0.1),
+                        color: _statusColor(order.status).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -131,8 +142,7 @@ class _OrderList extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text('${item.quantity}x ${item.productName}',
                           style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary)),
+                              fontSize: 14, color: AppColors.textSecondary)),
                     )),
                 const Divider(height: 20),
                 Row(
@@ -143,8 +153,7 @@ class _OrderList extends StatelessWidget {
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary)),
-                    const Icon(Icons.chevron_right,
-                        color: AppColors.textHint),
+                    const Icon(Icons.chevron_right, color: AppColors.textHint),
                   ],
                 ),
               ],

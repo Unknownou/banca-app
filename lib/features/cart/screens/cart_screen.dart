@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/empty_state.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -15,28 +17,12 @@ class CartScreen extends ConsumerWidget {
     if (items.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Carrinho')),
-        body: const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.shopping_cart_outlined,
-                  size: 80, color: AppColors.textHint),
-              SizedBox(height: 16),
-              Text(
-                'O teu carrinho está vazio',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Adicione produtos para começar',
-                style: TextStyle(color: AppColors.textHint),
-              ),
-            ],
-          ),
+        body: EmptyState(
+          icon: Icons.shopping_cart_outlined,
+          title: 'O teu carrinho está vazio',
+          subtitle: 'Explore os nossos produtos e adicione\nos que mais gostar ao carrinho',
+          actionLabel: 'Explorar Produtos',
+          onAction: () => context.go('/'),
         ),
       );
     }
@@ -46,7 +32,10 @@ class CartScreen extends ConsumerWidget {
         title: Text('Carrinho (${items.length})'),
         actions: [
           TextButton(
-            onPressed: () => ref.read(cartProvider.notifier).clear(),
+            onPressed: () {
+              ref.read(cartProvider.notifier).clear();
+              AppSnackbar.info(context, 'Carrinho limpo');
+            },
             child: const Text('Limpar'),
           ),
         ],
@@ -73,11 +62,11 @@ class CartScreen extends ConsumerWidget {
                     child: const Icon(Icons.delete, color: Colors.white),
                   ),
                   onDismissed: (_) {
-                    ref
-                        .read(cartProvider.notifier)
-                        .removeItem(item.product.id);
+                    ref.read(cartProvider.notifier).removeItem(item.product.id);
+                    AppSnackbar.success(context, '${item.product.name} removido');
                   },
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
@@ -92,18 +81,21 @@ class CartScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            width: 80,
-                            height: 80,
-                            color: AppColors.surfaceVariant,
-                            child: Image.network(
-                              item.product.imageUrls.first,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.image,
-                                color: AppColors.textHint,
+                        Hero(
+                          tag: 'cart-${item.product.id}',
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              width: 80,
+                              height: 80,
+                              color: AppColors.surfaceVariant,
+                              child: Image.network(
+                                item.product.imageUrls.first,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.image,
+                                  color: AppColors.textHint,
+                                ),
                               ),
                             ),
                           ),
@@ -132,8 +124,7 @@ class CartScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 8),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     item.product.formattedPrice,
@@ -145,8 +136,7 @@ class CartScreen extends ConsumerWidget {
                                   ),
                                   Container(
                                     decoration: BoxDecoration(
-                                      border:
-                                          Border.all(color: AppColors.border),
+                                      border: Border.all(color: AppColors.border),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
@@ -161,18 +151,14 @@ class CartScreen extends ConsumerWidget {
                                               ),
                                           child: const Padding(
                                             padding: EdgeInsets.all(6),
-                                            child: Icon(Icons.remove,
-                                                size: 16),
+                                            child: Icon(Icons.remove, size: 16),
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
                                           child: Text(
                                             '${item.quantity}',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                            style: const TextStyle(fontWeight: FontWeight.w600),
                                           ),
                                         ),
                                         InkWell(
@@ -221,10 +207,7 @@ class CartScreen extends ConsumerWidget {
                   children: [
                     const Text(
                       'Total:',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
                     ),
                     Text(
                       '${total.toStringAsFixed(0)} MT',

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/product_card.dart';
+import '../../../core/widgets/empty_state.dart';
 
 class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key});
@@ -15,7 +15,16 @@ class WishlistScreen extends ConsumerWidget {
     final productsAsync = ref.watch(productsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Favoritos')),
+      appBar: AppBar(
+        title: const Text('Favoritos'),
+        actions: [
+          if (wishlistIds.isNotEmpty)
+            TextButton(
+              onPressed: () => ref.read(wishlistProvider.notifier).clear(),
+              child: const Text('Limpar'),
+            ),
+        ],
+      ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Erro: $e')),
@@ -24,29 +33,19 @@ class WishlistScreen extends ConsumerWidget {
               allProducts.where((p) => wishlistIds.contains(p.id)).toList();
 
           if (wishlistProducts.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.favorite_outline,
-                      size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text('Nenhum favorito ainda',
-                      style: TextStyle(
-                          fontSize: 16, color: AppColors.textSecondary)),
-                  SizedBox(height: 8),
-                  Text('Explore produtos e adicione aos favoritos',
-                      style: TextStyle(
-                          fontSize: 14, color: AppColors.textHint)),
-                ],
-              ),
+            return EmptyState(
+              icon: Icons.favorite_outline,
+              title: 'Nenhum favorito ainda',
+              subtitle: 'Toque no coração dos produtos que\nmais gostar para os guardar aqui',
+              actionLabel: 'Explorar Produtos',
+              onAction: () => context.go('/'),
             );
           }
 
           return GridView.builder(
             padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
               childAspectRatio: 0.62,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,

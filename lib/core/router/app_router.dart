@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../widgets/page_transitions.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
@@ -30,6 +31,7 @@ import '../../features/seller/screens/seller_finance_screen.dart';
 import '../../features/seller/screens/seller_promotions_screen.dart';
 import '../../features/seller/screens/seller_settings_screen.dart';
 import '../../features/seller/screens/seller_profile_screen.dart';
+import '../../features/seller/screens/seller_public_profile_screen.dart';
 import '../../features/admin/screens/admin_dashboard_screen.dart';
 import '../../features/admin/screens/admin_management_screen.dart';
 import '../../features/admin/screens/admin_reports_screen.dart';
@@ -121,20 +123,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/search',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const SearchScreen(),
+        pageBuilder: (context, state) => fadeSlideTransitionPage(
+          key: state.pageKey,
+          child: const SearchScreen(),
+        ),
       ),
       GoRoute(
         path: '/product/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final productId = state.pathParameters['id']!;
-          return ProductDetailScreen(productId: productId);
+          return fadeSlideTransitionPage(
+            key: state.pageKey,
+            child: ProductDetailScreen(productId: productId),
+          );
         },
       ),
       GoRoute(
         path: '/checkout',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const CheckoutScreen(),
+        pageBuilder: (context, state) => slideUpTransitionPage(
+          key: state.pageKey,
+          child: const CheckoutScreen(),
+        ),
       ),
       GoRoute(
         path: '/order-confirmation',
@@ -263,6 +274,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/settings',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SellerSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/store/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final sellerId = state.pathParameters['id']!;
+          return fadeSlideTransitionPage(
+            key: state.pageKey,
+            child: SellerPublicProfileScreen(sellerId: sellerId),
+          );
+        },
       ),
       ShellRoute(
         navigatorKey: _adminShellNavigatorKey,

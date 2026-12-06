@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/empty_state.dart';
 
 class SellerProductsScreen extends ConsumerWidget {
   const SellerProductsScreen({super.key});
@@ -23,23 +25,12 @@ class SellerProductsScreen extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Erro: $e')),
         data: (products) {
           if (products.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text(
-                    'Nenhum produto ainda',
-                    style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Adicione o seu primeiro produto',
-                    style: TextStyle(fontSize: 13, color: AppColors.textHint),
-                  ),
-                ],
-              ),
+            return EmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: 'Nenhum produto ainda',
+              subtitle: 'Comece a vender adicionando\no seu primeiro produto',
+              actionLabel: 'Adicionar Produto',
+              onAction: () => context.push('/seller/products/add'),
             );
           }
           return ListView.separated(
@@ -143,18 +134,9 @@ class SellerProductsScreen extends ConsumerWidget {
                               final actions = ref.read(productActionsProvider);
                               await actions.toggleActive(product.id);
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      product.isActive
-                                          ? 'Produto desactivado'
-                                          : 'Produto activado',
-                                    ),
-                                    backgroundColor: product.isActive
-                                        ? AppColors.warning
-                                        : AppColors.success,
-                                  ),
-                                );
+                                product.isActive
+                                    ? AppSnackbar.warning(context, 'Produto desactivado')
+                                    : AppSnackbar.success(context, 'Produto activado');
                               }
                             },
                             child: Container(
@@ -210,12 +192,7 @@ class SellerProductsScreen extends ConsumerWidget {
               final actions = ref.read(productActionsProvider);
               await actions.deleteProduct(productId);
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Produto eliminado'),
-                    backgroundColor: AppColors.success,
-                  ),
-                );
+                AppSnackbar.success(context, 'Produto eliminado');
               }
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),

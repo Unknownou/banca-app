@@ -82,24 +82,27 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 320,
-                  child: PageView.builder(
-                    itemCount: product.imageUrls.length,
-                    onPageChanged: (i) => setState(() => _currentImage = i),
-                    itemBuilder: (context, index) {
-                      return Container(
-                        color: AppColors.surfaceVariant,
-                        child: Image.network(
-                          product.imageUrls[index],
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Icon(Icons.image,
-                                size: 64, color: AppColors.textHint),
+                Hero(
+                  tag: 'product-image-${product.id}',
+                  child: SizedBox(
+                    height: 320,
+                    child: PageView.builder(
+                      itemCount: product.imageUrls.length,
+                      onPageChanged: (i) => setState(() => _currentImage = i),
+                      itemBuilder: (context, index) {
+                        return Container(
+                          color: AppColors.surfaceVariant,
+                          child: Image.network(
+                            product.imageUrls[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Center(
+                              child: Icon(Icons.image,
+                                  size: 64, color: AppColors.textHint),
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
                 if (product.imageUrls.length > 1)

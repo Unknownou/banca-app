@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_snackbar.dart';
 
 class RegisterBuyerScreen extends ConsumerStatefulWidget {
   const RegisterBuyerScreen({super.key});
@@ -17,7 +19,10 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   String _selectedProvince = 'Maputo';
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
 
   static const _provinces = [
     'Maputo', 'Gaza', 'Inhambane', 'Sofala', 'Manica',
@@ -30,7 +35,24 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _handleRegister() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    await ref.read(authProvider.notifier).register(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          phone: _phoneController.text.trim(),
+          password: _passwordController.text,
+          province: _selectedProvince,
+        );
+    if (mounted) {
+      AppSnackbar.success(context, 'Conta criada com sucesso!');
+      context.go('/');
+    }
   }
 
   @override
@@ -66,7 +88,8 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Nome completo',
                   prefixIcon: Icon(Icons.person_outline),
                 ),
-                validator: (v) => v == null || v.isEmpty ? 'Obrigatório' : null,
+                validator: (v) => Validators.minLength(v, 3, 'Nome'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -76,7 +99,8 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
                 ),
-                validator: (v) => v == null || v.isEmpty ? 'Obrigatório' : null,
+                validator: Validators.email,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -86,7 +110,8 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Telefone (+258)',
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
-                validator: (v) => v == null || v.isEmpty ? 'Obrigatório' : null,
+                validator: Validators.phone,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -103,31 +128,38 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
+                obscureText: _obscurePassword,
+                decoration: InputDecoration(
                   hintText: 'Password',
-                  prefixIcon: Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  ),
                 ),
-                validator: (v) =>
-                    v != null && v.length < 6 ? 'Mínimo 6 caracteres' : null,
+                validator: Validators.password,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _confirmPasswordController,
+                obscureText: _obscureConfirm,
+                decoration: InputDecoration(
+                  hintText: 'Confirmar Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                    onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                  ),
+                ),
+                validator: (v) => Validators.confirmPassword(v, _passwordController.text),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: authState.isLoading
-                      ? null
-                      : () async {
-                          if (!_formKey.currentState!.validate()) return;
-                          await ref.read(authProvider.notifier).register(
-                                name: _nameController.text,
-                                email: _emailController.text,
-                                phone: _phoneController.text,
-                                password: _passwordController.text,
-                                province: _selectedProvince,
-                              );
-                          if (mounted) context.go('/');
-                        },
+                  onPressed: authState.isLoading ? null : _handleRegister,
                   child: authState.isLoading
                       ? const SizedBox(
                           height: 20,
