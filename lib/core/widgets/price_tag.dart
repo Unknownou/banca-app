@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../extensions/meticais.dart';
 import '../theme/app_colors.dart';
 
-String formatMt(double value) {
-  final intPart = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  final len = intPart.length;
-  for (var i = 0; i < len; i++) {
-    if (i > 0 && (len - i) % 3 == 0) buffer.write('\u{00A0}');
-    buffer.write(intPart[i]);
-  }
-  return '${buffer.toString()} MT';
-}
+String formatMt(double value) => Meticais(value).formatted;
 
 class PriceTag extends StatelessWidget {
   final double price;

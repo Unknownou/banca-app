@@ -6,6 +6,7 @@ import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class SellerStatsScreen extends ConsumerWidget {
   const SellerStatsScreen({super.key});
@@ -45,7 +46,7 @@ class SellerStatsScreen extends ConsumerWidget {
                         Expanded(
                           child: _KpiCard(
                             label: 'Vendas Total',
-                            value: '${totalRevenue.toStringAsFixed(0)} MT',
+                            value: formatMt(totalRevenue),
                             icon: Icons.monetization_on_outlined,
                           ),
                         ),
@@ -95,7 +96,7 @@ class SellerStatsScreen extends ConsumerWidget {
                       height: 200,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
@@ -204,7 +205,7 @@ class SellerStatsScreen extends ConsumerWidget {
                       name: p.name,
                       sales: p.reviewCount,
                       revenue:
-                          '${(p.price * p.reviewCount / 100).toStringAsFixed(0)} MT',
+                          formatMt(p.price * p.reviewCount / 100),
                     );
                   }),
                 );
@@ -239,7 +240,7 @@ class _KpiCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
@@ -327,7 +328,7 @@ class _TopProduct extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(

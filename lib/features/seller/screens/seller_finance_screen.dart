@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class SellerFinanceScreen extends ConsumerWidget {
   const SellerFinanceScreen({super.key});
@@ -47,7 +48,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${balance.toStringAsFixed(0)} MT',
+                        formatMt(balance),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
@@ -82,7 +83,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     Expanded(
                       child: _InfoCard(
                         label: 'Total Vendas',
-                        value: '${totalSales.toStringAsFixed(0)} MT',
+                        value: formatMt(totalSales),
                         icon: Icons.arrow_upward,
                         color: AppColors.success,
                       ),
@@ -91,7 +92,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     Expanded(
                       child: _InfoCard(
                         label: 'Comissão (15%)',
-                        value: '${commission.toStringAsFixed(0)} MT',
+                        value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
                       ),
@@ -116,7 +117,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                           subtitle: order.items
                               .map((i) => i.productName)
                               .join(', '),
-                          amount: '+${order.totalAmount.toStringAsFixed(0)} MT',
+                          amount: '+${formatMt(order.totalAmount)}',
                           date: _formatDate(order.createdAt),
                           isCredit: true,
                         ),
@@ -124,7 +125,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
                           amount:
-                              '-${(order.totalAmount * 0.15).toStringAsFixed(0)} MT',
+                              '-${formatMt(order.totalAmount * 0.15)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),
@@ -184,7 +185,7 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
@@ -238,7 +239,7 @@ class _TransactionItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(

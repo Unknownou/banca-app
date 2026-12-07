@@ -1,3 +1,5 @@
+import '../extensions/meticais.dart';
+
 class Product {
   final String id;
   final String name;
@@ -95,14 +97,17 @@ class Product {
     };
   }
 
-  int? get discountPercent {
-    if (originalPrice == null || originalPrice! <= price) return null;
-    return ((1 - price / originalPrice!) * 100).round();
-  }
+  Meticais get priceMT => Meticais(price);
+  Meticais? get originalPriceMT =>
+      originalPrice != null ? Meticais(originalPrice!) : null;
 
-  String get formattedPrice => '${price.toStringAsFixed(0)} MT';
+  int? get discountPercent => originalPriceMT != null
+      ? priceMT.discountPercentFrom(originalPriceMT!)
+      : null;
+
+  String get formattedPrice => priceMT.formatted;
   String get formattedOriginalPrice =>
-      originalPrice != null ? '${originalPrice!.toStringAsFixed(0)} MT' : '';
+      originalPriceMT?.formatted ?? '';
 
   Product copyWith({
     String? id,

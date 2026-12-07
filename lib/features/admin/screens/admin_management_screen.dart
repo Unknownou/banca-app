@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class AdminManagementScreen extends ConsumerWidget {
@@ -61,7 +62,7 @@ class _UsersTab extends ConsumerWidget {
               CircleAvatar(
                 backgroundColor: AppColors.primarySurface,
                 child: Text(
-                  user['name']!.substring(0, 1),
+                  user['name']!.initials,
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,

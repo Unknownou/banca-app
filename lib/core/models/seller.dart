@@ -1,3 +1,5 @@
+import '../extensions/meticais.dart';
+
 class Seller {
   final String id;
   final String storeName;
@@ -59,6 +61,6 @@ class Seller {
     };
   }
 
-  String get formattedSalesToday => '${totalSalesToday.toStringAsFixed(0)} MT';
-  String get formattedBalance => '${balance.toStringAsFixed(0)} MT';
+  String get formattedSalesToday => Meticais(totalSalesToday).formatted;
+  String get formattedBalance => Meticais(balance).formatted;
 }

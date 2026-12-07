@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/chat_provider.dart';
+import '../../../core/extensions/datetime_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
@@ -125,7 +126,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _formatTime(message.timestamp),
+                          message.timestamp.hourMinute,
                           style: TextStyle(
                             fontSize: 10,
                             color: isMe ? Colors.white70 : AppColors.textHint,
@@ -194,7 +195,4 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     );
   }
 
-  String _formatTime(DateTime date) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
 }

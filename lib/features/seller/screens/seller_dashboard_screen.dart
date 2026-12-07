@@ -8,6 +8,7 @@ import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class SellerDashboardScreen extends ConsumerWidget {
   const SellerDashboardScreen({super.key});
@@ -112,7 +113,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                           Expanded(
                             child: _StatCard(
                               label: 'Total Vendas',
-                              value: '${totalRevenue.toStringAsFixed(0)} MT',
+                              value: formatMt(totalRevenue),
                               subtitle: '${orders.length} pedidos',
                             ),
                           ),
@@ -374,7 +375,7 @@ class _MenuTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/locale_provider.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -132,7 +133,7 @@ class ProfileScreen extends ConsumerWidget {
                     backgroundColor: Colors.white.withValues(alpha: 0.2),
                     child: Text(
                       (user != null && user.name.isNotEmpty)
-                          ? user.name.substring(0, 1).toUpperCase()
+                          ? user.name.initials
                           : 'U',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 28,

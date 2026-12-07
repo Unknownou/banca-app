@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/review_provider.dart';
 import '../../../core/models/review.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/rating_stars.dart';
 
@@ -278,7 +279,7 @@ class _ReviewCard extends ConsumerWidget {
                 radius: 18,
                 backgroundColor: AppColors.primarySurface,
                 child: Text(
-                  review.userName.substring(0, 1),
+                  review.userName.initials,
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,

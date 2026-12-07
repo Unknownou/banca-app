@@ -95,7 +95,8 @@ class SellerProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
+          _SectionLabel(label: 'A Minha Loja'),
           _MenuItem(
             icon: Icons.bar_chart,
             label: 'Estatísticas',
@@ -106,6 +107,8 @@ class SellerProfileScreen extends ConsumerWidget {
             label: 'Finanças',
             onTap: () => context.push('/seller/finance'),
           ),
+          const SizedBox(height: 16),
+          _SectionLabel(label: 'Gestão'),
           _MenuItem(
             icon: Icons.local_offer_outlined,
             label: 'Promoções',
@@ -116,18 +119,8 @@ class SellerProfileScreen extends ConsumerWidget {
             label: 'Definições da Loja',
             onTap: () => context.push('/seller/settings'),
           ),
-          const Divider(height: 32),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              'Mudar de Ambiente',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
+          const SizedBox(height: 16),
+          _SectionLabel(label: 'Mudar de Ambiente'),
           Row(
             children: [
               Expanded(
@@ -218,6 +211,27 @@ class _ModeCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary,
         ),
       ),
     );

@@ -1,3 +1,5 @@
+import '../extensions/meticais.dart';
+
 class Order {
   final String id;
   final String orderNumber;
@@ -77,12 +79,15 @@ class Order {
     };
   }
 
-  String get formattedTotal => '${totalAmount.toStringAsFixed(0)} MT';
-  String get formattedDeliveryFee => '${deliveryFee.toStringAsFixed(0)} MT';
-  double get grandTotal => (totalAmount + deliveryFee - discountAmount)
-      .clamp(0, double.infinity)
-      .toDouble();
-  String get formattedGrandTotal => '${grandTotal.toStringAsFixed(0)} MT';
+  Meticais get totalMT => Meticais(totalAmount);
+  Meticais get deliveryFeeMT => Meticais(deliveryFee);
+  Meticais get grandTotalMT =>
+      (totalMT + deliveryFeeMT - Meticais(discountAmount)).clampPositive();
+
+  String get formattedTotal => totalMT.formatted;
+  String get formattedDeliveryFee => deliveryFeeMT.formatted;
+  double get grandTotal => grandTotalMT.value;
+  String get formattedGrandTotal => grandTotalMT.formatted;
 
   Order copyWith({
     String? id,
@@ -165,8 +170,8 @@ class OrderItem {
   }
 
   double get totalPrice => price * quantity;
-  String get formattedPrice => '${price.toStringAsFixed(0)} MT';
-  String get formattedTotal => '${totalPrice.toStringAsFixed(0)} MT';
+  String get formattedPrice => Meticais(price).formatted;
+  String get formattedTotal => Meticais(totalPrice).formatted;
 }
 
 enum OrderStatus {

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/chat_provider.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ChatListScreen extends ConsumerWidget {
@@ -52,7 +53,7 @@ class ChatListScreen extends ConsumerWidget {
                   leading: CircleAvatar(
                     backgroundColor: AppColors.primarySurface,
                     child: Text(
-                      chat.sellerName.substring(0, 1),
+                      chat.sellerName.initials,
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,

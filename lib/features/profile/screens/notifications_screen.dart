@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
+import '../../../core/extensions/datetime_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -138,7 +139,7 @@ class _NotificationCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _formatTime(notification.createdAt),
+                    notification.createdAt.timeAgo,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textHint,
@@ -200,11 +201,4 @@ class _NotificationCard extends StatelessWidget {
     }
   }
 
-  String _formatTime(DateTime time) {
-    final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 60) return 'Há ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'Há ${diff.inHours}h';
-    if (diff.inDays < 7) return 'Há ${diff.inDays} dias';
-    return '${time.day}/${time.month}/${time.year}';
-  }
 }
