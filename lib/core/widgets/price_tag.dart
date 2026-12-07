@@ -3,6 +3,17 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
 
+String formatMt(double value) {
+  final intPart = value.toStringAsFixed(0);
+  final buffer = StringBuffer();
+  final len = intPart.length;
+  for (var i = 0; i < len; i++) {
+    if (i > 0 && (len - i) % 3 == 0) buffer.write('\u{00A0}');
+    buffer.write(intPart[i]);
+  }
+  return '${buffer.toString()} MT';
+}
+
 class PriceTag extends StatelessWidget {
   final double price;
   final double? originalPrice;
@@ -17,11 +28,14 @@ class PriceTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final hasDiscount = originalPrice != null && originalPrice! > price;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.end,
       children: [
         Text(
-          '${price.toStringAsFixed(0)} MT',
+          formatMt(price),
           style: GoogleFonts.plusJakartaSans(
             fontSize: fontSize,
             fontWeight: FontWeight.w800,
@@ -29,18 +43,16 @@ class PriceTag extends StatelessWidget {
             letterSpacing: -0.2,
           ),
         ),
-        if (originalPrice != null && originalPrice! > price) ...[
-          const SizedBox(width: 6),
+        if (hasDiscount)
           Text(
-            '${originalPrice!.toStringAsFixed(0)} MT',
+            formatMt(originalPrice!),
             style: TextStyle(
               fontSize: fontSize - 2,
-              color: AppColors.textHint,
+              color: AppColors.textSecondary,
               decoration: TextDecoration.lineThrough,
-              decorationColor: AppColors.textHint,
+              decorationColor: AppColors.textSecondary,
             ),
           ),
-        ],
       ],
     );
   }

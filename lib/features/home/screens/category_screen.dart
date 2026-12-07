@@ -21,6 +21,12 @@ class CategoryScreen extends ConsumerStatefulWidget {
 class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   String? _selectedCategoryId;
 
+  String get _headerTitle {
+    if (_selectedCategoryId == null) return 'Todos os produtos';
+    final cat = mockCategories.where((c) => c.id == _selectedCategoryId);
+    return cat.isNotEmpty ? cat.first.name : 'Todos os produtos';
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredProducts = _selectedCategoryId == null
@@ -57,6 +63,29 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             ),
           ),
           const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  _headerTitle,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '(${filteredProducts.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: filteredProducts.isEmpty
                 ? EmptyState(

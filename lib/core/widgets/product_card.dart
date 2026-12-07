@@ -62,7 +62,7 @@ class ProductCard extends StatelessWidget {
                         top: Radius.circular(18),
                       ),
                       child: AspectRatio(
-                        aspectRatio: 4 / 5,
+                        aspectRatio: 1,
                         child: Container(
                           color: AppColors.surfaceVariant,
                           child: product.imageUrls.isNotEmpty

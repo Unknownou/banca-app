@@ -25,12 +25,12 @@ class ProductCarousel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return productsAsync.when(
       loading: () => const SizedBox(
-        height: 270,
+        height: 290,
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (_, __) => const SizedBox.shrink(),
       data: (products) => SizedBox(
-        height: 270,
+        height: 290,
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           scrollDirection: Axis.horizontal,
