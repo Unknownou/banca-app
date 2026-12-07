@@ -46,20 +46,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> login(String email, String password) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail.isEmpty || password.trim().isEmpty) {
+      throw ArgumentError('Informe o email e a password para continuar.');
+    }
     state = state.copyWith(isLoading: true);
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(milliseconds: 350));
+    final isAdmin = normalizedEmail == 'admin@banca.mz';
+    final isSeller = normalizedEmail == 'vendedor@banca.mz' || normalizedEmail == 'seller@banca.mz';
+    final user = User(
+      id: isAdmin ? 'admin-demo' : (isSeller ? 's1' : 'u1'),
+      name: isAdmin ? 'Administrador BANCA' : (isSeller ? 'Vendedor Demo' : 'Comprador Demo'),
+      email: normalizedEmail,
+      phone: '+258 84 000 0000',
+      province: 'Maputo',
+      isSeller: isSeller,
+      isAdmin: isAdmin,
+      createdAt: DateTime(2026, 1, 1),
+    );
     state = AuthState(
-      user: User(
-        id: 'u1',
-        name: 'João Silva',
-        email: email,
-        phone: '+258 84 123 4567',
-        province: 'Maputo',
-        isSeller: true,
-        isAdmin: true,
-        createdAt: DateTime(2026, 1, 1),
-      ),
+      user: user,
       hasCompletedOnboarding: true,
+      activeMode: isAdmin ? AppMode.admin : (isSeller ? AppMode.seller : AppMode.buyer),
     );
   }
 
@@ -69,6 +77,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String phone,
     required String password,
     required String province,
+    bool isSeller = false,
   }) async {
     state = state.copyWith(isLoading: true);
     await Future.delayed(const Duration(seconds: 1));
@@ -79,6 +88,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         email: email,
         phone: phone,
         province: province,
+        isSeller: isSeller,
         createdAt: DateTime.now(),
       ),
       hasCompletedOnboarding: true,

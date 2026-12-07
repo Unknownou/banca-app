@@ -205,7 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.person,
                         color: AppColors.primary,
                         onTap: () async {
-                          await ref.read(authProvider.notifier).login('joao@email.com', '123');
+                          await ref.read(authProvider.notifier).login('comprador@banca.mz', 'demo123');
                           if (mounted) {
                             ref.read(authProvider.notifier).switchMode(AppMode.buyer);
                             context.go('/');
@@ -235,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.admin_panel_settings,
                         color: AppColors.warning,
                         onTap: () async {
-                          await ref.read(authProvider.notifier).login('admin@banca.mz', '123');
+                          await ref.read(authProvider.notifier).login('admin@banca.mz', 'demo123');
                           if (mounted) {
                             ref.read(authProvider.notifier).switchMode(AppMode.admin);
                             context.go('/admin');

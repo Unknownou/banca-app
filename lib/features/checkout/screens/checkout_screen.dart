@@ -298,14 +298,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() => _isCreatingOrder = true);
     try {
       final addresses = ref.read(addressesProvider).value ?? [];
-      final selectedAddr = addresses.firstWhere(
-        (a) => a.id == _selectedAddressId,
-        orElse: () => addresses.first,
-      );
+      if (addresses.isEmpty || _selectedAddressId == null) throw StateError('Adicione e seleccione um endereço de entrega.');
+      final selectedAddr = addresses.firstWhere((a) => a.id == _selectedAddressId);
+      if (selectedAddr.fullAddress.trim().isEmpty || selectedAddr.city.trim().isEmpty) throw StateError('O endereço seleccionado está incompleto.');
+      final subtotal = ref.read(cartTotalProvider);
+      const deliveryFee = 250.0;
+      final discountAmount = ref.read(appliedCouponProvider.notifier).getDiscount(subtotal, deliveryFee);
 
       final order = await ref.read(orderActionsProvider).createOrder(
             deliveryAddress: '${selectedAddr.fullAddress}, ${selectedAddr.city}',
             paymentMethod: _selectedPayment,
+            deliveryFee: deliveryFee,
+            discountAmount: discountAmount,
           );
 
       if (mounted) {

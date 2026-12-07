@@ -48,6 +48,8 @@ class OrderRepository {
       totalAmount: totalAmount,
       deliveryAddress: deliveryAddress,
       paymentMethod: paymentMethod,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
     );
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -121,6 +123,8 @@ class OrderRepository {
     required double totalAmount,
     required String deliveryAddress,
     required String paymentMethod,
+    required double deliveryFee,
+    required double discountAmount,
   }) {
     if (buyerId.trim().isEmpty ||
         deliveryAddress.trim().isEmpty ||
