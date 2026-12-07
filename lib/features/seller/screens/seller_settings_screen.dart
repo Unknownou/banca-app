@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 
 class SellerSettingsScreen extends StatefulWidget {
@@ -19,9 +20,9 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             'Perfil da Loja',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           const TextField(
@@ -49,9 +50,9 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Preferências',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
@@ -69,9 +70,9 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Política de Devolução',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           const TextField(

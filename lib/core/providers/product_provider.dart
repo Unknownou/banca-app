@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/product_repository.dart';
+import '../../data/di/repositories_module.dart';
 import '../models/product.dart';
 import 'auth_provider.dart';
-
-final productRepositoryProvider = Provider((ref) => ProductRepository());
 
 final productsProvider = FutureProvider<List<Product>>((ref) {
   final repo = ref.watch(productRepositoryProvider);

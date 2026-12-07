@@ -1,29 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/mock/mock_coupons.dart';
+import '../../data/di/repositories_module.dart';
 import '../models/coupon.dart';
 
-final availableCouponsProvider = Provider<List<Coupon>>((ref) {
-  return mockCoupons.where((c) => c.isValid).toList();
+final availableCouponsProvider = FutureProvider<List<Coupon>>((ref) {
+  final repo = ref.watch(couponRepositoryProvider);
+  return repo.getAvailable();
 });
 
 final appliedCouponProvider = StateNotifierProvider<AppliedCouponNotifier, Coupon?>((ref) {
-  return AppliedCouponNotifier();
+  return AppliedCouponNotifier(ref);
 });
 
 class AppliedCouponNotifier extends StateNotifier<Coupon?> {
-  AppliedCouponNotifier() : super(null);
+  final Ref _ref;
 
-  String? applyCoupon(String code, double orderTotal, double deliveryFee) {
-    final coupon = mockCoupons.where((c) => c.code.toUpperCase() == code.toUpperCase()).firstOrNull;
+  AppliedCouponNotifier(this._ref) : super(null);
 
-    if (coupon == null) return 'Cupão não encontrado';
-    if (!coupon.isValid) return 'Cupão expirado ou inválido';
-    if (coupon.minOrderAmount != null && orderTotal < coupon.minOrderAmount!) {
-      return 'Pedido mínimo de ${coupon.minOrderAmount!.toStringAsFixed(0)} MT';
+  Future<String?> applyCoupon(String code, double orderTotal, double deliveryFee) async {
+    try {
+      final repo = _ref.read(couponRepositoryProvider);
+      final coupon = await repo.validate(code, orderTotal, deliveryFee);
+      state = coupon;
+      return null;
+    } catch (e) {
+      return e.toString().replaceFirst('Exception: ', '');
     }
-
-    state = coupon;
-    return null;
   }
 
   void removeCoupon() {

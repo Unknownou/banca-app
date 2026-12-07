@@ -31,4 +31,18 @@ class AppColors {
   static const Color rating = Color(0xFFF59E0B);
 
   static const Color verified = Color(0xFF0756B8);
+
+  // Category-specific warm tints
+  static const Color catFashion = Color(0xFFE91E63);
+  static const Color catElectronics = Color(0xFF5C6BC0);
+  static const Color catHome = Color(0xFFFF8A65);
+  static const Color catBeauty = Color(0xFFAB47BC);
+  static const Color catSports = Color(0xFF26A69A);
+  static const Color catFood = Color(0xFFEF6C00);
+  static const Color catBooks = Color(0xFF5D4037);
+  static const Color catMore = Color(0xFF78909C);
+
+  // Warm accent for search bar and banners
+  static const Color warmAccent = Color(0xFFFF6B35);
+  static const Color warmSurface = Color(0xFFFFF4ED);
 }

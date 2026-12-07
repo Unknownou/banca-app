@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/order_repository.dart';
+import '../../data/di/repositories_module.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
-
-final orderRepositoryProvider = Provider((ref) => OrderRepository());
 
 final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
   final repo = ref.watch(orderRepositoryProvider);
@@ -42,15 +40,17 @@ class OrderActions {
     if (user == null) throw Exception('Utilizador não autenticado');
     if (cartItems.isEmpty) throw Exception('Carrinho vazio');
 
-    final orderItems = cartItems.map((item) => OrderItem(
-      productId: item.product.id,
-      productName: item.product.name,
-      productImageUrl: item.product.imageUrls.first,
-      quantity: item.quantity,
-      price: item.product.price,
-      sellerName: item.product.sellerName,
-      sellerId: item.product.sellerId,
-    )).toList();
+    final orderItems = cartItems
+        .map((item) => OrderItem(
+              productId: item.product.id,
+              productName: item.product.name,
+              productImageUrl: item.product.imageUrls.first,
+              quantity: item.quantity,
+              price: item.product.price,
+              sellerName: item.product.sellerName,
+              sellerId: item.product.sellerId,
+            ))
+        .toList();
 
     final order = await repo.create(
       buyerId: user.id,
@@ -66,9 +66,11 @@ class OrderActions {
     return order;
   }
 
-  Future<Order> updateOrderStatus(String orderId, OrderStatus status, {String? description}) async {
+  Future<Order> updateOrderStatus(String orderId, OrderStatus status,
+      {String? description}) async {
     final repo = ref.read(orderRepositoryProvider);
-    final order = await repo.updateStatus(orderId, status, description: description);
+    final order =
+        await repo.updateStatus(orderId, status, description: description);
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
     return order;

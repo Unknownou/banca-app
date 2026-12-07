@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/di/repositories_module.dart';
 import '../../data/mock/mock_admin.dart';
 import '../models/order.dart';
 import '../models/product.dart';
-import 'order_provider.dart';
-import 'product_provider.dart';
 
 final allOrdersProvider = FutureProvider<List<Order>>((ref) {
   final repo = ref.watch(orderRepositoryProvider);

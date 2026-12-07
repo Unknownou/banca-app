@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/models/address.dart';
 import '../../../core/theme/app_colors.dart';
@@ -23,15 +24,15 @@ class AddressesScreen extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Erro: $e')),
         data: (addresses) {
           if (addresses.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.location_off_outlined, size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text('Sem endereços', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8),
-                  Text('Adicione um endereço de entrega', style: TextStyle(color: AppColors.textSecondary)),
+                  const Icon(Icons.location_off_outlined, size: 64, color: AppColors.textHint),
+                  const SizedBox(height: 16),
+                  Text('Sem endereços', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  const Text('Adicione um endereço de entrega', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             );
@@ -70,7 +71,7 @@ class AddressesScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(existing != null ? 'Editar Endereço' : 'Novo Endereço',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               _buildField('Nome (ex: Casa, Trabalho)', labelController),
               _buildField('Endereço completo', addressController),
@@ -161,7 +162,7 @@ class _AddressCard extends ConsumerWidget {
               Icon(address.label == 'Casa' ? Icons.home : address.label == 'Trabalho' ? Icons.work : Icons.location_on,
                   color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text(address.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(address.label, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 15)),
               if (address.isDefault) ...[
                 const SizedBox(width: 8),
                 Container(

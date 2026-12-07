@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/address.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/providers/cart_provider.dart';
@@ -176,8 +177,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Resumo',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text('Resumo',
+                        style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
                     ...cartItems.map((item) => Padding(
                           padding: const EdgeInsets.only(bottom: 6),
@@ -201,8 +202,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Cupão de Desconto',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text('Cupão de Desconto',
+                              style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (appliedCoupon != null)
                             Container(
@@ -255,10 +256,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 ElevatedButton(
-                                  onPressed: () {
-                                    final error = ref.read(appliedCouponProvider.notifier)
+                                  onPressed: () async {
+                                    final error = await ref.read(appliedCouponProvider.notifier)
                                         .applyCoupon(_couponController.text, total, 250);
-                                    setState(() => _couponError = error);
+                                    if (mounted) setState(() => _couponError = error);
                                   },
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -319,14 +320,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               children: [
                 const Icon(Icons.check_circle, color: AppColors.success, size: 64),
                 const SizedBox(height: 16),
-                const Text('Pedido Confirmado!',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                Text('Pedido Confirmado!',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
                 const SizedBox(height: 8),
                 Text('#${order.orderNumber}',
-                    style: const TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                    style: GoogleFonts.inter(fontSize: 16, color: AppColors.textSecondary)),
                 const SizedBox(height: 4),
-                const Text('O vendedor será notificado.',
-                    style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                Text('O vendedor será notificado.',
+                    style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
             actions: [
@@ -383,8 +384,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Novo Endereço',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Novo Endereço',
+                style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             TextField(
               controller: labelCtrl,
@@ -578,15 +579,13 @@ class _SummaryRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: TextStyle(
-                fontSize: isBold ? 16 : 14,
-                fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
-                color: isDiscount ? AppColors.success : (isBold ? AppColors.textPrimary : AppColors.textSecondary))),
+            style: isBold
+                ? GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)
+                : GoogleFonts.inter(fontSize: 14, color: isDiscount ? AppColors.success : AppColors.textSecondary)),
         Text(value,
-            style: TextStyle(
-                fontSize: isBold ? 18 : 14,
-                fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-                color: isDiscount ? AppColors.success : AppColors.textPrimary)),
+            style: isBold
+                ? GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary, letterSpacing: -0.3)
+                : GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: isDiscount ? AppColors.success : AppColors.textPrimary)),
       ],
     );
   }

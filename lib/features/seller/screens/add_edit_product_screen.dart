@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/product.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../data/di/repositories_module.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -144,9 +146,9 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Fotos do Produto',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               SizedBox(

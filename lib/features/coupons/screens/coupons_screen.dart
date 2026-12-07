@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/coupon_provider.dart';
 import '../../../core/models/coupon.dart';
 import '../../../core/theme/app_colors.dart';
@@ -10,26 +11,44 @@ class CouponsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final coupons = ref.watch(availableCouponsProvider);
+    final couponsAsync = ref.watch(availableCouponsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Meus Cupões')),
-      body: coupons.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.local_offer_outlined, size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text('Sem cupões disponíveis', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                ],
+      body: couponsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: AppColors.error),
+              const SizedBox(height: 16),
+              Text('Erro ao carregar cupões', style: GoogleFonts.plusJakartaSans(fontSize: 16)),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => ref.invalidate(availableCouponsProvider),
+                child: const Text('Tentar novamente'),
               ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: coupons.length,
-              itemBuilder: (context, index) => _CouponCard(coupon: coupons[index]),
-            ),
+            ],
+          ),
+        ),
+        data: (coupons) => coupons.isEmpty
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.local_offer_outlined, size: 64, color: AppColors.textHint),
+                    const SizedBox(height: 16),
+                    Text('Sem cupões disponíveis', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: coupons.length,
+                itemBuilder: (context, index) => _CouponCard(coupon: coupons[index]),
+              ),
+      ),
     );
   }
 }
@@ -68,7 +87,7 @@ class _CouponCard extends StatelessWidget {
                 Text(
                   coupon.formattedValue,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
                 ),
                 if (coupon.type == CouponType.percentage)
                   const Text('DESC', style: TextStyle(color: Colors.white70, fontSize: 10)),
@@ -81,7 +100,7 @@ class _CouponCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(coupon.description, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  Text(coupon.description, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 4),
                   if (coupon.minOrderAmount != null)
                     Text('Pedido mínimo: ${coupon.minOrderAmount!.toStringAsFixed(0)} MT',

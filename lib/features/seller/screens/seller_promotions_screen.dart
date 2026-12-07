@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 
 class SellerPromotionsScreen extends StatelessWidget {
@@ -52,9 +53,9 @@ class SellerPromotionsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Nova Promoção',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             const TextField(
@@ -121,7 +122,7 @@ class _PromoCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -43,10 +44,11 @@ class SellerFinanceScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Text(
                         '${balance.toStringAsFixed(0)} MT',
-                        style: const TextStyle(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 32,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: Colors.white,
+                          letterSpacing: -0.5,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -91,9 +93,9 @@ class SellerFinanceScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Extrato Recente',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 ...orders.take(5).expand((order) => [
@@ -164,7 +166,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 22),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
@@ -219,7 +221,7 @@ class _TransactionItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(title, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 14)),
                   Text(
                     subtitle,
                     style: const TextStyle(fontSize: 12, color: AppColors.textHint),

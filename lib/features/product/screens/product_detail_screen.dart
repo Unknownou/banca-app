@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
@@ -176,10 +177,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     children: [
                       Text(
                         product.name,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
+                          letterSpacing: -0.3,
+                          height: 1.2,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -207,7 +210,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                               child: Text(
                                 '-${product.discountPercent}%',
-                                style: const TextStyle(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.primary,
@@ -258,10 +261,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                           ),
                           TextButton.icon(
-                            onPressed: () {
+                            onPressed: () async {
                               final user = ref.read(authProvider).user;
                               if (user == null) return;
-                              final chat = ref.read(chatProvider.notifier).startConversation(
+                              final chat = await ref.read(chatProvider.notifier).startConversation(
                                 buyerId: user.id,
                                 buyerName: user.name,
                                 sellerId: product.sellerId,
@@ -269,7 +272,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 productId: product.id,
                                 productName: product.name,
                               );
-                              context.push('/chat/${chat.id}');
+                              if (context.mounted) context.push('/chat/${chat.id}');
                             },
                             icon: const Icon(Icons.chat_outlined, size: 16),
                             label: const Text('Contactar', style: TextStyle(fontSize: 12)),
@@ -402,8 +405,12 @@ class _ReviewsSection extends ConsumerWidget {
               children: [
                 Text(
                   'Avaliações (${reviews.length})',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                    letterSpacing: -0.2,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => context.push('/reviews/$productId?name=Produto'),

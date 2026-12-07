@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -102,7 +103,7 @@ class _OrdersList extends StatelessWidget {
                 children: [
                   Text(
                     '#${order.orderNumber}',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   Text(
                     _timeAgo(order.createdAt),
@@ -126,7 +127,7 @@ class _OrdersList extends StatelessWidget {
                 children: [
                   Text(
                     order.formattedGrandTotal,
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),

@@ -27,6 +27,38 @@ class Coupon {
     this.isActive = true,
   });
 
+  factory Coupon.fromJson(Map<String, dynamic> json) {
+    return Coupon(
+      id: json['id'] as String,
+      code: json['code'] as String,
+      description: json['description'] as String,
+      type: CouponType.values.firstWhere((t) => t.name == json['type']),
+      value: (json['value'] as num).toDouble(),
+      minOrderAmount: json['min_order_amount'] != null ? (json['min_order_amount'] as num).toDouble() : null,
+      maxDiscount: json['max_discount'] != null ? (json['max_discount'] as num).toDouble() : null,
+      expiresAt: DateTime.parse(json['expires_at'] as String),
+      usageLimit: json['usage_limit'] as int? ?? 100,
+      usedCount: json['used_count'] as int? ?? 0,
+      isActive: json['is_active'] as bool? ?? true,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'code': code,
+      'description': description,
+      'type': type.name,
+      'value': value,
+      'min_order_amount': minOrderAmount,
+      'max_discount': maxDiscount,
+      'expires_at': expiresAt.toIso8601String(),
+      'usage_limit': usageLimit,
+      'used_count': usedCount,
+      'is_active': isActive,
+    };
+  }
+
   bool get isValid => isActive && DateTime.now().isBefore(expiresAt) && usedCount < usageLimit;
 
   String get formattedValue {

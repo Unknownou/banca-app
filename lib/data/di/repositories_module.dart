@@ -1,0 +1,63 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../repositories/product_repository.dart';
+import '../repositories/order_repository.dart';
+import '../repositories/review_repository.dart';
+import '../repositories/notification_repository.dart';
+import '../repositories/address_repository.dart';
+import '../repositories/auth_repository.dart';
+import '../repositories/chat_repository.dart';
+import '../repositories/coupon_repository.dart';
+import '../repositories/tracking_repository.dart';
+import '../repositories/loyalty_repository.dart';
+
+import '../mock/repositories/mock_product_repository.dart';
+import '../mock/repositories/mock_order_repository.dart';
+import '../mock/repositories/mock_review_repository.dart';
+import '../mock/repositories/mock_notification_repository.dart';
+import '../mock/repositories/mock_address_repository.dart';
+import '../mock/repositories/mock_auth_repository.dart';
+import '../mock/repositories/mock_chat_repository.dart';
+import '../mock/repositories/mock_coupon_repository.dart';
+import '../mock/repositories/mock_tracking_repository.dart';
+import '../mock/repositories/mock_loyalty_repository.dart';
+
+final productRepositoryProvider = Provider<ProductRepository>(
+  (ref) => MockProductRepository(),
+);
+
+final orderRepositoryProvider = Provider<OrderRepository>(
+  (ref) => MockOrderRepository(),
+);
+
+final reviewRepositoryProvider = Provider<ReviewRepository>(
+  (ref) => MockReviewRepository(),
+);
+
+final notificationRepositoryProvider = Provider<NotificationRepository>(
+  (ref) => MockNotificationRepository(),
+);
+
+final addressRepositoryProvider = Provider<AddressRepository>(
+  (ref) => MockAddressRepository(),
+);
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => MockAuthRepository(),
+);
+
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => MockChatRepository(),
+);
+
+final couponRepositoryProvider = Provider<CouponRepository>(
+  (ref) => MockCouponRepository(),
+);
+
+final trackingRepositoryProvider = Provider<TrackingRepository>(
+  (ref) => MockTrackingRepository(),
+);
+
+final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
+  (ref) => MockLoyaltyRepository(),
+);

@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/di/repositories_module.dart';
 import '../models/user.dart';
 
 enum AppMode { buyer, seller, admin }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier();
+  return AuthNotifier(ref);
 });
 
 class AuthState {
@@ -12,12 +13,14 @@ class AuthState {
   final bool isLoading;
   final bool hasCompletedOnboarding;
   final AppMode activeMode;
+  final String? error;
 
   const AuthState({
     this.user,
     this.isLoading = false,
     this.hasCompletedOnboarding = false,
     this.activeMode = AppMode.buyer,
+    this.error,
   });
 
   bool get isAuthenticated => user != null;
@@ -27,6 +30,7 @@ class AuthState {
     bool? isLoading,
     bool? hasCompletedOnboarding,
     AppMode? activeMode,
+    String? error,
   }) {
     return AuthState(
       user: user ?? this.user,
@@ -34,33 +38,32 @@ class AuthState {
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       activeMode: activeMode ?? this.activeMode,
+      error: error,
     );
   }
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState());
+  final Ref _ref;
+
+  AuthNotifier(this._ref) : super(const AuthState());
 
   void completeOnboarding() {
     state = state.copyWith(hasCompletedOnboarding: true);
   }
 
   Future<void> login(String email, String password) async {
-    state = state.copyWith(isLoading: true);
-    await Future.delayed(const Duration(seconds: 1));
-    state = AuthState(
-      user: User(
-        id: 'u1',
-        name: 'João Silva',
-        email: email,
-        phone: '+258 84 123 4567',
-        province: 'Maputo',
-        isSeller: true,
-        isAdmin: true,
-        createdAt: DateTime(2026, 1, 1),
-      ),
-      hasCompletedOnboarding: true,
-    );
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      final user = await repo.login(email, password);
+      state = AuthState(
+        user: user,
+        hasCompletedOnboarding: true,
+      );
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
   }
 
   Future<void> register({
@@ -70,19 +73,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String password,
     required String province,
   }) async {
-    state = state.copyWith(isLoading: true);
-    await Future.delayed(const Duration(seconds: 1));
-    state = AuthState(
-      user: User(
-        id: 'u_new',
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      final user = await repo.register(
         name: name,
         email: email,
         phone: phone,
+        password: password,
         province: province,
-        createdAt: DateTime.now(),
-      ),
-      hasCompletedOnboarding: true,
-    );
+      );
+      state = AuthState(
+        user: user,
+        hasCompletedOnboarding: true,
+      );
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
   }
 
   void switchMode(AppMode mode) {
@@ -93,7 +100,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(activeMode: mode);
   }
 
-  void logout() {
+  Future<void> logout() async {
+    final repo = _ref.read(authRepositoryProvider);
+    await repo.logout();
     state = const AuthState(hasCompletedOnboarding: true);
   }
 }

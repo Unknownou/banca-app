@@ -21,6 +21,34 @@ class User {
     required this.createdAt,
   });
 
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      email: json['email'] as String,
+      phone: json['phone'] as String,
+      avatarUrl: json['avatar_url'] as String?,
+      province: json['province'] as String,
+      isSeller: json['is_seller'] as bool? ?? false,
+      isAdmin: json['is_admin'] as bool? ?? false,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'avatar_url': avatarUrl,
+      'province': province,
+      'is_seller': isSeller,
+      'is_admin': isAdmin,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
   User copyWith({
     String? id,
     String? name,

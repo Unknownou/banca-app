@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/review_provider.dart';
 import '../../../core/models/review.dart';
 import '../../../core/theme/app_colors.dart';
@@ -36,7 +37,7 @@ class ReviewsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      Text('${reviews.length} avaliações', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      Text('${reviews.length} avaliações', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 16)),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () => _showAddReviewDialog(context, ref),
@@ -75,7 +76,7 @@ class ReviewsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Avaliar Produto', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text('Avaliar Produto', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -147,9 +148,9 @@ class _ReviewSummaryCard extends StatelessWidget {
           Column(
             children: [
               Text(summary.averageRating.toStringAsFixed(1),
-                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 40, fontWeight: FontWeight.w700, color: AppColors.primary)),
               RatingStars(rating: summary.averageRating),
-              Text('${summary.totalReviews} avaliações', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text('${summary.totalReviews} avaliações', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(width: 24),
@@ -213,7 +214,7 @@ class _ReviewCard extends ConsumerWidget {
                 radius: 18,
                 backgroundColor: AppColors.primarySurface,
                 child: Text(review.userName.substring(0, 1),
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -222,7 +223,7 @@ class _ReviewCard extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(review.userName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        Text(review.userName, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 13)),
                         if (review.isVerifiedPurchase) ...[
                           const SizedBox(width: 6),
                           Container(

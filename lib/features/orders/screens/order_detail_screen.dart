@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/order_timeline.dart';
@@ -71,12 +72,12 @@ class OrderDetailScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Pedido #${order.orderNumber}',
-                                style: const TextStyle(
+                                style: GoogleFonts.plusJakartaSans(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             Text(order.formattedTotal,
-                                style: const TextStyle(
+                                style: GoogleFonts.plusJakartaSans(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.primary)),
@@ -87,8 +88,8 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text('Estado do Pedido',
-                    style: TextStyle(
+                Text('Estado do Pedido',
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 OrderTimeline(
@@ -142,8 +143,8 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Itens do Pedido',
-                    style: TextStyle(
+                Text('Itens do Pedido',
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 ...order.items.map((item) => Padding(
@@ -213,12 +214,12 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total',
-                        style: TextStyle(
+                    Text('Total',
+                        style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             fontWeight: FontWeight.w700)),
                     Text(order.formattedGrandTotal,
-                        style: const TextStyle(
+                        style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -78,15 +79,15 @@ class SellerProductsScreen extends ConsumerWidget {
                               product.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               product.formattedPrice,
-                              style: const TextStyle(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
                               ),

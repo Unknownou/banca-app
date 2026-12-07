@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
 
 class PriceTag extends StatelessWidget {
@@ -20,10 +21,11 @@ class PriceTag extends StatelessWidget {
       children: [
         Text(
           '${price.toStringAsFixed(0)} MT',
-          style: TextStyle(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: fontSize,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
+            letterSpacing: -0.2,
           ),
         ),
         if (originalPrice != null && originalPrice! > price) ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/search_history_provider.dart';
@@ -66,8 +67,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Filtros',
-                          style: TextStyle(
+                      Text('Filtros',
+                          style: GoogleFonts.plusJakartaSans(
                               fontSize: 18, fontWeight: FontWeight.w700)),
                       TextButton(
                         onPressed: () {
@@ -83,9 +84,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Categoria',
+                  Text('Categoria',
                       style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -106,9 +107,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Faixa de Preço (MT)',
+                  Text('Faixa de Preço (MT)',
                       style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -149,9 +150,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Avaliação mínima',
+                  Text('Avaliação mínima',
                       style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Row(
                     children: List.generate(
@@ -353,7 +354,7 @@ class _SearchHistory extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 32),
-          const Text('Sugestões Populares', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text('Sugestões Populares', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -377,7 +378,7 @@ class _SearchHistory extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Pesquisas Recentes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text('Pesquisas Recentes', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
             TextButton(
               onPressed: () => ref.read(searchHistoryProvider.notifier).clearHistory(),
               child: const Text('Limpar'),

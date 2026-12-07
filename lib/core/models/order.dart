@@ -29,6 +29,44 @@ class Order {
     this.estimatedDeliveryDaysMax = 5,
   });
 
+  factory Order.fromJson(Map<String, dynamic> json) {
+    return Order(
+      id: json['id'] as String,
+      orderNumber: json['order_number'] as String,
+      buyerId: json['buyer_id'] as String? ?? 'u1',
+      items: (json['items'] as List).map((i) => OrderItem.fromJson(i as Map<String, dynamic>)).toList(),
+      totalAmount: (json['total_amount'] as num).toDouble(),
+      deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
+      status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
+      deliveryAddress: json['delivery_address'] as String,
+      paymentMethod: json['payment_method'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      statusHistory: json['status_history'] != null
+          ? (json['status_history'] as List).map((s) => OrderStatusUpdate.fromJson(s as Map<String, dynamic>)).toList()
+          : const [],
+      estimatedDeliveryDaysMin: json['estimated_delivery_days_min'] as int? ?? 2,
+      estimatedDeliveryDaysMax: json['estimated_delivery_days_max'] as int? ?? 5,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'order_number': orderNumber,
+      'buyer_id': buyerId,
+      'items': items.map((i) => i.toJson()).toList(),
+      'total_amount': totalAmount,
+      'delivery_fee': deliveryFee,
+      'status': status.name,
+      'delivery_address': deliveryAddress,
+      'payment_method': paymentMethod,
+      'created_at': createdAt.toIso8601String(),
+      'status_history': statusHistory.map((s) => s.toJson()).toList(),
+      'estimated_delivery_days_min': estimatedDeliveryDaysMin,
+      'estimated_delivery_days_max': estimatedDeliveryDaysMax,
+    };
+  }
+
   String get formattedTotal => '${totalAmount.toStringAsFixed(0)} MT';
   String get formattedDeliveryFee => '${deliveryFee.toStringAsFixed(0)} MT';
   String get formattedGrandTotal => '${(totalAmount + deliveryFee).toStringAsFixed(0)} MT';
@@ -85,6 +123,30 @@ class OrderItem {
     this.sellerId = 's1',
   });
 
+  factory OrderItem.fromJson(Map<String, dynamic> json) {
+    return OrderItem(
+      productId: json['product_id'] as String,
+      productName: json['product_name'] as String,
+      productImageUrl: json['product_image_url'] as String,
+      price: (json['price'] as num).toDouble(),
+      quantity: json['quantity'] as int,
+      sellerName: json['seller_name'] as String,
+      sellerId: json['seller_id'] as String? ?? 's1',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'product_id': productId,
+      'product_name': productName,
+      'product_image_url': productImageUrl,
+      'price': price,
+      'quantity': quantity,
+      'seller_name': sellerName,
+      'seller_id': sellerId,
+    };
+  }
+
   double get totalPrice => price * quantity;
   String get formattedPrice => '${price.toStringAsFixed(0)} MT';
   String get formattedTotal => '${totalPrice.toStringAsFixed(0)} MT';
@@ -112,4 +174,20 @@ class OrderStatusUpdate {
     required this.timestamp,
     this.description,
   });
+
+  factory OrderStatusUpdate.fromJson(Map<String, dynamic> json) {
+    return OrderStatusUpdate(
+      status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
+      timestamp: DateTime.parse(json['timestamp'] as String),
+      description: json['description'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status.name,
+      'timestamp': timestamp.toIso8601String(),
+      'description': description,
+    };
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -43,14 +44,14 @@ class AdminDashboardScreen extends ConsumerWidget {
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Bem-vindo, Administrador',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                  SizedBox(height: 4),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.2)),
+                  const SizedBox(height: 4),
                   Text('Plataforma BANCA - Visão Geral',
-                      style: TextStyle(fontSize: 14, color: Colors.white70)),
+                      style: GoogleFonts.inter(fontSize: 14, color: Colors.white70)),
                 ],
               ),
             ),
@@ -94,8 +95,8 @@ class AdminDashboardScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Aprovações Pendentes',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text('Aprovações Pendentes',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
                 Badge(
                   label: Text('${pendingSellers.length}'),
                   child: const Icon(Icons.pending_actions),
@@ -111,11 +112,11 @@ class AdminDashboardScreen extends ConsumerWidget {
                   color: AppColors.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.check_circle, color: AppColors.success),
-                    SizedBox(width: 12),
-                    Text('Sem aprovações pendentes', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
+                    const Icon(Icons.check_circle, color: AppColors.success),
+                    const SizedBox(width: 12),
+                    Text('Sem aprovações pendentes', style: GoogleFonts.inter(color: AppColors.success, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -140,9 +141,9 @@ class AdminDashboardScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(seller['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(seller['name']!, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
                           Text('Proprietário: ${seller['owner']}',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
                         ],
                       ),
                     ),
@@ -203,9 +204,9 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 24),
           const SizedBox(height: 10),
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(label, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
     );

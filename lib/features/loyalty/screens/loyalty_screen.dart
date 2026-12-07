@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/loyalty_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -23,7 +24,7 @@ class LoyaltyScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             _RewardsSection(ref: ref),
             const SizedBox(height: 20),
-            const Text('Histórico de Pontos', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text('Histórico de Pontos', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             ...loyalty.history.map((t) => _TransactionRow(transaction: t)),
           ],
@@ -51,8 +52,8 @@ class _PointsCard extends StatelessWidget {
         children: [
           const Icon(Icons.stars, color: Colors.white, size: 40),
           const SizedBox(height: 12),
-          Text('${loyalty.points}', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: Colors.white)),
-          const Text('pontos', style: TextStyle(fontSize: 16, color: Colors.white70)),
+          Text('${loyalty.points}', style: GoogleFonts.plusJakartaSans(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)),
+          Text('pontos', style: GoogleFonts.inter(fontSize: 16, color: Colors.white70)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -89,8 +90,8 @@ class _TierProgress extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Próximo nível: ${loyalty.nextTier}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${loyalty.points}/${loyalty.nextTierPoints}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text('Próximo nível: ${loyalty.nextTier}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
+              Text('${loyalty.points}/${loyalty.nextTierPoints}', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(height: 8),
@@ -129,7 +130,7 @@ class _RewardsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Resgatar Recompensas', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        Text('Resgatar Recompensas', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,

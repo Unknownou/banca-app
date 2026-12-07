@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/chat_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -14,15 +15,15 @@ class ChatListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mensagens')),
       body: chats.isEmpty
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.chat_bubble_outline, size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text('Sem conversas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8),
-                  Text('Inicie uma conversa a partir de um produto',
+                  const Icon(Icons.chat_bubble_outline, size: 64, color: AppColors.textHint),
+                  const SizedBox(height: 16),
+                  Text('Sem conversas', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  const Text('Inicie uma conversa a partir de um produto',
                       style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
@@ -39,13 +40,13 @@ class ChatListScreen extends ConsumerWidget {
                     backgroundColor: AppColors.primarySurface,
                     child: Text(
                       chat.sellerName.substring(0, 1),
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: AppColors.primary),
                     ),
                   ),
                   title: Row(
                     children: [
                       Expanded(
-                        child: Text(chat.sellerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(chat.sellerName, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
                       ),
                       Text(
                         _timeAgo(chat.lastMessageAt),

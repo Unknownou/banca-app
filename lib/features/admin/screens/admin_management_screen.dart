@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -59,7 +60,7 @@ class _UsersTab extends ConsumerWidget {
                 backgroundColor: AppColors.primarySurface,
                 child: Text(
                   user['name']!.substring(0, 1),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
               ),
               const SizedBox(width: 12),
@@ -67,10 +68,10 @@ class _UsersTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(user['email']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(user['name']!, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
+                    Text(user['email']!, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
                     Text('Tipo: ${user['type'] == 'buyer' ? 'Comprador' : 'Vendedor'}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                        style: GoogleFonts.inter(fontSize: 11, color: AppColors.textHint)),
                   ],
                 ),
               ),
@@ -133,11 +134,11 @@ class _SellersTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(seller['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(seller['name']!, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
                     Text('${seller['products']} produtos • ${seller['revenue']}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
                     Text('Proprietário: ${seller['owner']}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                        style: GoogleFonts.inter(fontSize: 11, color: AppColors.textHint)),
                   ],
                 ),
               ),
@@ -214,11 +215,11 @@ class _ProductsTab extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        Text(product.name, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 14)),
                         Text('${product.formattedPrice} • Stock: ${product.stock}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
                         Text('Vendedor: ${product.sellerName}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                            style: GoogleFonts.inter(fontSize: 11, color: AppColors.textHint)),
                       ],
                     ),
                   ),

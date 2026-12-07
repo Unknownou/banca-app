@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -105,7 +106,7 @@ class _NotificationCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(notification.title,
-                      style: TextStyle(
+                      style: GoogleFonts.plusJakartaSans(
                           fontWeight:
                               notification.isRead ? FontWeight.w500 : FontWeight.w700,
                           fontSize: 14)),

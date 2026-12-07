@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -24,7 +25,7 @@ class AdminReportsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Resumo da Plataforma', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Resumo da Plataforma', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             statsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -41,7 +42,7 @@ class AdminReportsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Pedidos por Status', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Pedidos por Status', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -61,7 +62,7 @@ class AdminReportsScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 24),
-            const Text('Produtos por Categoria', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Produtos por Categoria', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             productsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -116,9 +117,9 @@ class _ReportCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(title, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
-                Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -145,8 +146,8 @@ class _StatusBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
-              Text('$count', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 13)),
+              Text('$count', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: AppColors.primary)),
             ],
           ),
           const SizedBox(height: 6),
@@ -176,8 +177,8 @@ class _CategoryReport extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(name, style: const TextStyle(fontWeight: FontWeight.w500)),
-              Text(count, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(name, style: GoogleFonts.inter(fontWeight: FontWeight.w500)),
+              Text(count, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: AppColors.primary)),
             ],
           ),
           const SizedBox(height: 6),

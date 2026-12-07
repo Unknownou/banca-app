@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
@@ -65,11 +66,11 @@ class SellerStatsScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 24),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'Vendas por Status',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -120,9 +121,9 @@ class SellerStatsScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Produtos Mais Vendidos',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
             productsAsync.when(
@@ -188,7 +189,7 @@ class _KpiCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 24),
           const SizedBox(height: 10),
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
@@ -272,12 +273,12 @@ class _TopProduct extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(name, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 14)),
                   Text('$sales avaliações', style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
                 ],
               ),
             ),
-            Text(revenue, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(revenue, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: AppColors.primary)),
           ],
         ),
       ),

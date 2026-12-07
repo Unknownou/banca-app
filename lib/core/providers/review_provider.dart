@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/review_repository.dart';
+import '../../data/di/repositories_module.dart';
 import '../models/review.dart';
 import 'auth_provider.dart';
-
-final reviewRepositoryProvider = Provider((ref) => ReviewRepository());
 
 final productReviewsProvider = FutureProvider.family<List<Review>, String>((ref, productId) {
   final repo = ref.watch(reviewRepositoryProvider);

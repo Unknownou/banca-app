@@ -19,6 +19,32 @@ class Address {
     this.isDefault = false,
   });
 
+  factory Address.fromJson(Map<String, dynamic> json) {
+    return Address(
+      id: json['id'] as String,
+      label: json['label'] as String,
+      fullAddress: json['full_address'] as String,
+      city: json['city'] as String,
+      province: json['province'] as String,
+      reference: json['reference'] as String?,
+      phone: json['phone'] as String?,
+      isDefault: json['is_default'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'label': label,
+      'full_address': fullAddress,
+      'city': city,
+      'province': province,
+      'reference': reference,
+      'phone': phone,
+      'is_default': isDefault,
+    };
+  }
+
   Address copyWith({
     String? label,
     String? fullAddress,
