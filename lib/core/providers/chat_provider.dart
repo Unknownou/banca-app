@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 import '../models/chat.dart';
 
@@ -7,9 +8,10 @@ final chatListProvider = FutureProvider<List<ChatConversation>>((ref) {
   return repo.getConversations('u1');
 });
 
-final chatProvider = StateNotifierProvider<ChatNotifier, List<ChatConversation>>((ref) {
-  return ChatNotifier(ref);
-});
+final chatProvider =
+    StateNotifierProvider<ChatNotifier, List<ChatConversation>>((ref) {
+      return ChatNotifier(ref);
+    });
 
 class ChatNotifier extends StateNotifier<List<ChatConversation>> {
   final Ref _ref;
@@ -21,7 +23,12 @@ class ChatNotifier extends StateNotifier<List<ChatConversation>> {
     state = await repo.getConversations(userId);
   }
 
-  Future<void> sendMessage(String conversationId, String senderId, String senderName, String text) async {
+  Future<void> sendMessage(
+    String conversationId,
+    String senderId,
+    String senderName,
+    String text,
+  ) async {
     final repo = _ref.read(chatRepositoryProvider);
     await repo.sendMessage(
       conversationId: conversationId,
@@ -38,7 +45,9 @@ class ChatNotifier extends StateNotifier<List<ChatConversation>> {
 
   void _simulateReply(String conversationId, String userId) {
     Future.delayed(const Duration(seconds: 2), () {
-      final conversation = state.where((c) => c.id == conversationId).firstOrNull;
+      final conversation = state
+          .where((c) => c.id == conversationId)
+          .firstOrNull;
       if (conversation == null) return;
 
       final replies = [

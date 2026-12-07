@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -78,7 +79,11 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.verified, color: Colors.white, size: 20),
+                          const Icon(
+                            Icons.verified,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -138,7 +143,10 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'Sobre a Loja',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -152,15 +160,33 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 16, color: AppColors.textHint),
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 16,
+                          color: AppColors.textHint,
+                        ),
                         const SizedBox(width: 4),
-                        const Text('Maputo, Moçambique',
-                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        const Text(
+                          'Maputo, Moçambique',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         const SizedBox(width: 16),
-                        const Icon(Icons.access_time, size: 16, color: AppColors.textHint),
+                        const Icon(
+                          Icons.access_time,
+                          size: 16,
+                          color: AppColors.textHint,
+                        ),
                         const SizedBox(width: 4),
-                        const Text('Desde 2023',
-                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        const Text(
+                          'Desde 2023',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -173,7 +199,10 @@ class SellerPublicProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
               child: Text(
                 'Produtos da Loja',
-                style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -184,9 +213,8 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                 child: ProductGridShimmer(count: 4),
               ),
             ),
-            error: (e, _) => SliverToBoxAdapter(
-              child: Center(child: Text('Erro: $e')),
-            ),
+            error: (e, _) =>
+                SliverToBoxAdapter(child: Center(child: Text('Erro: $e'))),
             data: (products) {
               final storeProducts = products.take(6).toList();
               if (storeProducts.isEmpty) {
@@ -201,24 +229,26 @@ class SellerPublicProfileScreen extends ConsumerWidget {
               return SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final product = storeProducts[index];
-                      return ProductCard(
-                        product: product,
-                        onTap: () => context.push('/product/${product.id}'),
-                        onAddToCart: product.stock > 0
-                            ? () {
-                                ref.read(cartProvider.notifier).addItem(product);
-                                AppSnackbar.success(context, '${product.name} adicionado');
-                              }
-                            : null,
-                      );
-                    },
-                    childCount: storeProducts.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = storeProducts[index];
+                    return ProductCard(
+                      product: product,
+                      onTap: () => context.push('/product/${product.id}'),
+                      onAddToCart: product.stock > 0
+                          ? () {
+                              ref.read(cartProvider.notifier).addItem(product);
+                              AppSnackbar.success(
+                                context,
+                                '${product.name} adicionado',
+                              );
+                            }
+                          : null,
+                    );
+                  }, childCount: storeProducts.length),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
+                    crossAxisCount: MediaQuery.of(context).size.width > 600
+                        ? 3
+                        : 2,
                     childAspectRatio: 0.62,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
@@ -271,7 +301,10 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),

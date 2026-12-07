@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/locale_provider.dart';
@@ -57,8 +58,10 @@ class ProfileScreen extends ConsumerWidget {
                         final isSelected =
                             locale.code == currentLocale.languageCode;
                         return ListTile(
-                          leading: Text(locale.flag,
-                              style: const TextStyle(fontSize: 24)),
+                          leading: Text(
+                            locale.flag,
+                            style: const TextStyle(fontSize: 24),
+                          ),
                           title: Text(
                             locale.name,
                             style: TextStyle(
@@ -69,8 +72,10 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                           ),
                           trailing: isSelected
-                              ? const Icon(Icons.check_circle,
-                                  color: AppColors.primary)
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: AppColors.primary,
+                                )
                               : null,
                           onTap: () {
                             ref
@@ -126,7 +131,9 @@ class ProfileScreen extends ConsumerWidget {
                     radius: 32,
                     backgroundColor: Colors.white.withValues(alpha: 0.2),
                     child: Text(
-                      (user != null && user.name.isNotEmpty) ? user.name.substring(0, 1).toUpperCase() : 'U',
+                      (user != null && user.name.isNotEmpty)
+                          ? user.name.substring(0, 1).toUpperCase()
+                          : 'U',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
@@ -159,14 +166,21 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Comprador',
-                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -185,7 +199,11 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
                 'Mudar de Ambiente',
-                style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             Row(
@@ -198,7 +216,9 @@ class ProfileScreen extends ConsumerWidget {
                       subtitle: 'Gerir produtos',
                       gradient: [AppColors.secondary, AppColors.secondaryLight],
                       onTap: () {
-                        ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                        ref
+                            .read(authProvider.notifier)
+                            .switchMode(AppMode.seller);
                         context.go('/seller');
                       },
                     ),
@@ -211,9 +231,14 @@ class ProfileScreen extends ConsumerWidget {
                       icon: Icons.admin_panel_settings,
                       label: 'Admin',
                       subtitle: 'Gerir plataforma',
-                      gradient: [AppColors.error, AppColors.error.withValues(alpha: 0.7)],
+                      gradient: [
+                        AppColors.error,
+                        AppColors.error.withValues(alpha: 0.7),
+                      ],
                       onTap: () {
-                        ref.read(authProvider.notifier).switchMode(AppMode.admin);
+                        ref
+                            .read(authProvider.notifier)
+                            .switchMode(AppMode.admin);
                         context.go('/admin');
                       },
                     ),
@@ -244,16 +269,27 @@ class ProfileScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Abrir minha banca',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                           Text(
                             'Comece a vender hoje mesmo!',
-                            style: TextStyle(fontSize: 12, color: Colors.white70),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white70,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                   ],
                 ),
               ),
@@ -300,51 +336,69 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/notifications'),
           ),
           const Divider(height: 32),
-          Builder(builder: (context) {
-            final isDark = ref.watch(themeProvider) == ThemeMode.dark;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: ListTile(
-                leading: Icon(
-                  isDark ? Icons.dark_mode : Icons.light_mode,
-                  color: AppColors.textSecondary,
+          Builder(
+            builder: (context) {
+              final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  leading: Icon(
+                    isDark ? Icons.dark_mode : Icons.light_mode,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: const Text('Modo Escuro'),
+                  trailing: Switch(
+                    value: isDark,
+                    onChanged: (_) =>
+                        ref.read(themeProvider.notifier).toggleTheme(),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                title: const Text('Modo Escuro'),
-                trailing: Switch(
-                  value: isDark,
-                  onChanged: (_) => ref.read(themeProvider.notifier).toggleTheme(),
+              );
+            },
+          ),
+          Builder(
+            builder: (context) {
+              final currentLocale = ref.watch(localeProvider);
+              final currentAppLocale = supportedLocales.firstWhere(
+                (l) => l.code == currentLocale.languageCode,
+                orElse: () => supportedLocales.first,
+              );
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.language,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: const Text('Idioma'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${currentAppLocale.flag} ${currentAppLocale.name}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textHint,
+                      ),
+                    ],
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  onTap: () => _showLanguagePicker(context, ref),
                 ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            );
-          }),
-          Builder(builder: (context) {
-            final currentLocale = ref.watch(localeProvider);
-            final currentAppLocale = supportedLocales.firstWhere(
-              (l) => l.code == currentLocale.languageCode,
-              orElse: () => supportedLocales.first,
-            );
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: ListTile(
-                leading: const Icon(Icons.language, color: AppColors.textSecondary),
-                title: const Text('Idioma'),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${currentAppLocale.flag} ${currentAppLocale.name}',
-                      style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right, color: AppColors.textHint),
-                  ],
-                ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                onTap: () => _showLanguagePicker(context, ref),
-              ),
-            );
-          }),
+              );
+            },
+          ),
           _MenuItem(
             icon: Icons.help_outline,
             label: 'Ajuda / FAQ',

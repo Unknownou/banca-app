@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../theme/app_colors.dart';
 
 class EmptyState extends StatelessWidget {
@@ -40,7 +41,11 @@ class EmptyState extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(icon, size: 56, color: AppColors.primary.withValues(alpha: 0.6)),
+              child: Icon(
+                icon,
+                size: 56,
+                color: AppColors.primary.withValues(alpha: 0.6),
+              ),
             ),
             const SizedBox(height: 24),
             Text(
@@ -70,7 +75,10 @@ class EmptyState extends StatelessWidget {
                 icon: const Icon(Icons.arrow_forward, size: 18),
                 label: Text(actionLabel!),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ],

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 import '../models/user.dart';
 
@@ -57,10 +58,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final repo = _ref.read(authRepositoryProvider);
       final user = await repo.login(email, password);
-      state = AuthState(
-        user: user,
-        hasCompletedOnboarding: true,
-      );
+      state = AuthState(user: user, hasCompletedOnboarding: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -83,10 +81,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         password: password,
         province: province,
       );
-      state = AuthState(
-        user: user,
-        hasCompletedOnboarding: true,
-      );
+      state = AuthState(user: user, hasCompletedOnboarding: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }

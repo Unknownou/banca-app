@@ -38,10 +38,14 @@ class Review {
       userAvatarUrl: json['user_avatar_url'] as String?,
       rating: (json['rating'] as num).toDouble(),
       comment: json['comment'] as String,
-      imageUrls: json['image_urls'] != null ? List<String>.from(json['image_urls'] as List) : const [],
+      imageUrls: json['image_urls'] != null
+          ? List<String>.from(json['image_urls'] as List)
+          : const [],
       createdAt: DateTime.parse(json['created_at'] as String),
       sellerReply: json['seller_reply'] as String?,
-      replyDate: json['reply_date'] != null ? DateTime.parse(json['reply_date'] as String) : null,
+      replyDate: json['reply_date'] != null
+          ? DateTime.parse(json['reply_date'] as String)
+          : null,
       helpfulCount: json['helpful_count'] as int? ?? 0,
       isVerifiedPurchase: json['is_verified_purchase'] as bool? ?? false,
     );
@@ -102,7 +106,9 @@ class ReviewSummary {
     return ReviewSummary(
       averageRating: (json['average_rating'] as num).toDouble(),
       totalReviews: json['total_reviews'] as int,
-      distribution: (json['distribution'] as Map<String, dynamic>).map((k, v) => MapEntry(int.parse(k), v as int)),
+      distribution: (json['distribution'] as Map<String, dynamic>).map(
+        (k, v) => MapEntry(int.parse(k), v as int),
+      ),
     );
   }
 

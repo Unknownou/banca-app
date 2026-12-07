@@ -16,7 +16,9 @@ class WishlistNotifier extends StateNotifier<Set<String>> {
   void clear() => state = {};
 }
 
-final wishlistProvider = StateNotifierProvider<WishlistNotifier, Set<String>>((ref) {
+final wishlistProvider = StateNotifierProvider<WishlistNotifier, Set<String>>((
+  ref,
+) {
   return WishlistNotifier();
 });
 

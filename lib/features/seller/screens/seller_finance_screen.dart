@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -17,7 +18,10 @@ class SellerFinanceScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Erro: $e')),
         data: (orders) {
-          final totalSales = orders.fold<double>(0, (s, o) => s + o.totalAmount);
+          final totalSales = orders.fold<double>(
+            0,
+            (s, o) => s + o.totalAmount,
+          );
           final commission = totalSales * 0.15;
           final balance = totalSales - commission;
 
@@ -56,7 +60,9 @@ class SellerFinanceScreen extends ConsumerWidget {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Funcionalidade de levantamento em breve!'),
+                              content: Text(
+                                'Funcionalidade de levantamento em breve!',
+                              ),
                               backgroundColor: AppColors.primary,
                             ),
                           );
@@ -95,25 +101,35 @@ class SellerFinanceScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 Text(
                   'Extrato Recente',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                ...orders.take(5).expand((order) => [
-                      _TransactionItem(
-                        title: 'Venda #${order.orderNumber}',
-                        subtitle: order.items.map((i) => i.productName).join(', '),
-                        amount: '+${order.totalAmount.toStringAsFixed(0)} MT',
-                        date: _formatDate(order.createdAt),
-                        isCredit: true,
-                      ),
-                      _TransactionItem(
-                        title: 'Comissão BANCA',
-                        subtitle: 'Pedido #${order.orderNumber}',
-                        amount: '-${(order.totalAmount * 0.15).toStringAsFixed(0)} MT',
-                        date: _formatDate(order.createdAt),
-                        isCredit: false,
-                      ),
-                    ]),
+                ...orders
+                    .take(5)
+                    .expand(
+                      (order) => [
+                        _TransactionItem(
+                          title: 'Venda #${order.orderNumber}',
+                          subtitle: order.items
+                              .map((i) => i.productName)
+                              .join(', '),
+                          amount: '+${order.totalAmount.toStringAsFixed(0)} MT',
+                          date: _formatDate(order.createdAt),
+                          isCredit: true,
+                        ),
+                        _TransactionItem(
+                          title: 'Comissão BANCA',
+                          subtitle: 'Pedido #${order.orderNumber}',
+                          amount:
+                              '-${(order.totalAmount * 0.15).toStringAsFixed(0)} MT',
+                          date: _formatDate(order.createdAt),
+                          isCredit: false,
+                        ),
+                      ],
+                    ),
               ],
             ),
           );
@@ -131,8 +147,21 @@ class SellerFinanceScreen extends ConsumerWidget {
   }
 
   String _monthName(int month) {
-    const months = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-        'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const months = [
+      '',
+      'Jan',
+      'Fev',
+      'Mar',
+      'Abr',
+      'Mai',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Set',
+      'Out',
+      'Nov',
+      'Dez',
+    ];
     return months[month];
   }
 }
@@ -166,9 +195,21 @@ class _InfoCard extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 22),
           const SizedBox(height: 8),
-          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(
+            value,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -200,7 +241,10 @@ class _TransactionItem extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 6,
+            ),
           ],
         ),
         child: Row(
@@ -221,10 +265,19 @@ class _TransactionItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(
+                    title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
                   Text(
                     subtitle,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -241,7 +294,13 @@ class _TransactionItem extends StatelessWidget {
                     color: isCredit ? AppColors.success : AppColors.error,
                   ),
                 ),
-                Text(date, style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                Text(
+                  date,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textHint,
+                  ),
+                ),
               ],
             ),
           ],

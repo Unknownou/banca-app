@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class PaginatedListView<T> extends StatefulWidget {
@@ -47,7 +48,9 @@ class _PaginatedListViewState<T> extends State<PaginatedListView<T>> {
     if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.position.pixels;
-    if (currentScroll >= maxScroll - 200 && widget.hasMore && !widget.isLoadingMore) {
+    if (currentScroll >= maxScroll - 200 &&
+        widget.hasMore &&
+        !widget.isLoadingMore) {
       widget.onLoadMore();
     }
   }
@@ -64,7 +67,8 @@ class _PaginatedListViewState<T> extends State<PaginatedListView<T>> {
       controller: _scrollController,
       padding: widget.padding,
       itemCount: itemCount,
-      separatorBuilder: (_, __) => widget.separatorBuilder ?? const SizedBox(height: 8),
+      separatorBuilder: (_, __) =>
+          widget.separatorBuilder ?? const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index >= widget.items.length) {
           return const Padding(
@@ -73,7 +77,10 @@ class _PaginatedListViewState<T> extends State<PaginatedListView<T>> {
               child: SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           );

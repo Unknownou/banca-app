@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
@@ -88,22 +89,27 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           appBar: AppBar(
             actions: [
               IconButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Link copiado: banca.mz/produto/${product!.id}'),
-                        backgroundColor: AppColors.success,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        action: SnackBarAction(
-                          label: 'OK',
-                          textColor: Colors.white,
-                          onPressed: () {},
-                        ),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Link copiado: banca.mz/produto/${product!.id}',
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.share_outlined)),
+                      backgroundColor: AppColors.success,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      action: SnackBarAction(
+                        label: 'OK',
+                        textColor: Colors.white,
+                        onPressed: () {},
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.share_outlined),
+              ),
               IconButton(
                 onPressed: () => ref
                     .read(wishlistProvider.notifier)
@@ -136,12 +142,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               child: SizedBox(
                                 width: 32,
                                 height: 32,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                             ),
                             errorWidget: (_, __, ___) => const Center(
-                              child: Icon(Icons.image,
-                                  size: 64, color: AppColors.textHint),
+                              child: Icon(
+                                Icons.image,
+                                size: 64,
+                                color: AppColors.textHint,
+                              ),
                             ),
                           ),
                         );
@@ -203,7 +214,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             const SizedBox(width: 10),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.primarySurface,
                                 borderRadius: BorderRadius.circular(8),
@@ -225,21 +238,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.local_shipping_outlined,
-                              size: 20, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.local_shipping_outlined,
+                            size: 20,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Entrega: ${product.deliveryDaysMin} a ${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
                             style: const TextStyle(
-                                fontSize: 14, color: AppColors.textSecondary),
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          const Icon(Icons.storefront_outlined,
-                              size: 20, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.storefront_outlined,
+                            size: 20,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Row(
@@ -254,8 +275,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 ),
                                 if (product.sellerVerified) ...[
                                   const SizedBox(width: 4),
-                                  const Icon(Icons.verified,
-                                      size: 16, color: AppColors.verified),
+                                  const Icon(
+                                    Icons.verified,
+                                    size: 16,
+                                    color: AppColors.verified,
+                                  ),
                                 ],
                               ],
                             ),
@@ -264,21 +288,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             onPressed: () async {
                               final user = ref.read(authProvider).user;
                               if (user == null) return;
-                              final chat = await ref.read(chatProvider.notifier).startConversation(
-                                buyerId: user.id,
-                                buyerName: user.name,
-                                sellerId: product.sellerId,
-                                sellerName: product.sellerName,
-                                productId: product.id,
-                                productName: product.name,
-                              );
-                              if (context.mounted) context.push('/chat/${chat.id}');
+                              final chat = await ref
+                                  .read(chatProvider.notifier)
+                                  .startConversation(
+                                    buyerId: user.id,
+                                    buyerName: user.name,
+                                    sellerId: product.sellerId,
+                                    sellerName: product.sellerName,
+                                    productId: product.id,
+                                    productName: product.name,
+                                  );
+                              if (context.mounted)
+                                context.push('/chat/${chat.id}');
                             },
                             icon: const Icon(Icons.chat_outlined, size: 16),
-                            label: const Text('Contactar', style: TextStyle(fontSize: 12)),
+                            label: const Text(
+                              'Contactar',
+                              style: TextStyle(fontSize: 12),
+                            ),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primary,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                             ),
                           ),
                         ],
@@ -314,17 +346,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8),
+                                    horizontal: 8,
+                                  ),
                                   child: Text(
                                     '$_quantity',
                                     style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                                 IconButton(
-                                  onPressed: () =>
-                                      setState(() => _quantity++),
+                                  onPressed: () => setState(() => _quantity++),
                                   icon: const Icon(Icons.add, size: 20),
                                 ),
                               ],
@@ -339,17 +372,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     .addItem(product, quantity: _quantity);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content:
-                                        Text('Adicionado ao carrinho!'),
+                                    content: Text('Adicionado ao carrinho!'),
                                     backgroundColor: AppColors.success,
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
                               },
-                              icon:
-                                  const Icon(Icons.shopping_cart_outlined),
-                              label:
-                                  const Text('Adicionar ao Carrinho'),
+                              icon: const Icon(Icons.shopping_cart_outlined),
+                              label: const Text('Adicionar ao Carrinho'),
                             ),
                           ),
                         ],
@@ -413,50 +443,62 @@ class _ReviewsSection extends ConsumerWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => context.push('/reviews/$productId?name=Produto'),
+                  onPressed: () =>
+                      context.push('/reviews/$productId?name=Produto'),
                   child: const Text('Ver todas'),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            ...reviews.take(3).map((review) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(review.userName,
+            ...reviews
+                .take(3)
+                .map(
+                  (review) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                review.userName,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13)),
-                            const Spacer(),
-                            ...List.generate(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const Spacer(),
+                              ...List.generate(
                                 5,
                                 (i) => Icon(
-                                      i < review.rating
-                                          ? Icons.star
-                                          : Icons.star_border,
-                                      size: 14,
-                                      color: AppColors.rating,
-                                    )),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(review.comment,
+                                  i < review.rating
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  size: 14,
+                                  color: AppColors.rating,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            review.comment,
                             style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary)),
-                      ],
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                )),
+                ),
           ],
         );
       },

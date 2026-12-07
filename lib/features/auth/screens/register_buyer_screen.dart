@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
@@ -11,7 +12,8 @@ class RegisterBuyerScreen extends ConsumerStatefulWidget {
   const RegisterBuyerScreen({super.key});
 
   @override
-  ConsumerState<RegisterBuyerScreen> createState() => _RegisterBuyerScreenState();
+  ConsumerState<RegisterBuyerScreen> createState() =>
+      _RegisterBuyerScreenState();
 }
 
 class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
@@ -26,8 +28,16 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   bool _obscureConfirm = true;
 
   static const _provinces = [
-    'Maputo', 'Gaza', 'Inhambane', 'Sofala', 'Manica',
-    'Tete', 'Zambézia', 'Nampula', 'Cabo Delgado', 'Niassa',
+    'Maputo',
+    'Gaza',
+    'Inhambane',
+    'Sofala',
+    'Manica',
+    'Tete',
+    'Zambézia',
+    'Nampula',
+    'Cabo Delgado',
+    'Niassa',
   ];
 
   @override
@@ -43,7 +53,9 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   void _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(authProvider.notifier).register(
+    await ref
+        .read(authProvider.notifier)
+        .register(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           phone: _phoneController.text.trim(),
@@ -138,8 +150,13 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Password',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ),
                 ),
                 validator: Validators.password,
@@ -153,11 +170,17 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Confirmar Password',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                    onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                    icon: Icon(
+                      _obscureConfirm
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscureConfirm = !_obscureConfirm),
                   ),
                 ),
-                validator: (v) => Validators.confirmPassword(v, _passwordController.text),
+                validator: (v) =>
+                    Validators.confirmPassword(v, _passwordController.text),
                 autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 28),

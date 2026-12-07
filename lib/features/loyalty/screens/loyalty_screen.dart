@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/loyalty_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -24,7 +25,13 @@ class LoyaltyScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             _RewardsSection(ref: ref),
             const SizedBox(height: 20),
-            Text('Histórico de Pontos', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              'Histórico de Pontos',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
             ...loyalty.history.map((t) => _TransactionRow(transaction: t)),
           ],
@@ -45,15 +52,28 @@ class _PointsCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           const Icon(Icons.stars, color: Colors.white, size: 40),
           const SizedBox(height: 12),
-          Text('${loyalty.points}', style: GoogleFonts.plusJakartaSans(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)),
-          Text('pontos', style: GoogleFonts.inter(fontSize: 16, color: Colors.white70)),
+          Text(
+            '${loyalty.points}',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 40,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: -0.5,
+            ),
+          ),
+          Text(
+            'pontos',
+            style: GoogleFonts.inter(fontSize: 16, color: Colors.white70),
+          ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -61,8 +81,14 @@ class _PointsCard extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text('Nível ${loyalty.tier}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
+            child: Text(
+              'Nível ${loyalty.tier}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
           ),
         ],
       ),
@@ -90,8 +116,17 @@ class _TierProgress extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Próximo nível: ${loyalty.nextTier}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
-              Text('${loyalty.points}/${loyalty.nextTierPoints}', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+              Text(
+                'Próximo nível: ${loyalty.nextTier}',
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+              ),
+              Text(
+                '${loyalty.points}/${loyalty.nextTierPoints}',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -105,8 +140,13 @@ class _TierProgress extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text('Faltam ${loyalty.nextTierPoints - loyalty.points} pontos',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(
+            'Faltam ${loyalty.nextTierPoints - loyalty.points} pontos',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -130,7 +170,13 @@ class _RewardsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Resgatar Recompensas', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700)),
+        Text(
+          'Resgatar Recompensas',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
@@ -147,20 +193,41 @@ class _RewardsSection extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: canRedeem ? AppColors.primarySurface : AppColors.surfaceVariant,
+                color: canRedeem
+                    ? AppColors.primarySurface
+                    : AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: canRedeem ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border),
+                border: Border.all(
+                  color: canRedeem
+                      ? AppColors.primary.withValues(alpha: 0.3)
+                      : AppColors.border,
+                ),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(r['icon'] as IconData, color: canRedeem ? AppColors.primary : AppColors.textHint),
+                  Icon(
+                    r['icon'] as IconData,
+                    color: canRedeem ? AppColors.primary : AppColors.textHint,
+                  ),
                   const SizedBox(height: 6),
-                  Text(r['name'] as String,
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12,
-                          color: canRedeem ? AppColors.textPrimary : AppColors.textHint)),
-                  Text('$points pts',
-                      style: TextStyle(fontSize: 11, color: canRedeem ? AppColors.primary : AppColors.textHint)),
+                  Text(
+                    r['name'] as String,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                      color: canRedeem
+                          ? AppColors.textPrimary
+                          : AppColors.textHint,
+                    ),
+                  ),
+                  Text(
+                    '$points pts',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: canRedeem ? AppColors.primary : AppColors.textHint,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -183,9 +250,12 @@ class _TransactionRow extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: transaction.isEarned ? AppColors.success.withValues(alpha: 0.1) : AppColors.error.withValues(alpha: 0.1),
+              color: transaction.isEarned
+                  ? AppColors.success.withValues(alpha: 0.1)
+                  : AppColors.error.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -199,9 +269,20 @@ class _TransactionRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(transaction.description, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                Text('${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                Text(
+                  transaction.description,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  '${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textHint,
+                  ),
+                ),
               ],
             ),
           ),

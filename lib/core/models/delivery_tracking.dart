@@ -72,11 +72,19 @@ class DeliveryTracking {
       trackingCode: json['tracking_code'] as String,
       courierName: json['courier_name'] as String,
       courierPhone: json['courier_phone'] as String?,
-      currentStatus: TrackingStatus.values.firstWhere((s) => s.name == json['current_status']),
-      events: (json['events'] as List).map((e) => TrackingEvent.fromJson(e as Map<String, dynamic>)).toList(),
+      currentStatus: TrackingStatus.values.firstWhere(
+        (s) => s.name == json['current_status'],
+      ),
+      events: (json['events'] as List)
+          .map((e) => TrackingEvent.fromJson(e as Map<String, dynamic>))
+          .toList(),
       estimatedDelivery: DateTime.parse(json['estimated_delivery'] as String),
-      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : null,
-      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : null,
+      latitude: json['latitude'] != null
+          ? (json['latitude'] as num).toDouble()
+          : null,
+      longitude: json['longitude'] != null
+          ? (json['longitude'] as num).toDouble()
+          : null,
     );
   }
 

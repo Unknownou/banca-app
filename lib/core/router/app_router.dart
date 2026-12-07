@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/page_transitions.dart';
@@ -74,10 +75,22 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (path == '/splash') return null;
       if (!isOnboarded && path != '/onboarding') return '/onboarding';
-      if (!isAuth && !['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+      if (!isAuth &&
+          ![
+            '/login',
+            '/register',
+            '/register-seller',
+            '/onboarding',
+          ].contains(path)) {
         return '/login';
       }
-      if (isAuth && ['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+      if (isAuth &&
+          [
+            '/login',
+            '/register',
+            '/register-seller',
+            '/onboarding',
+          ].contains(path)) {
         return '/';
       }
       if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
@@ -97,10 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterBuyerScreen(),
@@ -113,10 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const HomeScreen(),
-          ),
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           GoRoute(
             path: '/categories',
             builder: (context, state) => const CategoryScreen(),

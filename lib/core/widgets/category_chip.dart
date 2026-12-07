@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/category.dart';
 import '../theme/app_colors.dart';
 
@@ -28,9 +29,7 @@ class CategoryChip extends StatelessWidget {
             width: 62,
             height: 62,
             decoration: BoxDecoration(
-              color: isSelected
-                  ? chipColor
-                  : chipColor.withValues(alpha: 0.1),
+              color: isSelected ? chipColor : chipColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(18),
               border: isSelected
                   ? null

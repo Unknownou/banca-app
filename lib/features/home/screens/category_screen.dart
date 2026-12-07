@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -25,8 +26,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     final filteredProducts = _selectedCategoryId == null
         ? mockProducts
         : mockProducts
-            .where((p) => p.categoryId == _selectedCategoryId)
-            .toList();
+              .where((p) => p.categoryId == _selectedCategoryId)
+              .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Categorias')),
@@ -46,8 +47,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   isSelected: cat.id == _selectedCategoryId,
                   onTap: () {
                     setState(() {
-                      _selectedCategoryId =
-                          _selectedCategoryId == cat.id ? null : cat.id;
+                      _selectedCategoryId = _selectedCategoryId == cat.id
+                          ? null
+                          : cat.id;
                     });
                   },
                 );
@@ -65,7 +67,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 : GridView.builder(
                     padding: const EdgeInsets.all(16),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
+                      crossAxisCount: MediaQuery.of(context).size.width > 600
+                          ? 3
+                          : 2,
                       childAspectRatio: 0.62,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
@@ -78,8 +82,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                         onTap: () => context.push('/product/${product.id}'),
                         onAddToCart: product.stock > 0
                             ? () {
-                                ref.read(cartProvider.notifier).addItem(product);
-                                AppSnackbar.success(context, '${product.name} adicionado');
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .addItem(product);
+                                AppSnackbar.success(
+                                  context,
+                                  '${product.name} adicionado',
+                                );
                               }
                             : null,
                       );

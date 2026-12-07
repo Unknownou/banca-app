@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/models/product.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../data/di/repositories_module.dart';
@@ -15,7 +16,8 @@ class AddEditProductScreen extends ConsumerStatefulWidget {
   const AddEditProductScreen({super.key, this.productId});
 
   @override
-  ConsumerState<AddEditProductScreen> createState() => _AddEditProductScreenState();
+  ConsumerState<AddEditProductScreen> createState() =>
+      _AddEditProductScreenState();
 }
 
 class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
@@ -68,35 +70,46 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       final stock = int.tryParse(_stockController.text) ?? 0;
 
       if (isEditing) {
-        final existing = await ref.read(productRepositoryProvider).getById(widget.productId!);
+        final existing = await ref
+            .read(productRepositoryProvider)
+            .getById(widget.productId!);
         if (existing == null) throw Exception('Produto não encontrado');
 
-        await actions.updateProduct(existing.copyWith(
-          name: _nameController.text,
-          description: _descriptionController.text,
-          price: price,
-          originalPrice: originalPrice,
-          categoryId: _selectedCategoryId,
-          stock: stock,
-        ));
+        await actions.updateProduct(
+          existing.copyWith(
+            name: _nameController.text,
+            description: _descriptionController.text,
+            price: price,
+            originalPrice: originalPrice,
+            categoryId: _selectedCategoryId,
+            stock: stock,
+          ),
+        );
       } else {
-        await actions.addProduct(Product(
-          id: '',
-          name: _nameController.text,
-          description: _descriptionController.text,
-          price: price,
-          originalPrice: originalPrice,
-          imageUrls: ['https://picsum.photos/seed/${DateTime.now().millisecondsSinceEpoch}/400/400'],
-          categoryId: _selectedCategoryId,
-          sellerId: '',
-          sellerName: '',
-          stock: stock,
-          createdAt: DateTime.now(),
-        ));
+        await actions.addProduct(
+          Product(
+            id: '',
+            name: _nameController.text,
+            description: _descriptionController.text,
+            price: price,
+            originalPrice: originalPrice,
+            imageUrls: [
+              'https://picsum.photos/seed/${DateTime.now().millisecondsSinceEpoch}/400/400',
+            ],
+            categoryId: _selectedCategoryId,
+            sellerId: '',
+            sellerName: '',
+            stock: stock,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
 
       if (mounted) {
-        AppSnackbar.success(context, isEditing ? 'Produto actualizado!' : 'Produto adicionado!');
+        AppSnackbar.success(
+          context,
+          isEditing ? 'Produto actualizado!' : 'Produto adicionado!',
+        );
         Navigator.pop(context);
       }
     } catch (e) {
@@ -138,7 +151,9 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
 
   Widget _buildForm() {
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Editar Produto' : 'Novo Produto')),
+      appBar: AppBar(
+        title: Text(isEditing ? 'Editar Produto' : 'Novo Produto'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -148,7 +163,10 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             children: [
               Text(
                 'Fotos do Produto',
-                style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w600),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -229,7 +247,9 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                 decoration: const InputDecoration(labelText: 'Categoria'),
                 items: mockCategories
                     .where((c) => c.id != '8')
-                    .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                    .map(
+                      (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    )
                     .toList(),
                 onChanged: (v) => setState(() => _selectedCategoryId = v!),
               ),
@@ -242,12 +262,19 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.info_outline, color: AppColors.primary, size: 18),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppColors.primary,
+                      size: 18,
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'A BANCA cobra 15% de comissão sobre cada venda',
-                        style: TextStyle(fontSize: 12, color: AppColors.primary),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ],
@@ -262,9 +289,14 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
-                      : Text(isEditing ? 'Guardar Alterações' : 'Publicar Produto'),
+                      : Text(
+                          isEditing ? 'Guardar Alterações' : 'Publicar Produto',
+                        ),
                 ),
               ),
             ],
@@ -293,7 +325,10 @@ class _AddPhotoBox extends StatelessWidget {
           children: [
             Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),
             SizedBox(height: 4),
-            Text('Adicionar', style: TextStyle(fontSize: 10, color: AppColors.textHint)),
+            Text(
+              'Adicionar',
+              style: TextStyle(fontSize: 10, color: AppColors.textHint),
+            ),
           ],
         ),
       ),

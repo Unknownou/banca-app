@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/address_provider.dart';
 import '../../../core/models/address.dart';
 import '../../../core/theme/app_colors.dart';
@@ -28,11 +29,24 @@ class AddressesScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.location_off_outlined, size: 64, color: AppColors.textHint),
+                  const Icon(
+                    Icons.location_off_outlined,
+                    size: 64,
+                    color: AppColors.textHint,
+                  ),
                   const SizedBox(height: 16),
-                  Text('Sem endereços', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Sem endereços',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  const Text('Adicione um endereço de entrega', style: TextStyle(color: AppColors.textSecondary)),
+                  const Text(
+                    'Adicione um endereço de entrega',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             );
@@ -51,27 +65,51 @@ class AddressesScreen extends ConsumerWidget {
     );
   }
 
-  void _showAddressDialog(BuildContext context, WidgetRef ref, [Address? existing]) {
+  void _showAddressDialog(
+    BuildContext context,
+    WidgetRef ref, [
+    Address? existing,
+  ]) {
     final labelController = TextEditingController(text: existing?.label ?? '');
-    final addressController = TextEditingController(text: existing?.fullAddress ?? '');
-    final cityController = TextEditingController(text: existing?.city ?? 'Maputo');
-    final provinceController = TextEditingController(text: existing?.province ?? 'Maputo Cidade');
-    final refController = TextEditingController(text: existing?.reference ?? '');
+    final addressController = TextEditingController(
+      text: existing?.fullAddress ?? '',
+    );
+    final cityController = TextEditingController(
+      text: existing?.city ?? 'Maputo',
+    );
+    final provinceController = TextEditingController(
+      text: existing?.province ?? 'Maputo Cidade',
+    );
+    final refController = TextEditingController(
+      text: existing?.reference ?? '',
+    );
     final phoneController = TextEditingController(text: existing?.phone ?? '');
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (context) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(existing != null ? 'Editar Endereço' : 'Novo Endereço',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(
+                existing != null ? 'Editar Endereço' : 'Novo Endereço',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 16),
               _buildField('Nome (ex: Casa, Trabalho)', labelController),
               _buildField('Endereço completo', addressController),
@@ -89,16 +127,24 @@ class AddressesScreen extends ConsumerWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () {
-                    if (labelController.text.isEmpty || addressController.text.isEmpty) return;
+                    if (labelController.text.isEmpty ||
+                        addressController.text.isEmpty)
+                      return;
 
                     final newAddress = Address(
-                      id: existing?.id ?? 'a${DateTime.now().millisecondsSinceEpoch}',
+                      id:
+                          existing?.id ??
+                          'a${DateTime.now().millisecondsSinceEpoch}',
                       label: labelController.text,
                       fullAddress: addressController.text,
                       city: cityController.text,
                       province: provinceController.text,
-                      reference: refController.text.isNotEmpty ? refController.text : null,
-                      phone: phoneController.text.isNotEmpty ? phoneController.text : null,
+                      reference: refController.text.isNotEmpty
+                          ? refController.text
+                          : null,
+                      phone: phoneController.text.isNotEmpty
+                          ? phoneController.text
+                          : null,
                       isDefault: existing?.isDefault ?? false,
                     );
 
@@ -111,7 +157,13 @@ class AddressesScreen extends ConsumerWidget {
 
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(existing != null ? 'Endereço actualizado!' : 'Endereço adicionado!')),
+                      SnackBar(
+                        content: Text(
+                          existing != null
+                              ? 'Endereço actualizado!'
+                              : 'Endereço adicionado!',
+                        ),
+                      ),
                     );
                   },
                   child: Text(existing != null ? 'Guardar' : 'Adicionar'),
@@ -132,7 +184,10 @@ class AddressesScreen extends ConsumerWidget {
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 10,
+          ),
         ),
       ),
     );
@@ -152,34 +207,69 @@ class _AddressCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: address.isDefault ? AppColors.primary : AppColors.border, width: address.isDefault ? 2 : 1),
+        border: Border.all(
+          color: address.isDefault ? AppColors.primary : AppColors.border,
+          width: address.isDefault ? 2 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(address.label == 'Casa' ? Icons.home : address.label == 'Trabalho' ? Icons.work : Icons.location_on,
-                  color: AppColors.primary, size: 20),
+              Icon(
+                address.label == 'Casa'
+                    ? Icons.home
+                    : address.label == 'Trabalho'
+                    ? Icons.work
+                    : Icons.location_on,
+                color: AppColors.primary,
+                size: 20,
+              ),
               const SizedBox(width: 8),
-              Text(address.label, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(
+                address.label,
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
               if (address.isDefault) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primarySurface,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text('Padrão', style: TextStyle(fontSize: 10, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'Padrão',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
               const Spacer(),
               PopupMenuButton<String>(
                 itemBuilder: (_) => [
                   if (!address.isDefault)
-                    const PopupMenuItem(value: 'default', child: Text('Tornar padrão')),
-                  const PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
+                    const PopupMenuItem(
+                      value: 'default',
+                      child: Text('Tornar padrão'),
+                    ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Text(
+                      'Eliminar',
+                      style: TextStyle(color: AppColors.error),
+                    ),
+                  ),
                 ],
                 onSelected: (value) {
                   final actions = ref.read(addressActionsProvider);
@@ -194,9 +284,26 @@ class _AddressCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(address.fullAddress, style: const TextStyle(fontSize: 13)),
-          Text('${address.city}, ${address.province}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          if (address.reference != null) Text('Ref: ${address.reference}', style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
-          if (address.phone != null) Text(address.phone!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(
+            '${address.city}, ${address.province}',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (address.reference != null)
+            Text(
+              'Ref: ${address.reference}',
+              style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+            ),
+          if (address.phone != null)
+            Text(
+              address.phone!,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class RatingStars extends StatelessWidget {
@@ -46,10 +47,7 @@ class RatingStars extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '(${_formatCount(reviewCount!)})',
-            style: TextStyle(
-              fontSize: size - 2,
-              color: AppColors.textHint,
-            ),
+            style: TextStyle(fontSize: size - 2, color: AppColors.textHint),
           ),
         ],
       ],

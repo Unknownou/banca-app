@@ -75,8 +75,11 @@ class MockOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<Order> updateStatus(String orderId, OrderStatus newStatus,
-      {String? description}) async {
+  Future<Order> updateStatus(
+    String orderId,
+    OrderStatus newStatus, {
+    String? description,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 300));
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index < 0) throw Exception('Pedido não encontrado');
@@ -90,8 +93,10 @@ class MockOrderRepository implements OrderRepository {
         description: description,
       ),
     ];
-    final updated =
-        order.copyWith(status: newStatus, statusHistory: updatedHistory);
+    final updated = order.copyWith(
+      status: newStatus,
+      statusHistory: updatedHistory,
+    );
     _orders[index] = updated;
     return updated;
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/theme/app_colors.dart';
 
 class SellerPromotionsScreen extends StatelessWidget {
@@ -47,7 +48,10 @@ class SellerPromotionsScreen extends StatelessWidget {
       ),
       builder: (context) => Padding(
         padding: EdgeInsets.fromLTRB(
-          20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20,
+          20,
+          20,
+          20,
+          MediaQuery.of(context).viewInsets.bottom + 20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -55,7 +59,10 @@ class SellerPromotionsScreen extends StatelessWidget {
           children: [
             Text(
               'Nova Promoção',
-              style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 16),
             const TextField(
@@ -109,7 +116,9 @@ class _PromoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: isActive ? Border.all(color: AppColors.success, width: 1.5) : null,
+        border: isActive
+            ? Border.all(color: AppColors.success, width: 1.5)
+            : null,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
         ],
@@ -122,10 +131,16 @@ class _PromoCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isActive
                       ? AppColors.success.withValues(alpha: 0.1)
@@ -148,11 +163,27 @@ class _PromoCard extends StatelessWidget {
             children: [
               const Icon(Icons.local_offer, size: 16, color: AppColors.primary),
               const SizedBox(width: 6),
-              Text('-$discount', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(
+                '-$discount',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
               const SizedBox(width: 16),
-              const Icon(Icons.inventory_2_outlined, size: 16, color: AppColors.textHint),
+              const Icon(
+                Icons.inventory_2_outlined,
+                size: 16,
+                color: AppColors.textHint,
+              ),
               const SizedBox(width: 6),
-              Text(products, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(
+                products,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),

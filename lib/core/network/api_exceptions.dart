@@ -11,24 +11,23 @@ abstract class AppException implements Exception {
 
 class NetworkException extends AppException {
   const NetworkException([String message = 'Sem ligação à internet'])
-      : super(message);
+    : super(message);
 }
 
 class ServerException extends AppException {
-  const ServerException([
-    String message = 'Erro no servidor',
-    int? statusCode,
-  ]) : super(message, statusCode: statusCode);
+  const ServerException([String message = 'Erro no servidor', int? statusCode])
+    : super(message, statusCode: statusCode);
 }
 
 class AuthException extends AppException {
-  const AuthException([String message = 'Sessão expirada. Faça login novamente.'])
-      : super(message);
+  const AuthException([
+    String message = 'Sessão expirada. Faça login novamente.',
+  ]) : super(message);
 }
 
 class NotFoundException extends AppException {
   const NotFoundException([String message = 'Recurso não encontrado'])
-      : super(message);
+    : super(message);
 }
 
 class ValidationException extends AppException {

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 import '../models/notification.dart';
 

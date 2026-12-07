@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 import '../../data/mock/mock_admin.dart';
 import '../models/order.dart';
@@ -46,9 +47,15 @@ final adminStatsProvider = FutureProvider<AdminStatsData>((ref) async {
 
   final totalRevenue = orders.fold<double>(0, (s, o) => s + o.totalAmount);
   final commissions = totalRevenue * 0.15;
-  final pendingOrders = orders.where((o) => o.status == OrderStatus.pending).length;
-  final deliveredOrders = orders.where((o) => o.status == OrderStatus.delivered).length;
-  final conversionRate = orders.isNotEmpty ? (deliveredOrders / orders.length) * 100 : 0;
+  final pendingOrders = orders
+      .where((o) => o.status == OrderStatus.pending)
+      .length;
+  final deliveredOrders = orders
+      .where((o) => o.status == OrderStatus.delivered)
+      .length;
+  final conversionRate = orders.isNotEmpty
+      ? (deliveredOrders / orders.length) * 100
+      : 0;
   final activeProducts = products.where((p) => p.isActive).length;
   final sellerIds = products.map((p) => p.sellerId).toSet();
 
@@ -66,12 +73,14 @@ final adminStatsProvider = FutureProvider<AdminStatsData>((ref) async {
   );
 });
 
-final adminUsersProvider = StateNotifierProvider<AdminUsersNotifier, List<Map<String, String>>>((ref) {
-  return AdminUsersNotifier();
-});
+final adminUsersProvider =
+    StateNotifierProvider<AdminUsersNotifier, List<Map<String, String>>>((ref) {
+      return AdminUsersNotifier();
+    });
 
 class AdminUsersNotifier extends StateNotifier<List<Map<String, String>>> {
-  AdminUsersNotifier() : super(List.from(mockAdminUsers.map((u) => Map<String, String>.from(u))));
+  AdminUsersNotifier()
+    : super(List.from(mockAdminUsers.map((u) => Map<String, String>.from(u))));
 
   void toggleUserStatus(int index) {
     final updated = List<Map<String, String>>.from(state);
@@ -82,12 +91,18 @@ class AdminUsersNotifier extends StateNotifier<List<Map<String, String>>> {
   }
 }
 
-final adminSellersProvider = StateNotifierProvider<AdminSellersNotifier, List<Map<String, String>>>((ref) {
-  return AdminSellersNotifier();
-});
+final adminSellersProvider =
+    StateNotifierProvider<AdminSellersNotifier, List<Map<String, String>>>((
+      ref,
+    ) {
+      return AdminSellersNotifier();
+    });
 
 class AdminSellersNotifier extends StateNotifier<List<Map<String, String>>> {
-  AdminSellersNotifier() : super(List.from(mockAdminSellers.map((s) => Map<String, String>.from(s))));
+  AdminSellersNotifier()
+    : super(
+        List.from(mockAdminSellers.map((s) => Map<String, String>.from(s))),
+      );
 
   void approveSeller(int index) {
     final updated = List<Map<String, String>>.from(state);

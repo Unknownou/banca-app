@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AppLocale {
@@ -6,11 +7,7 @@ class AppLocale {
   final String name;
   final String flag;
 
-  const AppLocale({
-    required this.code,
-    required this.name,
-    required this.flag,
-  });
+  const AppLocale({required this.code, required this.name, required this.flag});
 }
 
 const supportedLocales = [

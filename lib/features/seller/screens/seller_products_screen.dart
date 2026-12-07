@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -41,7 +42,8 @@ class SellerProductsScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final product = products[index];
               return GestureDetector(
-                onTap: () => context.push('/seller/products/edit/${product.id}'),
+                onTap: () =>
+                    context.push('/seller/products/edit/${product.id}'),
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -65,8 +67,10 @@ class SellerProductsScreen extends ConsumerWidget {
                           child: Image.network(
                             product.imageUrls.first,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.image, color: AppColors.textHint),
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.image,
+                              color: AppColors.textHint,
+                            ),
                           ),
                         ),
                       ),
@@ -97,20 +101,31 @@ class SellerProductsScreen extends ConsumerWidget {
                               children: [
                                 if (product.stock <= 5)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     margin: const EdgeInsets.only(right: 6),
                                     decoration: BoxDecoration(
                                       color: product.stock == 0
-                                          ? AppColors.error.withValues(alpha: 0.1)
-                                          : AppColors.warning.withValues(alpha: 0.1),
+                                          ? AppColors.error.withValues(
+                                              alpha: 0.1,
+                                            )
+                                          : AppColors.warning.withValues(
+                                              alpha: 0.1,
+                                            ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      product.stock == 0 ? 'Esgotado' : 'Stock baixo',
+                                      product.stock == 0
+                                          ? 'Esgotado'
+                                          : 'Stock baixo',
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
-                                        color: product.stock == 0 ? AppColors.error : AppColors.warning,
+                                        color: product.stock == 0
+                                            ? AppColors.error
+                                            : AppColors.warning,
                                       ),
                                     ),
                                   ),
@@ -119,7 +134,9 @@ class SellerProductsScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: product.stock <= 5
-                                        ? (product.stock == 0 ? AppColors.error : AppColors.warning)
+                                        ? (product.stock == 0
+                                              ? AppColors.error
+                                              : AppColors.warning)
                                         : AppColors.textHint,
                                   ),
                                 ),
@@ -136,12 +153,21 @@ class SellerProductsScreen extends ConsumerWidget {
                               await actions.toggleActive(product.id);
                               if (context.mounted) {
                                 product.isActive
-                                    ? AppSnackbar.warning(context, 'Produto desactivado')
-                                    : AppSnackbar.success(context, 'Produto activado');
+                                    ? AppSnackbar.warning(
+                                        context,
+                                        'Produto desactivado',
+                                      )
+                                    : AppSnackbar.success(
+                                        context,
+                                        'Produto activado',
+                                      );
                               }
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: product.isActive
                                     ? AppColors.success.withValues(alpha: 0.1)
@@ -153,15 +179,26 @@ class SellerProductsScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: product.isActive ? AppColors.success : AppColors.textHint,
+                                  color: product.isActive
+                                      ? AppColors.success
+                                      : AppColors.textHint,
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 8),
                           GestureDetector(
-                            onTap: () => _confirmDelete(context, ref, product.id, product.name),
-                            child: const Icon(Icons.delete_outline, size: 20, color: AppColors.error),
+                            onTap: () => _confirmDelete(
+                              context,
+                              ref,
+                              product.id,
+                              product.name,
+                            ),
+                            child: const Icon(
+                              Icons.delete_outline,
+                              size: 20,
+                              color: AppColors.error,
+                            ),
                           ),
                         ],
                       ),
@@ -176,7 +213,12 @@ class SellerProductsScreen extends ConsumerWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context, WidgetRef ref, String productId, String name) {
+  void _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    String productId,
+    String name,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(

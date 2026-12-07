@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/providers/product_provider.dart';
@@ -59,7 +60,9 @@ class HomeScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.25),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.25,
+                                  ),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
                                 ),
@@ -101,7 +104,8 @@ class HomeScreen extends ConsumerWidget {
                                 loading: () => null,
                                 error: (_, __) => null,
                               ),
-                              isLabelVisible: unreadCount.valueOrNull != null &&
+                              isLabelVisible:
+                                  unreadCount.valueOrNull != null &&
                                   unreadCount.valueOrNull! > 0,
                               child: const Icon(Icons.notifications_outlined),
                             ),
@@ -119,9 +123,7 @@ class HomeScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: AppColors.border,
-                            ),
+                            border: Border.all(color: AppColors.border),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.04),
@@ -135,7 +137,9 @@ class HomeScreen extends ConsumerWidget {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.08),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.08,
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
@@ -175,7 +179,8 @@ class HomeScreen extends ConsumerWidget {
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: mockCategories.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 16),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 16),
                           itemBuilder: (context, index) {
                             return CategoryChip(
                               category: mockCategories[index],
@@ -277,7 +282,8 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 16),
                                 ElevatedButton(
-                                  onPressed: () => context.push('/register-seller'),
+                                  onPressed: () =>
+                                      context.push('/register-seller'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.white,
                                     foregroundColor: AppColors.primaryDark,
@@ -331,9 +337,8 @@ class HomeScreen extends ConsumerWidget {
                     child: ProductGridShimmer(count: crossAxisCount),
                   ),
                 ),
-                error: (e, _) => SliverToBoxAdapter(
-                  child: Center(child: Text('Erro: $e')),
-                ),
+                error: (e, _) =>
+                    SliverToBoxAdapter(child: Center(child: Text('Erro: $e'))),
                 data: (products) => SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverGrid(
@@ -343,22 +348,24 @@ class HomeScreen extends ConsumerWidget {
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
                     ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final product = products[index];
-                        return ProductCard(
-                          product: product,
-                          onTap: () => context.push('/product/${product.id}'),
-                          onAddToCart: product.stock > 0
-                              ? () {
-                                  ref.read(cartProvider.notifier).addItem(product);
-                                  AppSnackbar.success(context, '${product.name} adicionado ao carrinho');
-                                }
-                              : null,
-                        );
-                      },
-                      childCount: products.length > 4 ? 4 : products.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final product = products[index];
+                      return ProductCard(
+                        product: product,
+                        onTap: () => context.push('/product/${product.id}'),
+                        onAddToCart: product.stock > 0
+                            ? () {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .addItem(product);
+                                AppSnackbar.success(
+                                  context,
+                                  '${product.name} adicionado ao carrinho',
+                                );
+                              }
+                            : null,
+                      );
+                    }, childCount: products.length > 4 ? 4 : products.length),
                   ),
                 ),
               ),
@@ -443,7 +450,9 @@ class HomeScreen extends ConsumerWidget {
                       itemCount: ref.watch(recentlyViewedProvider).length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (context, index) {
-                        final product = ref.watch(recentlyViewedProvider)[index];
+                        final product = ref.watch(
+                          recentlyViewedProvider,
+                        )[index];
                         return SizedBox(
                           width: 160,
                           child: ProductCard(
@@ -452,8 +461,13 @@ class HomeScreen extends ConsumerWidget {
                             onTap: () => context.push('/product/${product.id}'),
                             onAddToCart: product.stock > 0
                                 ? () {
-                                    ref.read(cartProvider.notifier).addItem(product);
-                                    AppSnackbar.success(context, '${product.name} adicionado');
+                                    ref
+                                        .read(cartProvider.notifier)
+                                        .addItem(product);
+                                    AppSnackbar.success(
+                                      context,
+                                      '${product.name} adicionado',
+                                    );
                                   }
                                 : null,
                           ),

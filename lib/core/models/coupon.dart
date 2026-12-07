@@ -34,8 +34,12 @@ class Coupon {
       description: json['description'] as String,
       type: CouponType.values.firstWhere((t) => t.name == json['type']),
       value: (json['value'] as num).toDouble(),
-      minOrderAmount: json['min_order_amount'] != null ? (json['min_order_amount'] as num).toDouble() : null,
-      maxDiscount: json['max_discount'] != null ? (json['max_discount'] as num).toDouble() : null,
+      minOrderAmount: json['min_order_amount'] != null
+          ? (json['min_order_amount'] as num).toDouble()
+          : null,
+      maxDiscount: json['max_discount'] != null
+          ? (json['max_discount'] as num).toDouble()
+          : null,
       expiresAt: DateTime.parse(json['expires_at'] as String),
       usageLimit: json['usage_limit'] as int? ?? 100,
       usedCount: json['used_count'] as int? ?? 0,
@@ -59,7 +63,8 @@ class Coupon {
     };
   }
 
-  bool get isValid => isActive && DateTime.now().isBefore(expiresAt) && usedCount < usageLimit;
+  bool get isValid =>
+      isActive && DateTime.now().isBefore(expiresAt) && usedCount < usageLimit;
 
   String get formattedValue {
     switch (type) {
@@ -79,7 +84,9 @@ class Coupon {
     switch (type) {
       case CouponType.percentage:
         final discount = orderTotal * (value / 100);
-        return maxDiscount != null ? (discount > maxDiscount! ? maxDiscount! : discount) : discount;
+        return maxDiscount != null
+            ? (discount > maxDiscount! ? maxDiscount! : discount)
+            : discount;
       case CouponType.fixed:
         return value > orderTotal ? orderTotal : value;
       case CouponType.freeDelivery:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'shimmer_loading.dart';
 
 class AsyncValueWidget<T> extends StatelessWidget {
@@ -23,10 +24,7 @@ class AsyncValueWidget<T> extends StatelessWidget {
       loading: () => loading?.call() ?? const ShimmerLoading(height: 200),
       error: (err, stack) =>
           error?.call(err, stack) ??
-          _DefaultErrorWidget(
-            message: err.toString(),
-            onRetry: null,
-          ),
+          _DefaultErrorWidget(message: err.toString(), onRetry: null),
     );
   }
 }
@@ -55,10 +53,7 @@ class AsyncValueSliverWidget<T> extends StatelessWidget {
       error: (err, stack) =>
           error?.call(err, stack) ??
           SliverToBoxAdapter(
-            child: _DefaultErrorWidget(
-              message: err.toString(),
-              onRetry: null,
-            ),
+            child: _DefaultErrorWidget(message: err.toString(), onRetry: null),
           ),
     );
   }
@@ -81,10 +76,7 @@ class _DefaultErrorWidget extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text(
-              'Algo correu mal',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Algo correu mal', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
               message,

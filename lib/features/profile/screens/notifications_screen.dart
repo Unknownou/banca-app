@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -18,7 +19,8 @@ class NotificationsScreen extends ConsumerWidget {
         title: const Text('Notificações'),
         actions: [
           TextButton(
-            onPressed: () => ref.read(notificationActionsProvider).markAllRead(),
+            onPressed: () =>
+                ref.read(notificationActionsProvider).markAllRead(),
             child: const Text('Marcar todas lidas'),
           ),
         ],
@@ -32,12 +34,19 @@ class NotificationsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.notifications_none,
-                      size: 64, color: AppColors.textHint),
+                  Icon(
+                    Icons.notifications_none,
+                    size: 64,
+                    color: AppColors.textHint,
+                  ),
                   SizedBox(height: 16),
-                  Text('Sem notificações',
-                      style: TextStyle(
-                          fontSize: 16, color: AppColors.textSecondary)),
+                  Text(
+                    'Sem notificações',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -84,7 +93,9 @@ class _NotificationCard extends StatelessWidget {
           color: notification.isRead ? Colors.white : AppColors.primarySurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: notification.isRead ? AppColors.border : AppColors.primary.withValues(alpha: 0.3),
+            color: notification.isRead
+                ? AppColors.border
+                : AppColors.primary.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -97,27 +108,42 @@ class _NotificationCard extends StatelessWidget {
                 color: _typeColor(notification.type).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(_typeIcon(notification.type),
-                  color: _typeColor(notification.type), size: 20),
+              child: Icon(
+                _typeIcon(notification.type),
+                color: _typeColor(notification.type),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(notification.title,
-                      style: GoogleFonts.plusJakartaSans(
-                          fontWeight:
-                              notification.isRead ? FontWeight.w500 : FontWeight.w700,
-                          fontSize: 14)),
+                  Text(
+                    notification.title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: notification.isRead
+                          ? FontWeight.w500
+                          : FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(notification.body,
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary)),
+                  Text(
+                    notification.body,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(_formatTime(notification.createdAt),
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textHint)),
+                  Text(
+                    _formatTime(notification.createdAt),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
+                  ),
                 ],
               ),
             ),

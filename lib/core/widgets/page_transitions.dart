@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-Page<void> fadeSlideTransitionPage({
-  required Widget child,
-  LocalKey? key,
-}) {
+Page<void> fadeSlideTransitionPage({required Widget child, LocalKey? key}) {
   return CustomTransitionPage<void>(
     key: key,
     child: child,
@@ -20,20 +17,14 @@ Page<void> fadeSlideTransitionPage({
 
       return FadeTransition(
         opacity: fadeAnimation,
-        child: SlideTransition(
-          position: slideAnimation,
-          child: child,
-        ),
+        child: SlideTransition(position: slideAnimation, child: child),
       );
     },
     transitionDuration: const Duration(milliseconds: 300),
   );
 }
 
-Page<void> slideUpTransitionPage({
-  required Widget child,
-  LocalKey? key,
-}) {
+Page<void> slideUpTransitionPage({required Widget child, LocalKey? key}) {
   return CustomTransitionPage<void>(
     key: key,
     child: child,
@@ -47,10 +38,7 @@ Page<void> slideUpTransitionPage({
           begin: const Offset(0, 0.3),
           end: Offset.zero,
         ).animate(curvedAnimation),
-        child: FadeTransition(
-          opacity: curvedAnimation,
-          child: child,
-        ),
+        child: FadeTransition(opacity: curvedAnimation, child: child),
       );
     },
     transitionDuration: const Duration(milliseconds: 350),

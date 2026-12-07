@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class BancaButton extends StatelessWidget {
@@ -42,14 +43,8 @@ class BancaButton extends StatelessWidget {
           );
 
     final button = isOutlined
-        ? OutlinedButton(
-            onPressed: isLoading ? null : onPressed,
-            child: child,
-          )
-        : ElevatedButton(
-            onPressed: isLoading ? null : onPressed,
-            child: child,
-          );
+        ? OutlinedButton(onPressed: isLoading ? null : onPressed, child: child)
+        : ElevatedButton(onPressed: isLoading ? null : onPressed, child: child);
 
     if (width != null) {
       return SizedBox(width: width, child: button);
@@ -93,10 +88,7 @@ class BancaBuyButton extends StatelessWidget {
             ],
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ],
         ),

@@ -85,8 +85,7 @@ class MockAddressRepository implements AddressRepository {
   Future<void> setDefault(String id) async {
     await Future.delayed(const Duration(milliseconds: 200));
     for (var i = 0; i < _addresses.length; i++) {
-      _addresses[i] =
-          _addresses[i].copyWith(isDefault: _addresses[i].id == id);
+      _addresses[i] = _addresses[i].copyWith(isDefault: _addresses[i].id == id);
     }
   }
 }

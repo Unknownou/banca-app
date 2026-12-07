@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/theme/app_colors.dart';
 
 class RegisterSellerScreen extends StatefulWidget {
@@ -17,7 +18,12 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
   String _selectedCategory = 'Moda';
 
   static const _categories = [
-    'Moda', 'Eletrónicos', 'Casa', 'Beleza', 'Desporto', 'Alimentação',
+    'Moda',
+    'Eletrónicos',
+    'Casa',
+    'Beleza',
+    'Desporto',
+    'Alimentação',
   ];
 
   @override

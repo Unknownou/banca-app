@@ -13,7 +13,8 @@ class ApiEndpoints {
   // Products
   static const String products = '/products';
   static String product(String id) => '/products/$id';
-  static String productsBySeller(String sellerId) => '/sellers/$sellerId/products';
+  static String productsBySeller(String sellerId) =>
+      '/sellers/$sellerId/products';
   static const String productsSearch = '/products/search';
 
   // Orders
@@ -24,8 +25,10 @@ class ApiEndpoints {
   static String sellerOrders(String sellerId) => '/sellers/$sellerId/orders';
 
   // Reviews
-  static String productReviews(String productId) => '/products/$productId/reviews';
-  static String reviewSummary(String productId) => '/products/$productId/reviews/summary';
+  static String productReviews(String productId) =>
+      '/products/$productId/reviews';
+  static String reviewSummary(String productId) =>
+      '/products/$productId/reviews/summary';
   static String reviewHelpful(String reviewId) => '/reviews/$reviewId/helpful';
   static String reviewReply(String reviewId) => '/reviews/$reviewId/reply';
 
@@ -42,7 +45,8 @@ class ApiEndpoints {
   // Chat
   static const String conversations = '/conversations';
   static String conversation(String id) => '/conversations/$id';
-  static String conversationMessages(String id) => '/conversations/$id/messages';
+  static String conversationMessages(String id) =>
+      '/conversations/$id/messages';
 
   // Coupons
   static const String coupons = '/coupons';

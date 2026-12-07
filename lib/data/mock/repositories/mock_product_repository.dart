@@ -42,10 +42,12 @@ class MockProductRepository implements ProductRepository {
     if (query != null && query.isNotEmpty) {
       final q = query.toLowerCase();
       results = results
-          .where((p) =>
-              p.name.toLowerCase().contains(q) ||
-              p.description.toLowerCase().contains(q) ||
-              p.sellerName.toLowerCase().contains(q))
+          .where(
+            (p) =>
+                p.name.toLowerCase().contains(q) ||
+                p.description.toLowerCase().contains(q) ||
+                p.sellerName.toLowerCase().contains(q),
+          )
           .toList();
     }
     if (categoryId != null) {

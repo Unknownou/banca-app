@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -31,7 +32,11 @@ class SellerProfileScreen extends ConsumerWidget {
                 CircleAvatar(
                   radius: 32,
                   backgroundColor: Colors.white.withValues(alpha: 0.2),
-                  child: const Icon(Icons.storefront, color: Colors.white, size: 32),
+                  child: const Icon(
+                    Icons.storefront,
+                    color: Colors.white,
+                    size: 32,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -50,7 +55,11 @@ class SellerProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.verified, color: Colors.white70, size: 14),
+                          const Icon(
+                            Icons.verified,
+                            color: Colors.white70,
+                            size: 14,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'Vendedor Verificado',
@@ -63,14 +72,21 @@ class SellerProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Vendedor',
-                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -105,7 +121,11 @@ class SellerProfileScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               'Mudar de Ambiente',
-              style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
           Row(
@@ -191,7 +211,11 @@ class _ModeCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               label,
-              style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: color,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
@@ -218,7 +242,11 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondary),
         title: Text(label),
-        trailing: const Icon(Icons.chevron_right, size: 20, color: AppColors.textHint),
+        trailing: const Icon(
+          Icons.chevron_right,
+          size: 20,
+          color: AppColors.textHint,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         onTap: onTap,
       ),

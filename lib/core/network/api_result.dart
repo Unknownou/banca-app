@@ -7,18 +7,17 @@ sealed class ApiResult<T> {
   factory ApiResult.failure(AppException error) = ApiFailure<T>;
 
   T get dataOrThrow => switch (this) {
-        ApiSuccess<T>(data: final d) => d,
-        ApiFailure<T>(error: final e) => throw e,
-      };
+    ApiSuccess<T>(data: final d) => d,
+    ApiFailure<T>(error: final e) => throw e,
+  };
 
   R when<R>({
     required R Function(T data) success,
     required R Function(AppException error) failure,
-  }) =>
-      switch (this) {
-        ApiSuccess<T>(data: final d) => success(d),
-        ApiFailure<T>(error: final e) => failure(e),
-      };
+  }) => switch (this) {
+    ApiSuccess<T>(data: final d) => success(d),
+    ApiFailure<T>(error: final e) => failure(e),
+  };
 }
 
 class ApiSuccess<T> extends ApiResult<T> {

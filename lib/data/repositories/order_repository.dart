@@ -12,5 +12,9 @@ abstract class OrderRepository {
     required String deliveryAddress,
     required String paymentMethod,
   });
-  Future<Order> updateStatus(String orderId, OrderStatus newStatus, {String? description});
+  Future<Order> updateStatus(
+    String orderId,
+    OrderStatus newStatus, {
+    String? description,
+  });
 }

@@ -19,7 +19,9 @@ class PaginatedResponse<T> {
     T Function(Map<String, dynamic>) fromJsonT,
   ) {
     return PaginatedResponse(
-      items: (json['items'] as List).map((i) => fromJsonT(i as Map<String, dynamic>)).toList(),
+      items: (json['items'] as List)
+          .map((i) => fromJsonT(i as Map<String, dynamic>))
+          .toList(),
       totalItems: json['total_items'] as int,
       page: json['page'] as int,
       limit: json['limit'] as int,

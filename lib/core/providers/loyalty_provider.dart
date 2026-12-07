@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 
 class LoyaltyState {
@@ -6,23 +7,35 @@ class LoyaltyState {
   final String tier;
   final List<LoyaltyTransaction> history;
 
-  const LoyaltyState({this.points = 0, this.tier = 'Bronze', this.history = const []});
+  const LoyaltyState({
+    this.points = 0,
+    this.tier = 'Bronze',
+    this.history = const [],
+  });
 
   int get nextTierPoints {
     switch (tier) {
-      case 'Bronze': return 500;
-      case 'Prata': return 2500;
-      case 'Ouro': return 5000;
-      default: return 10000;
+      case 'Bronze':
+        return 500;
+      case 'Prata':
+        return 2500;
+      case 'Ouro':
+        return 5000;
+      default:
+        return 10000;
     }
   }
 
   String get nextTier {
     switch (tier) {
-      case 'Bronze': return 'Prata';
-      case 'Prata': return 'Ouro';
-      case 'Ouro': return 'Platina';
-      default: return 'Máximo';
+      case 'Bronze':
+        return 'Prata';
+      case 'Prata':
+        return 'Ouro';
+      case 'Ouro':
+        return 'Platina';
+      default:
+        return 'Máximo';
     }
   }
 
@@ -43,7 +56,9 @@ class LoyaltyTransaction {
   });
 }
 
-final loyaltyProvider = StateNotifierProvider<LoyaltyNotifier, LoyaltyState>((ref) {
+final loyaltyProvider = StateNotifierProvider<LoyaltyNotifier, LoyaltyState>((
+  ref,
+) {
   return LoyaltyNotifier(ref);
 });
 
@@ -61,12 +76,14 @@ class LoyaltyNotifier extends StateNotifier<LoyaltyState> {
       points: data.points,
       tier: data.tier,
       history: data.history
-          .map((t) => LoyaltyTransaction(
-                description: t.description,
-                points: t.points,
-                date: t.date,
-                isEarned: t.isEarned,
-              ))
+          .map(
+            (t) => LoyaltyTransaction(
+              description: t.description,
+              points: t.points,
+              date: t.date,
+              isEarned: t.isEarned,
+            ),
+          )
           .toList(),
     );
   }

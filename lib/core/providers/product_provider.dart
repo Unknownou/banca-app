@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/di/repositories_module.dart';
 import '../models/product.dart';
 import 'auth_provider.dart';
@@ -8,24 +9,31 @@ final productsProvider = FutureProvider<List<Product>>((ref) {
   return repo.getAll();
 });
 
-final productDetailProvider = FutureProvider.family<Product?, String>((ref, id) {
+final productDetailProvider = FutureProvider.family<Product?, String>((
+  ref,
+  id,
+) {
   final repo = ref.watch(productRepositoryProvider);
   return repo.getById(id);
 });
 
-final productSearchProvider = FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
-  final repo = ref.watch(productRepositoryProvider);
-  return repo.search(
-    query: params.query,
-    categoryId: params.categoryId,
-    minPrice: params.minPrice,
-    maxPrice: params.maxPrice,
-    minRating: params.minRating,
-    sortBy: params.sortBy,
-  );
-});
+final productSearchProvider =
+    FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
+      final repo = ref.watch(productRepositoryProvider);
+      return repo.search(
+        query: params.query,
+        categoryId: params.categoryId,
+        minPrice: params.minPrice,
+        maxPrice: params.maxPrice,
+        minRating: params.minRating,
+        sortBy: params.sortBy,
+      );
+    });
 
-final sellerProductsProvider = FutureProvider.family<List<Product>, String>((ref, sellerId) {
+final sellerProductsProvider = FutureProvider.family<List<Product>, String>((
+  ref,
+  sellerId,
+) {
   final repo = ref.watch(productRepositoryProvider);
   return repo.getBySeller(sellerId);
 });
@@ -116,5 +124,6 @@ class ProductSearchParams {
           sortBy == other.sortBy;
 
   @override
-  int get hashCode => Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
+  int get hashCode =>
+      Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
 }

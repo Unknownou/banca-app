@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
@@ -30,10 +31,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(authProvider.notifier).login(
-          _emailController.text.trim(),
-          _passwordController.text,
-        );
+    await ref
+        .read(authProvider.notifier)
+        .login(_emailController.text.trim(), _passwordController.text);
     if (mounted) {
       AppSnackbar.success(context, 'Bem-vindo ao BANCA!');
       context.go('/');
@@ -145,7 +145,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => AppSnackbar.info(context, 'Funcionalidade em breve'),
+                    onPressed: () =>
+                        AppSnackbar.info(context, 'Funcionalidade em breve'),
                     child: const Text('Esqueci a password'),
                   ),
                 ),
@@ -206,7 +207,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Center(
                   child: Text(
                     'Acesso Rápido (Demo)',
-                    style: GoogleFonts.inter(fontSize: 13, color: AppColors.textHint),
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textHint,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -218,9 +222,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.person,
                         color: AppColors.primary,
                         onTap: () async {
-                          await ref.read(authProvider.notifier).login('joao@email.com', '123');
+                          await ref
+                              .read(authProvider.notifier)
+                              .login('joao@email.com', '123');
                           if (mounted) {
-                            ref.read(authProvider.notifier).switchMode(AppMode.buyer);
+                            ref
+                                .read(authProvider.notifier)
+                                .switchMode(AppMode.buyer);
                             context.go('/');
                           }
                         },
@@ -233,9 +241,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.storefront,
                         color: AppColors.secondary,
                         onTap: () async {
-                          await ref.read(authProvider.notifier).login('joao@email.com', '123');
+                          await ref
+                              .read(authProvider.notifier)
+                              .login('joao@email.com', '123');
                           if (mounted) {
-                            ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                            ref
+                                .read(authProvider.notifier)
+                                .switchMode(AppMode.seller);
                             context.go('/seller');
                           }
                         },
@@ -248,9 +260,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.admin_panel_settings,
                         color: AppColors.warning,
                         onTap: () async {
-                          await ref.read(authProvider.notifier).login('admin@banca.mz', '123');
+                          await ref
+                              .read(authProvider.notifier)
+                              .login('admin@banca.mz', '123');
                           if (mounted) {
-                            ref.read(authProvider.notifier).switchMode(AppMode.admin);
+                            ref
+                                .read(authProvider.notifier)
+                                .switchMode(AppMode.admin);
                             context.go('/admin');
                           }
                         },

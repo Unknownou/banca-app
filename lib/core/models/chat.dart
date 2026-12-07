@@ -30,7 +30,9 @@ class ChatConversation {
       sellerName: json['seller_name'] as String,
       productId: json['product_id'] as String?,
       productName: json['product_name'] as String?,
-      messages: (json['messages'] as List).map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList(),
+      messages: (json['messages'] as List)
+          .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
+          .toList(),
       lastMessageAt: DateTime.parse(json['last_message_at'] as String),
     );
   }

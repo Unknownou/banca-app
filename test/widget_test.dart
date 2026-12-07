@@ -5,6 +5,7 @@ import 'package:banca_app/app.dart';
 void main() {
   testWidgets('BANCA app smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: BancaApp()));
-    await tester.pump();
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(find.byType(ProviderScope), findsOneWidget);
   });
 }

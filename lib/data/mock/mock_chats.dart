@@ -24,7 +24,9 @@ final mockChats = <ChatConversation>[
         senderId: 's2',
         senderName: 'TechMoz',
         text: 'Sim, 12 meses de garantia! E entrega grátis em Maputo.',
-        timestamp: DateTime.now().subtract(const Duration(hours: 1, minutes: 45)),
+        timestamp: DateTime.now().subtract(
+          const Duration(hours: 1, minutes: 45),
+        ),
         isRead: true,
       ),
       ChatMessage(

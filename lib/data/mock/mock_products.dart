@@ -23,7 +23,10 @@ final List<Product> mockProducts = [
     deliveryDaysMax: 5,
     deliveryCity: 'Maputo',
     variants: [
-      const ProductVariant(name: 'Tamanho', options: ['38', '39', '40', '41', '42', '43']),
+      const ProductVariant(
+        name: 'Tamanho',
+        options: ['38', '39', '40', '41', '42', '43'],
+      ),
       const ProductVariant(name: 'Cor', options: ['Branco', 'Preto', 'Azul']),
     ],
     createdAt: DateTime(2026, 10, 1),
@@ -54,7 +57,8 @@ final List<Product> mockProducts = [
   Product(
     id: '3',
     name: 'Smartphone Galaxy A15',
-    description: 'Ecrã 6.5" Super AMOLED, 128GB armazenamento, câmara tripla 50MP.',
+    description:
+        'Ecrã 6.5" Super AMOLED, 128GB armazenamento, câmara tripla 50MP.',
     price: 12999,
     originalPrice: 15999,
     imageUrls: [
@@ -82,9 +86,7 @@ final List<Product> mockProducts = [
     description: 'Fones com cancelamento de ruído, bateria de 24h, resistente à água IPX5.',
     price: 2499,
     originalPrice: 3999,
-    imageUrls: [
-      'https://picsum.photos/seed/earbuds1/400/400',
-    ],
+    imageUrls: ['https://picsum.photos/seed/earbuds1/400/400'],
     categoryId: '2',
     sellerId: 'u1',
     sellerName: 'Loja do João',
@@ -104,9 +106,7 @@ final List<Product> mockProducts = [
     description: 'Kit com 5 panelas antiaderentes. Base de indução, pegas resistentes ao calor.',
     price: 4999,
     originalPrice: 6499,
-    imageUrls: [
-      'https://picsum.photos/seed/pots1/400/400',
-    ],
+    imageUrls: ['https://picsum.photos/seed/pots1/400/400'],
     categoryId: '3',
     sellerId: 's4',
     sellerName: 'Casa & Lar',
@@ -121,12 +121,11 @@ final List<Product> mockProducts = [
   Product(
     id: '6',
     name: 'Creme Hidratante Corporal',
-    description: 'Creme com manteiga de karité e vitamina E. Hidratação profunda 48h.',
+    description:
+        'Creme com manteiga de karité e vitamina E. Hidratação profunda 48h.',
     price: 599,
     originalPrice: 899,
-    imageUrls: [
-      'https://picsum.photos/seed/cream1/400/400',
-    ],
+    imageUrls: ['https://picsum.photos/seed/cream1/400/400'],
     categoryId: '4',
     sellerId: 'u1',
     sellerName: 'Loja do João',

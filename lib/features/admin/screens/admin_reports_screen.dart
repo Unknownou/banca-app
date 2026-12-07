@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/models/order.dart';
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -25,24 +26,66 @@ class AdminReportsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Resumo da Plataforma', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              'Resumo da Plataforma',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 16),
             statsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Erro: $e')),
               data: (stats) => Column(
                 children: [
-                  _ReportCard(title: 'Volume de Vendas', value: '${stats.totalRevenue.toStringAsFixed(0)} MT', icon: Icons.trending_up, isPositive: true),
-                  _ReportCard(title: 'Comissões Cobradas', value: '${stats.totalCommissions.toStringAsFixed(0)} MT', icon: Icons.percent, isPositive: true),
-                  _ReportCard(title: 'Pedidos Entregues', value: '${stats.deliveredOrders} de ${stats.totalOrders}', icon: Icons.check_circle_outline, isPositive: stats.deliveredOrders > 0),
-                  _ReportCard(title: 'Pedidos Pendentes', value: '${stats.pendingOrders}', icon: Icons.pending, isPositive: false),
-                  _ReportCard(title: 'Taxa de Conversão', value: '${stats.conversionRate.toStringAsFixed(1)}%', icon: Icons.shopping_cart, isPositive: stats.conversionRate > 0),
-                  _ReportCard(title: 'Produtos Activos', value: '${stats.activeProducts} de ${stats.totalProducts}', icon: Icons.inventory_2, isPositive: true),
+                  _ReportCard(
+                    title: 'Volume de Vendas',
+                    value: '${stats.totalRevenue.toStringAsFixed(0)} MT',
+                    icon: Icons.trending_up,
+                    isPositive: true,
+                  ),
+                  _ReportCard(
+                    title: 'Comissões Cobradas',
+                    value: '${stats.totalCommissions.toStringAsFixed(0)} MT',
+                    icon: Icons.percent,
+                    isPositive: true,
+                  ),
+                  _ReportCard(
+                    title: 'Pedidos Entregues',
+                    value: '${stats.deliveredOrders} de ${stats.totalOrders}',
+                    icon: Icons.check_circle_outline,
+                    isPositive: stats.deliveredOrders > 0,
+                  ),
+                  _ReportCard(
+                    title: 'Pedidos Pendentes',
+                    value: '${stats.pendingOrders}',
+                    icon: Icons.pending,
+                    isPositive: false,
+                  ),
+                  _ReportCard(
+                    title: 'Taxa de Conversão',
+                    value: '${stats.conversionRate.toStringAsFixed(1)}%',
+                    icon: Icons.shopping_cart,
+                    isPositive: stats.conversionRate > 0,
+                  ),
+                  _ReportCard(
+                    title: 'Produtos Activos',
+                    value: '${stats.activeProducts} de ${stats.totalProducts}',
+                    icon: Icons.inventory_2,
+                    isPositive: true,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            Text('Pedidos por Status', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              'Pedidos por Status',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -55,14 +98,26 @@ class AdminReportsScreen extends ConsumerWidget {
                 return Column(
                   children: OrderStatus.values.map((status) {
                     final count = statusCounts[status] ?? 0;
-                    final percentage = orders.isNotEmpty ? count / orders.length : 0.0;
-                    return _StatusBar(label: status.label, count: count, percentage: percentage);
+                    final percentage = orders.isNotEmpty
+                        ? count / orders.length
+                        : 0.0;
+                    return _StatusBar(
+                      label: status.label,
+                      count: count,
+                      percentage: percentage,
+                    );
                   }).toList(),
                 );
               },
             ),
             const SizedBox(height: 24),
-            Text('Produtos por Categoria', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              'Produtos por Categoria',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
             productsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -70,16 +125,26 @@ class AdminReportsScreen extends ConsumerWidget {
               data: (products) {
                 final categoryCounts = <String, int>{};
                 for (final p in products) {
-                  final catName = mockCategories.where((c) => c.id == p.categoryId).map((c) => c.name).firstOrNull ?? 'Outro';
+                  final catName =
+                      mockCategories
+                          .where((c) => c.id == p.categoryId)
+                          .map((c) => c.name)
+                          .firstOrNull ??
+                      'Outro';
                   categoryCounts[catName] = (categoryCounts[catName] ?? 0) + 1;
                 }
-                final sorted = categoryCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+                final sorted = categoryCounts.entries.toList()
+                  ..sort((a, b) => b.value.compareTo(a.value));
                 final total = products.length;
 
                 return Column(
                   children: sorted.map((entry) {
                     final percentage = total > 0 ? entry.value / total : 0.0;
-                    return _CategoryReport(name: entry.key, percentage: percentage, count: '${entry.value} produtos');
+                    return _CategoryReport(
+                      name: entry.key,
+                      percentage: percentage,
+                      count: '${entry.value} produtos',
+                    );
                   }).toList(),
                 );
               },
@@ -97,7 +162,12 @@ class _ReportCard extends StatelessWidget {
   final IconData icon;
   final bool isPositive;
 
-  const _ReportCard({required this.title, required this.value, required this.icon, required this.isPositive});
+  const _ReportCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+    required this.isPositive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -107,23 +177,45 @@ class _ReportCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6),
+        ],
       ),
       child: Row(
         children: [
-          CircleAvatar(radius: 20, backgroundColor: AppColors.primarySurface, child: Icon(icon, color: AppColors.primary, size: 20)),
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.primarySurface,
+            child: Icon(icon, color: AppColors.primary, size: 20),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  title,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  value,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
-          Icon(isPositive ? Icons.arrow_upward : Icons.arrow_downward, color: isPositive ? AppColors.success : AppColors.warning, size: 20),
+          Icon(
+            isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+            color: isPositive ? AppColors.success : AppColors.warning,
+            size: 20,
+          ),
         ],
       ),
     );
@@ -135,7 +227,11 @@ class _StatusBar extends StatelessWidget {
   final int count;
   final double percentage;
 
-  const _StatusBar({required this.label, required this.count, required this.percentage});
+  const _StatusBar({
+    required this.label,
+    required this.count,
+    required this.percentage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -146,14 +242,31 @@ class _StatusBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 13)),
-              Text('$count', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+              Text(
+                '$count',
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: percentage, backgroundColor: AppColors.surfaceVariant, color: AppColors.primary, minHeight: 8),
+            child: LinearProgressIndicator(
+              value: percentage,
+              backgroundColor: AppColors.surfaceVariant,
+              color: AppColors.primary,
+              minHeight: 8,
+            ),
           ),
         ],
       ),
@@ -166,7 +279,11 @@ class _CategoryReport extends StatelessWidget {
   final double percentage;
   final String count;
 
-  const _CategoryReport({required this.name, required this.percentage, required this.count});
+  const _CategoryReport({
+    required this.name,
+    required this.percentage,
+    required this.count,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -178,13 +295,24 @@ class _CategoryReport extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(name, style: GoogleFonts.inter(fontWeight: FontWeight.w500)),
-              Text(count, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(
+                count,
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: percentage, backgroundColor: AppColors.surfaceVariant, color: AppColors.primary, minHeight: 8),
+            child: LinearProgressIndicator(
+              value: percentage,
+              backgroundColor: AppColors.surfaceVariant,
+              color: AppColors.primary,
+              minHeight: 8,
+            ),
           ),
         ],
       ),

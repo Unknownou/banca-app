@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
@@ -68,11 +69,18 @@ class SellerDashboardScreen extends ConsumerWidget {
                             const SizedBox(height: 2),
                             const Row(
                               children: [
-                                Icon(Icons.verified, size: 14, color: Colors.white70),
+                                Icon(
+                                  Icons.verified,
+                                  size: 14,
+                                  color: Colors.white70,
+                                ),
                                 SizedBox(width: 4),
                                 Text(
                                   'Vendedor Verificado',
-                                  style: TextStyle(fontSize: 12, color: Colors.white70),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white70,
+                                  ),
                                 ),
                               ],
                             ),
@@ -89,11 +97,16 @@ class SellerDashboardScreen extends ConsumerWidget {
                     error: (_, __) => const SizedBox.shrink(),
                     data: (orders) {
                       final totalRevenue = orders.fold<double>(
-                        0, (sum, o) => sum + o.totalAmount,
+                        0,
+                        (sum, o) => sum + o.totalAmount,
                       );
-                      final pendingOrders = orders.where(
-                        (o) => o.status == OrderStatus.pending || o.status == OrderStatus.confirmed,
-                      ).length;
+                      final pendingOrders = orders
+                          .where(
+                            (o) =>
+                                o.status == OrderStatus.pending ||
+                                o.status == OrderStatus.confirmed,
+                          )
+                          .length;
                       return Row(
                         children: [
                           Expanded(
@@ -133,11 +146,18 @@ class SellerDashboardScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.inventory_2_outlined, color: AppColors.primary, size: 18),
+                      const Icon(
+                        Icons.inventory_2_outlined,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         '$active produtos activos${inactive > 0 ? ' · $inactive inactivos' : ''}',
-                        style: const TextStyle(fontSize: 13, color: AppColors.primary),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ],
                   ),
@@ -148,7 +168,9 @@ class SellerDashboardScreen extends ConsumerWidget {
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
               data: (products) {
-                final lowStock = products.where((p) => p.isActive && p.stock <= 5).toList();
+                final lowStock = products
+                    .where((p) => p.isActive && p.stock <= 5)
+                    .toList();
                 if (lowStock.isEmpty) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -157,21 +179,38 @@ class SellerDashboardScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppColors.warning.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: AppColors.warning,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             '${lowStock.length} produto${lowStock.length > 1 ? 's' : ''} com stock baixo',
-                            style: const TextStyle(fontSize: 13, color: AppColors.warning, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.warning,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         GestureDetector(
                           onTap: () => context.push('/seller/products'),
-                          child: const Text('Ver', style: TextStyle(fontSize: 13, color: AppColors.warning, fontWeight: FontWeight.w700)),
+                          child: const Text(
+                            'Ver',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.warning,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -182,7 +221,10 @@ class SellerDashboardScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             Text(
               'Gerir',
-              style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 12),
             GridView.count(
@@ -251,7 +293,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                         SizedBox(height: 4),
                         Text(
                           'Use promoções para atrair mais clientes',
-                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -288,7 +333,10 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.white70),
+          ),
           const SizedBox(height: 6),
           Text(
             value,
@@ -343,10 +391,7 @@ class _MenuTile extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
               textAlign: TextAlign.center,
             ),
           ],

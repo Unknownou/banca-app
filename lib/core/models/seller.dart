@@ -33,8 +33,10 @@ class Seller {
       isVerified: json['is_verified'] as bool? ?? false,
       totalSalesToday: (json['total_sales_today'] as num?)?.toDouble() ?? 0,
       totalOrdersToday: json['total_orders_today'] as int? ?? 0,
-      salesGrowthPercent: (json['sales_growth_percent'] as num?)?.toDouble() ?? 0,
-      ordersGrowthPercent: (json['orders_growth_percent'] as num?)?.toDouble() ?? 0,
+      salesGrowthPercent:
+          (json['sales_growth_percent'] as num?)?.toDouble() ?? 0,
+      ordersGrowthPercent:
+          (json['orders_growth_percent'] as num?)?.toDouble() ?? 0,
       commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0.15,
       balance: (json['balance'] as num?)?.toDouble() ?? 0,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -57,7 +59,6 @@ class Seller {
     };
   }
 
-  String get formattedSalesToday =>
-      '${totalSalesToday.toStringAsFixed(0)} MT';
+  String get formattedSalesToday => '${totalSalesToday.toStringAsFixed(0)} MT';
   String get formattedBalance => '${balance.toStringAsFixed(0)} MT';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/theme/app_colors.dart';
 
 class SellerSettingsScreen extends StatefulWidget {
@@ -22,7 +23,10 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
         children: [
           Text(
             'Perfil da Loja',
-            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 12),
           const TextField(
@@ -52,7 +56,10 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           const SizedBox(height: 24),
           Text(
             'Preferências',
-            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
@@ -60,19 +67,26 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
             onChanged: (v) => setState(() => _notificationsEnabled = v),
             title: const Text('Notificações de pedidos'),
             subtitle: const Text('Receber alerta para novos pedidos'),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           SwitchListTile(
             value: _autoAcceptOrders,
             onChanged: (v) => setState(() => _autoAcceptOrders = v),
             title: const Text('Aceitar pedidos automaticamente'),
             subtitle: const Text('Pedidos são aceites sem confirmação manual'),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           const SizedBox(height: 24),
           Text(
             'Política de Devolução',
-            style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 12),
           const TextField(

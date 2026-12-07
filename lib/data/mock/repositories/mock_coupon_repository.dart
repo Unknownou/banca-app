@@ -19,7 +19,10 @@ class MockCouponRepository implements CouponRepository {
 
   @override
   Future<Coupon> validate(
-      String code, double orderTotal, double deliveryFee) async {
+    String code,
+    double orderTotal,
+    double deliveryFee,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final coupon = mockCoupons
         .where((c) => c.code.toUpperCase() == code.toUpperCase())
@@ -29,7 +32,8 @@ class MockCouponRepository implements CouponRepository {
     if (!coupon.isValid) throw Exception('Cupão expirado ou inválido');
     if (coupon.minOrderAmount != null && orderTotal < coupon.minOrderAmount!) {
       throw Exception(
-          'Pedido mínimo de ${coupon.minOrderAmount!.toStringAsFixed(0)} MT');
+        'Pedido mínimo de ${coupon.minOrderAmount!.toStringAsFixed(0)} MT',
+      );
     }
 
     return coupon;

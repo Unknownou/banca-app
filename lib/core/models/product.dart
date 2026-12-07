@@ -47,7 +47,9 @@ class Product {
       name: json['name'] as String,
       description: json['description'] as String,
       price: (json['price'] as num).toDouble(),
-      originalPrice: json['original_price'] != null ? (json['original_price'] as num).toDouble() : null,
+      originalPrice: json['original_price'] != null
+          ? (json['original_price'] as num).toDouble()
+          : null,
       imageUrls: List<String>.from(json['image_urls'] as List),
       categoryId: json['category_id'] as String,
       sellerId: json['seller_id'] as String,
@@ -60,7 +62,9 @@ class Product {
       deliveryDaysMax: json['delivery_days_max'] as int? ?? 5,
       deliveryCity: json['delivery_city'] as String? ?? 'Maputo',
       variants: json['variants'] != null
-          ? (json['variants'] as List).map((v) => ProductVariant.fromJson(v as Map<String, dynamic>)).toList()
+          ? (json['variants'] as List)
+                .map((v) => ProductVariant.fromJson(v as Map<String, dynamic>))
+                .toList()
           : const [],
       createdAt: DateTime.parse(json['created_at'] as String),
       isActive: json['is_active'] as bool? ?? true,
@@ -149,10 +153,7 @@ class ProductVariant {
   final String name;
   final List<String> options;
 
-  const ProductVariant({
-    required this.name,
-    required this.options,
-  });
+  const ProductVariant({required this.name, required this.options});
 
   factory ProductVariant.fromJson(Map<String, dynamic> json) {
     return ProductVariant(
@@ -162,9 +163,6 @@ class ProductVariant {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      'options': options,
-    };
+    return {'name': name, 'options': options};
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
@@ -20,14 +21,13 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super([]);
 
   void addItem(Product product, {int quantity = 1, String? variant}) {
-    final existingIndex =
-        state.indexWhere((item) => item.product.id == product.id);
+    final existingIndex = state.indexWhere(
+      (item) => item.product.id == product.id,
+    );
 
     if (existingIndex >= 0) {
       final existing = state[existingIndex];
-      final updated = existing.copyWith(
-        quantity: existing.quantity + quantity,
-      );
+      final updated = existing.copyWith(quantity: existing.quantity + quantity);
       state = [
         ...state.sublist(0, existingIndex),
         updated,
@@ -36,7 +36,11 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     } else {
       state = [
         ...state,
-        CartItem(product: product, quantity: quantity, selectedVariant: variant),
+        CartItem(
+          product: product,
+          quantity: quantity,
+          selectedVariant: variant,
+        ),
       ];
     }
   }

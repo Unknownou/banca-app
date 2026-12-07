@@ -34,7 +34,9 @@ class Order {
       id: json['id'] as String,
       orderNumber: json['order_number'] as String,
       buyerId: json['buyer_id'] as String? ?? 'u1',
-      items: (json['items'] as List).map((i) => OrderItem.fromJson(i as Map<String, dynamic>)).toList(),
+      items: (json['items'] as List)
+          .map((i) => OrderItem.fromJson(i as Map<String, dynamic>))
+          .toList(),
       totalAmount: (json['total_amount'] as num).toDouble(),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
       status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
@@ -42,10 +44,16 @@ class Order {
       paymentMethod: json['payment_method'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       statusHistory: json['status_history'] != null
-          ? (json['status_history'] as List).map((s) => OrderStatusUpdate.fromJson(s as Map<String, dynamic>)).toList()
+          ? (json['status_history'] as List)
+                .map(
+                  (s) => OrderStatusUpdate.fromJson(s as Map<String, dynamic>),
+                )
+                .toList()
           : const [],
-      estimatedDeliveryDaysMin: json['estimated_delivery_days_min'] as int? ?? 2,
-      estimatedDeliveryDaysMax: json['estimated_delivery_days_max'] as int? ?? 5,
+      estimatedDeliveryDaysMin:
+          json['estimated_delivery_days_min'] as int? ?? 2,
+      estimatedDeliveryDaysMax:
+          json['estimated_delivery_days_max'] as int? ?? 5,
     );
   }
 
@@ -69,7 +77,8 @@ class Order {
 
   String get formattedTotal => '${totalAmount.toStringAsFixed(0)} MT';
   String get formattedDeliveryFee => '${deliveryFee.toStringAsFixed(0)} MT';
-  String get formattedGrandTotal => '${(totalAmount + deliveryFee).toStringAsFixed(0)} MT';
+  String get formattedGrandTotal =>
+      '${(totalAmount + deliveryFee).toStringAsFixed(0)} MT';
 
   Order copyWith({
     String? id,
@@ -98,8 +107,10 @@ class Order {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       createdAt: createdAt ?? this.createdAt,
       statusHistory: statusHistory ?? this.statusHistory,
-      estimatedDeliveryDaysMin: estimatedDeliveryDaysMin ?? this.estimatedDeliveryDaysMin,
-      estimatedDeliveryDaysMax: estimatedDeliveryDaysMax ?? this.estimatedDeliveryDaysMax,
+      estimatedDeliveryDaysMin:
+          estimatedDeliveryDaysMin ?? this.estimatedDeliveryDaysMin,
+      estimatedDeliveryDaysMax:
+          estimatedDeliveryDaysMax ?? this.estimatedDeliveryDaysMax,
     );
   }
 }

@@ -13,10 +13,10 @@ class ApiClient {
   String? get authToken => _authToken;
 
   Map<String, String> get headers => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (_authToken != null) 'Authorization': 'Bearer $_authToken',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    if (_authToken != null) 'Authorization': 'Bearer $_authToken',
+  };
 
   // TODO: Implement actual HTTP methods when backend is ready
   // Future<Map<String, dynamic>> get(String path) async { ... }

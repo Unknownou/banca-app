@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -33,7 +34,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _OnboardingPage(
       icon: Icons.local_shipping,
       title: 'Receba',
-      subtitle: 'Entrega segura em todo Moçambique com rastreamento em tempo real.',
+      subtitle:
+          'Entrega segura em todo Moçambique com rastreamento em tempo real.',
       color: AppColors.primary,
     ),
   ];
@@ -53,10 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             Align(
               alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _skip,
-                child: const Text('Pular'),
-              ),
+              child: TextButton(onPressed: _skip, child: const Text('Pular')),
             ),
             Expanded(
               child: PageView.builder(
@@ -89,9 +88,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: _currentPage == _pages.length - 1
                           ? _skip
                           : () => _controller.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              ),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            ),
                       child: Text(
                         _currentPage == _pages.length - 1
                             ? 'Começar'
