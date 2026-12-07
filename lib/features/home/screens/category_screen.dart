@@ -40,12 +40,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       body: Column(
         children: [
           SizedBox(
-            height: 100,
+            height: 120,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               scrollDirection: Axis.horizontal,
               itemCount: mockCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 16),
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
                 final cat = mockCategories[index];
                 return CategoryChip(
@@ -64,7 +64,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
             child: Row(
               children: [
                 Text(
