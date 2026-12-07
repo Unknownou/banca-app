@@ -83,7 +83,7 @@ class ProductRepository {
   }
 
   Future<Product> add(Product product) async {
-    _validateProduct(product);
+    _validateProduct(product, requireId: false);
     await Future.delayed(const Duration(milliseconds: 400));
     final now = DateTime.now();
     final newProduct = product.copyWith(
@@ -132,8 +132,8 @@ class ProductRepository {
     }
   }
 
-  void _validateProduct(Product product) {
-    if (product.id.trim().isEmpty ||
+  void _validateProduct(Product product, {bool requireId = true}) {
+    if ((requireId && product.id.trim().isEmpty) ||
         product.name.trim().isEmpty ||
         product.description.trim().isEmpty ||
         product.categoryId.trim().isEmpty ||
