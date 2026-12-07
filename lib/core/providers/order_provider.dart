@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/order_repository.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
 import 'admin_provider.dart';
-
-final orderRepositoryProvider = Provider((ref) => OrderRepository());
 
 final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
   final repo = ref.watch(orderRepositoryProvider);
@@ -21,7 +20,10 @@ final sellerOrdersProvider = FutureProvider<List<Order>>((ref) {
   return repo.getBySeller(user.id);
 });
 
-final orderDetailProvider = FutureProvider.family<Order?, String>((ref, id) async {
+final orderDetailProvider = FutureProvider.family<Order?, String>((
+  ref,
+  id,
+) async {
   final repo = ref.watch(orderRepositoryProvider);
   final user = ref.watch(authProvider).user;
   if (user == null) return null;
@@ -54,16 +56,21 @@ class OrderActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     if (cartItems.isEmpty) throw StateError('Carrinho vazio');
 
-    final orderItems = cartItems.map((item) => OrderItem(
-      productId: item.product.id,
-      productName: item.product.name,
-      productImageUrl:
-          item.product.imageUrls.isEmpty ? '' : item.product.imageUrls.first,
-      quantity: item.quantity,
-      price: item.product.price,
-      sellerName: item.product.sellerName,
-      sellerId: item.product.sellerId,
-    )).toList();
+    final orderItems = cartItems
+        .map(
+          (item) => OrderItem(
+            productId: item.product.id,
+            productName: item.product.name,
+            productImageUrl: item.product.imageUrls.isEmpty
+                ? ''
+                : item.product.imageUrls.first,
+            quantity: item.quantity,
+            price: item.product.price,
+            sellerName: item.product.sellerName,
+            sellerId: item.product.sellerId,
+          ),
+        )
+        .toList();
 
     final groupedItems = <String, List<OrderItem>>{};
     for (final item in orderItems) {
@@ -71,8 +78,13 @@ class OrderActions {
     }
     final createdOrders = <Order>[];
     for (final sellerItems in groupedItems.values) {
-      final sellerSubtotal = sellerItems.fold<double>(0, (sum, item) => sum + item.totalPrice);
-      final sellerDiscount = total > 0 ? discountAmount * (sellerSubtotal / total) : 0.0;
+      final sellerSubtotal = sellerItems.fold<double>(
+        0,
+        (sum, item) => sum + item.totalPrice,
+      );
+      final sellerDiscount = total > 0
+          ? discountAmount * (sellerSubtotal / total)
+          : 0.0;
       final order = await repo.create(
         buyerId: user.id,
         items: sellerItems,
@@ -104,7 +116,9 @@ class OrderActions {
     if (user == null) throw StateError('Utilizador não autenticado');
 
     final currentOrder = await repo.getById(orderId);
-    if (currentOrder == null) throw StateError('Encomenda não encontrada');
+    if (currentOrder == null) {
+      throw StateError('Encomenda não encontrada');
+    }
     final isSeller = currentOrder.items.any((item) => item.sellerId == user.id);
     if (!user.isAdmin && !isSeller) {
       throw StateError('Não tem permissões para actualizar esta encomenda.');

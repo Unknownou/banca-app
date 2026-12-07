@@ -1,31 +1,45 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/di/repositories_module.dart';
+
 class LoyaltyState {
   final int points;
   final String tier;
   final List<LoyaltyTransaction> history;
 
-  const LoyaltyState({this.points = 1250, this.tier = 'Prata', this.history = const []});
+  const LoyaltyState({
+    this.points = 0,
+    this.tier = 'Bronze',
+    this.history = const [],
+  });
 
   int get nextTierPoints {
     switch (tier) {
-      case 'Bronze': return 500;
-      case 'Prata': return 2500;
-      case 'Ouro': return 5000;
-      default: return 10000;
+      case 'Bronze':
+        return 500;
+      case 'Prata':
+        return 2500;
+      case 'Ouro':
+        return 5000;
+      default:
+        return 10000;
     }
   }
 
   String get nextTier {
     switch (tier) {
-      case 'Bronze': return 'Prata';
-      case 'Prata': return 'Ouro';
-      case 'Ouro': return 'Platina';
-      default: return 'Máximo';
+      case 'Bronze':
+        return 'Prata';
+      case 'Prata':
+        return 'Ouro';
+      case 'Ouro':
+        return 'Platina';
+      default:
+        return 'Máximo';
     }
   }
 
-  double get tierProgress => points / nextTierPoints;
+  double get tierProgress => nextTierPoints > 0 ? points / nextTierPoints : 1.0;
 }
 
 class LoyaltyTransaction {
@@ -42,51 +56,48 @@ class LoyaltyTransaction {
   });
 }
 
-final loyaltyProvider = StateNotifierProvider<LoyaltyNotifier, LoyaltyState>((ref) {
-  return LoyaltyNotifier();
+final loyaltyProvider = StateNotifierProvider<LoyaltyNotifier, LoyaltyState>((
+  ref,
+) {
+  return LoyaltyNotifier(ref);
 });
 
 class LoyaltyNotifier extends StateNotifier<LoyaltyState> {
-  LoyaltyNotifier() : super(LoyaltyState(
-    points: 1250,
-    tier: 'Prata',
-    history: [
-      LoyaltyTransaction(description: 'Compra #BNC-2026-0042', points: 350, date: DateTime.now().subtract(const Duration(days: 2)), isEarned: true),
-      LoyaltyTransaction(description: 'Compra #BNC-2026-0038', points: 200, date: DateTime.now().subtract(const Duration(days: 7)), isEarned: true),
-      LoyaltyTransaction(description: 'Avaliação de produto', points: 50, date: DateTime.now().subtract(const Duration(days: 10)), isEarned: true),
-      LoyaltyTransaction(description: 'Compra #BNC-2026-0035', points: 450, date: DateTime.now().subtract(const Duration(days: 15)), isEarned: true),
-      LoyaltyTransaction(description: 'Cupão resgatado: 10% DESC', points: -200, date: DateTime.now().subtract(const Duration(days: 20)), isEarned: false),
-      LoyaltyTransaction(description: 'Registo na plataforma', points: 100, date: DateTime.now().subtract(const Duration(days: 30)), isEarned: true),
-      LoyaltyTransaction(description: 'Primeira compra', points: 300, date: DateTime.now().subtract(const Duration(days: 28)), isEarned: true),
-    ],
-  ));
+  final Ref _ref;
 
-  void addPoints(int points, String description) {
+  LoyaltyNotifier(this._ref) : super(const LoyaltyState()) {
+    loadLoyalty('u1');
+  }
+
+  Future<void> loadLoyalty(String userId) async {
+    final repo = _ref.read(loyaltyRepositoryProvider);
+    final data = await repo.getLoyaltyData(userId);
     state = LoyaltyState(
-      points: state.points + points,
-      tier: _calculateTier(state.points + points),
-      history: [
-        LoyaltyTransaction(description: description, points: points, date: DateTime.now(), isEarned: true),
-        ...state.history,
-      ],
+      points: data.points,
+      tier: data.tier,
+      history: data.history
+          .map(
+            (t) => LoyaltyTransaction(
+              description: t.description,
+              points: t.points,
+              date: t.date,
+              isEarned: t.isEarned,
+            ),
+          )
+          .toList(),
     );
   }
 
-  void redeemPoints(int points, String description) {
+  Future<void> addPoints(int points, String description) async {
+    final repo = _ref.read(loyaltyRepositoryProvider);
+    await repo.addPoints('u1', points, description);
+    await loadLoyalty('u1');
+  }
+
+  Future<void> redeemPoints(int points, String description) async {
     if (state.points < points) return;
-    state = LoyaltyState(
-      points: state.points - points,
-      tier: _calculateTier(state.points - points),
-      history: [
-        LoyaltyTransaction(description: description, points: -points, date: DateTime.now(), isEarned: false),
-        ...state.history,
-      ],
-    );
-  }
-
-  String _calculateTier(int points) {
-    if (points >= 5000) return 'Ouro';
-    if (points >= 2500) return 'Prata';
-    return 'Bronze';
+    final repo = _ref.read(loyaltyRepositoryProvider);
+    await repo.redeemPoints('u1', points, description);
+    await loadLoyalty('u1');
   }
 }

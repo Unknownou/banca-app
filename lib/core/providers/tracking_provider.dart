@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/mock/mock_tracking.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/delivery_tracking.dart';
 
-final trackingProvider = Provider.family<DeliveryTracking?, String>((ref, orderId) {
-  return mockTrackings[orderId];
+final trackingProvider = FutureProvider.family<DeliveryTracking?, String>((
+  ref,
+  orderId,
+) {
+  final repo = ref.watch(trackingRepositoryProvider);
+  return repo.getByOrderId(orderId);
 });

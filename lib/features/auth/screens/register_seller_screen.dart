@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/theme/app_colors.dart';
 
 class RegisterSellerScreen extends StatefulWidget {
@@ -16,7 +18,12 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
   String _selectedCategory = 'Moda';
 
   static const _categories = [
-    'Moda', 'Eletrónicos', 'Casa', 'Beleza', 'Desporto', 'Alimentação',
+    'Moda',
+    'Eletrónicos',
+    'Casa',
+    'Beleza',
+    'Desporto',
+    'Alimentação',
   ];
 
   @override
@@ -37,18 +44,22 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Registo de Vendedor',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
+                  letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Preencha os dados da sua loja para começar a vender',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: GoogleFonts.inter(
+                  fontSize: 15,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: 12),
               Container(

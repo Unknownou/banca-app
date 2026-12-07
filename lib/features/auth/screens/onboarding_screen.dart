@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -32,7 +34,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _OnboardingPage(
       icon: Icons.local_shipping,
       title: 'Receba',
-      subtitle: 'Entrega segura em todo Moçambique com rastreamento em tempo real.',
+      subtitle:
+          'Entrega segura em todo Moçambique com rastreamento em tempo real.',
       color: AppColors.primary,
     ),
   ];
@@ -52,10 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             Align(
               alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _skip,
-                child: const Text('Pular'),
-              ),
+              child: TextButton(onPressed: _skip, child: const Text('Pular')),
             ),
             Expanded(
               child: PageView.builder(
@@ -88,9 +88,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: _currentPage == _pages.length - 1
                           ? _skip
                           : () => _controller.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              ),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            ),
                       child: Text(
                         _currentPage == _pages.length - 1
                             ? 'Começar'
@@ -134,31 +134,39 @@ class _OnboardingPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 140,
-            height: 140,
+            width: 150,
+            height: 150,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: color.withValues(alpha: 0.08),
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.15),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: Icon(icon, size: 70, color: color),
           ),
           const SizedBox(height: 40),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 32,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 34,
               fontWeight: FontWeight.w800,
               color: color,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 16,
               color: AppColors.textSecondary,
-              height: 1.5,
+              height: 1.6,
             ),
           ),
         ],

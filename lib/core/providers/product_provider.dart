@@ -1,33 +1,39 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/product_repository.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/product.dart';
 import 'auth_provider.dart';
-
-final productRepositoryProvider = Provider((ref) => ProductRepository());
 
 final productsProvider = FutureProvider<List<Product>>((ref) {
   final repo = ref.watch(productRepositoryProvider);
   return repo.getAll();
 });
 
-final productDetailProvider = FutureProvider.family<Product?, String>((ref, id) {
+final productDetailProvider = FutureProvider.family<Product?, String>((
+  ref,
+  id,
+) {
   final repo = ref.watch(productRepositoryProvider);
   return repo.getById(id);
 });
 
-final productSearchProvider = FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
-  final repo = ref.watch(productRepositoryProvider);
-  return repo.search(
-    query: params.query,
-    categoryId: params.categoryId,
-    minPrice: params.minPrice,
-    maxPrice: params.maxPrice,
-    minRating: params.minRating,
-    sortBy: params.sortBy,
-  );
-});
+final productSearchProvider =
+    FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
+      final repo = ref.watch(productRepositoryProvider);
+      return repo.search(
+        query: params.query,
+        categoryId: params.categoryId,
+        minPrice: params.minPrice,
+        maxPrice: params.maxPrice,
+        minRating: params.minRating,
+        sortBy: params.sortBy,
+      );
+    });
 
-final sellerProductsProvider = FutureProvider.family<List<Product>, String>((ref, sellerId) {
+final sellerProductsProvider = FutureProvider.family<List<Product>, String>((
+  ref,
+  sellerId,
+) {
   final repo = ref.watch(productRepositoryProvider);
   return repo.getBySeller(sellerId);
 });
@@ -48,7 +54,8 @@ class ProductActions {
     final repo = ref.read(productRepositoryProvider);
     final user = ref.read(authProvider).user;
     if (user == null) throw StateError('Utilizador não autenticado');
-    if (!user.isSeller && !user.isAdmin) throw StateError('Apenas vendedores podem criar produtos.');
+    if (!user.isSeller && !user.isAdmin)
+      throw StateError('Apenas vendedores podem criar produtos.');
 
     final newProduct = product.copyWith(
       sellerId: user.id,
@@ -67,7 +74,8 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final current = await repo.getById(product.id);
     if (current == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || current.sellerId != user.id)) throw StateError('Não tem permissão para editar este produto.');
+    if (!user.isAdmin && (!user.isSeller || current.sellerId != user.id))
+      throw StateError('Não tem permissão para editar este produto.');
     final updated = await repo.update(product);
     ref.invalidate(productsProvider);
     ref.invalidate(mySellerProductsProvider);
@@ -81,7 +89,8 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final product = await repo.getById(productId);
     if (product == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id)) throw StateError('Não tem permissão para alterar este produto.');
+    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id))
+      throw StateError('Não tem permissão para alterar este produto.');
 
     await repo.update(product.copyWith(isActive: !product.isActive));
     ref.invalidate(productsProvider);
@@ -94,7 +103,8 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final product = await repo.getById(productId);
     if (product == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id)) throw StateError('Não tem permissão para desactivar este produto.');
+    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id))
+      throw StateError('Não tem permissão para desactivar este produto.');
     await repo.delete(productId);
     ref.invalidate(productsProvider);
     ref.invalidate(mySellerProductsProvider);
@@ -132,5 +142,6 @@ class ProductSearchParams {
           sortBy == other.sortBy;
 
   @override
-  int get hashCode => Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
+  int get hashCode =>
+      Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
 }

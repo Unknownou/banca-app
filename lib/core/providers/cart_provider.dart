@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
@@ -24,17 +25,23 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
       throw StateError('Este produto não está disponível.');
     }
     if (quantity <= 0) {
-      throw ArgumentError.value(quantity, 'quantity', 'A quantidade deve ser superior a zero.');
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'A quantidade deve ser superior a zero.',
+      );
     }
     if (product.stock <= 0) {
       throw StateError('Este produto não tem stock disponível.');
     }
 
-    final existingIndex = state.indexWhere((item) =>
-        item.product.id == product.id &&
-        item.selectedVariant == variant);
-    final currentQuantity =
-        existingIndex < 0 ? 0 : state[existingIndex].quantity;
+    final existingIndex = state.indexWhere(
+      (item) =>
+          item.product.id == product.id && item.selectedVariant == variant,
+    );
+    final currentQuantity = existingIndex < 0
+        ? 0
+        : state[existingIndex].quantity;
     final requestedQuantity = currentQuantity + quantity;
 
     if (requestedQuantity > product.stock) {
@@ -59,28 +66,33 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   }
 
   void removeItem(String productId, {String? variant}) {
-    state = state.where((item) =>
-        item.product.id != productId ||
-        (variant != null && item.selectedVariant != variant)).toList();
+    state = state
+        .where(
+          (item) =>
+              item.product.id != productId ||
+              (variant != null && item.selectedVariant != variant),
+        )
+        .toList();
   }
 
   void updateQuantity(String productId, int quantity, {String? variant}) {
-    final index = state.indexWhere((item) =>
-        item.product.id == productId &&
-        (variant == null || item.selectedVariant == variant));
+    final index = state.indexWhere(
+      (item) =>
+          item.product.id == productId &&
+          (variant == null || item.selectedVariant == variant),
+    );
     if (index < 0) return;
 
     if (quantity <= 0) {
-      state = [
-        ...state.sublist(0, index),
-        ...state.sublist(index + 1),
-      ];
+      state = [...state.sublist(0, index), ...state.sublist(index + 1)];
       return;
     }
 
     final item = state[index];
     if (quantity > item.product.stock) {
-      throw StateError('Stock insuficiente. Disponível: ${item.product.stock}.');
+      throw StateError(
+        'Stock insuficiente. Disponível: ${item.product.stock}.',
+      );
     }
 
     state = [

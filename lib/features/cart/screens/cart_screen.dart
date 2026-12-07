@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_list_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -54,213 +57,272 @@ class CartScreen extends ConsumerWidget {
                 return AnimatedListItem(
                   index: index,
                   child: Dismissible(
-                  key: Key(item.product.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    decoration: BoxDecoration(
-                      color: AppColors.error,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (_) {
-                    final removedItem = item;
-                    ref.read(cartProvider.notifier).removeItem(item.product.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${removedItem.product.name} removido'),
-                        backgroundColor: AppColors.textPrimary,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        action: SnackBarAction(
-                          label: 'Desfazer',
-                          textColor: AppColors.primarySurface,
-                          onPressed: () {
-                            ref.read(cartProvider.notifier).addItem(
-                              removedItem.product,
-                              quantity: removedItem.quantity,
-                            );
-                          },
-                        ),
-                        duration: const Duration(seconds: 4),
+                    key: Key(item.product.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.only(right: 20),
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                    );
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      child: const Icon(Icons.delete, color: Colors.white),
                     ),
-                    child: Row(
-                      children: [
-                        Hero(
-                          tag: 'cart-${item.product.id}',
-                          child: ClipRRect(
+                    onDismissed: (_) {
+                      final removedItem = item;
+                      ref
+                          .read(cartProvider.notifier)
+                          .removeItem(item.product.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${removedItem.product.name} removido'),
+                          backgroundColor: AppColors.textPrimary,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              width: 80,
-                              height: 80,
-                              color: AppColors.surfaceVariant,
-                              child: CachedNetworkImage(
-                                imageUrl: item.product.imageUrls.first,
-                                fit: BoxFit.cover,
-                                placeholder: (_, __) => const Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          action: SnackBarAction(
+                            label: 'Desfazer',
+                            textColor: AppColors.primarySurface,
+                            onPressed: () {
+                              ref
+                                  .read(cartProvider.notifier)
+                                  .addItem(
+                                    removedItem.product,
+                                    quantity: removedItem.quantity,
+                                  );
+                            },
+                          ),
+                          duration: const Duration(seconds: 4),
+                        ),
+                      );
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Hero(
+                            tag: 'cart-${item.product.id}',
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                width: 80,
+                                height: 80,
+                                color: AppColors.surfaceVariant,
+                                child: CachedNetworkImage(
+                                  imageUrl: item.product.imageUrls.first,
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, __) => const Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                errorWidget: (_, __, ___) => const Icon(
-                                  Icons.image,
-                                  color: AppColors.textHint,
+                                  errorWidget: (_, __, ___) => const Icon(
+                                    Icons.image,
+                                    color: AppColors.textHint,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.product.name,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                item.product.sellerName,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textHint,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    item.product.formattedPrice,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
-                                    ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.product.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: AppColors.border),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        InkWell(
-                                          onTap: () => ref
-                                              .read(cartProvider.notifier)
-                                              .updateQuantity(
-                                                item.product.id,
-                                                item.quantity - 1,
-                                              ),
-                                          borderRadius: BorderRadius.circular(6),
-                                          child: const SizedBox(
-                                            width: 36,
-                                            height: 36,
-                                            child: Center(child: Icon(Icons.remove, size: 18)),
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                                          child: Text(
-                                            '${item.quantity}',
-                                            style: const TextStyle(fontWeight: FontWeight.w600),
-                                          ),
-                                        ),
-                                        InkWell(
-                                          onTap: () => ref
-                                              .read(cartProvider.notifier)
-                                              .updateQuantity(
-                                                item.product.id,
-                                                item.quantity + 1,
-                                              ),
-                                          borderRadius: BorderRadius.circular(6),
-                                          child: const SizedBox(
-                                            width: 36,
-                                            height: 36,
-                                            child: Center(child: Icon(Icons.add, size: 18)),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.product.sellerName,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textHint,
                                   ),
-                                ],
-                              ),
-                            ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      item.product.formattedPrice,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          InkWell(
+                                            onTap: () => ref
+                                                .read(cartProvider.notifier)
+                                                .updateQuantity(
+                                                  item.product.id,
+                                                  item.quantity - 1,
+                                                ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            child: const SizedBox(
+                                              width: 36,
+                                              height: 36,
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.remove,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                            ),
+                                            child: Text(
+                                              '${item.quantity}',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          InkWell(
+                                            onTap: () => ref
+                                                .read(cartProvider.notifier)
+                                                .updateQuantity(
+                                                  item.product.id,
+                                                  item.quantity + 1,
+                                                ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            child: const SizedBox(
+                                              width: 36,
+                                              height: 36,
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.add,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 );
               },
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              16,
+              20,
+              16 + MediaQuery.of(context).padding.bottom,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
+                  blurRadius: 16,
                   offset: const Offset(0, -4),
                 ),
               ],
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total:',
-                      style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          formatMt(total),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      '${total.toStringAsFixed(0)} MT',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => context.push('/checkout'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Finalizar Compra',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => context.push('/checkout'),
-                    child: const Text('Finalizar Compra'),
-                  ),
                 ),
               ],
             ),

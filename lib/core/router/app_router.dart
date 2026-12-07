@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../theme/app_colors.dart';
 import '../widgets/page_transitions.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
@@ -74,10 +76,22 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (path == '/splash') return null;
       if (!isOnboarded && path != '/onboarding') return '/onboarding';
-      if (!isAuth && !['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+      if (!isAuth &&
+          ![
+            '/login',
+            '/register',
+            '/register-seller',
+            '/onboarding',
+          ].contains(path)) {
         return '/login';
       }
-      if (isAuth && ['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+      if (isAuth &&
+          [
+            '/login',
+            '/register',
+            '/register-seller',
+            '/onboarding',
+          ].contains(path)) {
         return '/';
       }
       if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
@@ -97,10 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterBuyerScreen(),
@@ -113,10 +124,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const HomeScreen(),
-          ),
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           GoRoute(
             path: '/categories',
             builder: (context, state) => const CategoryScreen(),
@@ -339,39 +347,84 @@ class MainShell extends ConsumerWidget {
 
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _calculateSelectedIndex(context),
-        onDestinationSelected: (index) => _onItemTapped(index, context),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Início',
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          indicatorColor: AppColors.primary.withValues(alpha: 0.12),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const IconThemeData(color: AppColors.primary, size: 24);
+            }
+            return const IconThemeData(
+              color: AppColors.textSecondary,
+              size: 24,
+            );
+          }),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              );
+            }
+            return const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            );
+          }),
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, -2),
+              ),
+            ],
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
-            label: 'Categorias',
+          child: NavigationBar(
+            selectedIndex: _calculateSelectedIndex(context),
+            onDestinationSelected: (index) => _onItemTapped(index, context),
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Início',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.grid_view_outlined),
+                selectedIcon: Icon(Icons.grid_view_rounded),
+                label: 'Categorias',
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  label: cartCount > 0 ? Text('$cartCount') : null,
+                  isLabelVisible: cartCount > 0,
+                  backgroundColor: AppColors.primary,
+                  child: const Icon(Icons.shopping_cart_outlined),
+                ),
+                selectedIcon: Badge(
+                  label: cartCount > 0 ? Text('$cartCount') : null,
+                  isLabelVisible: cartCount > 0,
+                  backgroundColor: AppColors.primary,
+                  child: const Icon(Icons.shopping_cart_rounded),
+                ),
+                label: 'Carrinho',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Perfil',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Badge(
-              label: cartCount > 0 ? Text('$cartCount') : null,
-              isLabelVisible: cartCount > 0,
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-            selectedIcon: Badge(
-              label: cartCount > 0 ? Text('$cartCount') : null,
-              isLabelVisible: cartCount > 0,
-              child: const Icon(Icons.shopping_cart),
-            ),
-            label: 'Carrinho',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
-        ],
+        ),
       ),
     );
   }

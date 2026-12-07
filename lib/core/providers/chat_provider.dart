@@ -1,45 +1,54 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/mock/mock_chats.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/chat.dart';
 
-final chatProvider = StateNotifierProvider<ChatNotifier, List<ChatConversation>>((ref) {
-  return ChatNotifier();
+final chatListProvider = FutureProvider<List<ChatConversation>>((ref) {
+  final repo = ref.watch(chatRepositoryProvider);
+  return repo.getConversations('u1');
 });
 
+final chatProvider =
+    StateNotifierProvider<ChatNotifier, List<ChatConversation>>((ref) {
+      return ChatNotifier(ref);
+    });
+
 class ChatNotifier extends StateNotifier<List<ChatConversation>> {
-  ChatNotifier() : super(List.from(mockChats));
+  final Ref _ref;
 
-  void sendMessage(String conversationId, String senderId, String senderName, String text) {
-    final index = state.indexWhere((c) => c.id == conversationId);
-    if (index < 0) return;
+  ChatNotifier(this._ref) : super([]);
 
-    final conversation = state[index];
-    final newMessage = ChatMessage(
-      id: 'm${DateTime.now().millisecondsSinceEpoch}',
+  Future<void> loadConversations(String userId) async {
+    final repo = _ref.read(chatRepositoryProvider);
+    state = await repo.getConversations(userId);
+  }
+
+  Future<void> sendMessage(
+    String conversationId,
+    String senderId,
+    String senderName,
+    String text,
+  ) async {
+    final repo = _ref.read(chatRepositoryProvider);
+    await repo.sendMessage(
+      conversationId: conversationId,
       senderId: senderId,
       senderName: senderName,
       text: text,
-      timestamp: DateTime.now(),
-      isRead: true,
     );
 
-    final updated = conversation.copyWith(
-      messages: [...conversation.messages, newMessage],
-      lastMessageAt: DateTime.now(),
-    );
+    final updated = await repo.getConversations(senderId);
+    state = updated;
 
-    final newState = List<ChatConversation>.from(state);
-    newState[index] = updated;
-    newState.sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
-    state = newState;
-
-    _simulateReply(conversationId, conversation.sellerName);
+    _simulateReply(conversationId, senderId);
   }
 
-  void _simulateReply(String conversationId, String sellerName) {
+  void _simulateReply(String conversationId, String userId) {
     Future.delayed(const Duration(seconds: 2), () {
-      final index = state.indexWhere((c) => c.id == conversationId);
-      if (index < 0) return;
+      final conversation = state
+          .where((c) => c.id == conversationId)
+          .firstOrNull;
+      if (conversation == null) return;
 
       final replies = [
         'Obrigado pela mensagem! Vou verificar e respondo já.',
@@ -49,17 +58,19 @@ class ChatNotifier extends StateNotifier<List<ChatConversation>> {
       ];
       final reply = replies[DateTime.now().second % replies.length];
 
-      final conversation = state[index];
       final replyMessage = ChatMessage(
         id: 'mr${DateTime.now().millisecondsSinceEpoch}',
         senderId: conversation.sellerId,
-        senderName: sellerName,
+        senderName: conversation.sellerName,
         text: reply,
         timestamp: DateTime.now(),
       );
 
-      final updated = conversation.copyWith(
-        messages: [...conversation.messages, replyMessage],
+      final index = state.indexWhere((c) => c.id == conversationId);
+      if (index < 0) return;
+
+      final updated = state[index].copyWith(
+        messages: [...state[index].messages, replyMessage],
         lastMessageAt: DateTime.now(),
       );
 
@@ -69,30 +80,27 @@ class ChatNotifier extends StateNotifier<List<ChatConversation>> {
     });
   }
 
-  ChatConversation startConversation({
+  Future<ChatConversation> startConversation({
     required String buyerId,
     required String buyerName,
     required String sellerId,
     required String sellerName,
     String? productId,
     String? productName,
-  }) {
-    final existing = state.where((c) => c.buyerId == buyerId && c.sellerId == sellerId).firstOrNull;
-    if (existing != null) return existing;
-
-    final conversation = ChatConversation(
-      id: 'chat_${DateTime.now().millisecondsSinceEpoch}',
+  }) async {
+    final repo = _ref.read(chatRepositoryProvider);
+    final conversation = await repo.startConversation(
       buyerId: buyerId,
       buyerName: buyerName,
       sellerId: sellerId,
       sellerName: sellerName,
       productId: productId,
       productName: productName,
-      messages: [],
-      lastMessageAt: DateTime.now(),
     );
 
-    state = [conversation, ...state];
+    if (!state.any((c) => c.id == conversation.id)) {
+      state = [conversation, ...state];
+    }
     return conversation;
   }
 }

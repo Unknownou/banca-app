@@ -1,17 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final searchHistoryProvider = StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
-  return SearchHistoryNotifier();
-});
+final searchHistoryProvider =
+    StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
+      return SearchHistoryNotifier();
+    });
 
 class SearchHistoryNotifier extends StateNotifier<List<String>> {
-  SearchHistoryNotifier() : super([
-    'Smartphone',
-    'Sapatos Nike',
-    'Creme hidratante',
-    'Mochila',
-    'Fones bluetooth',
-  ]);
+  SearchHistoryNotifier()
+    : super([
+        'Smartphone',
+        'Sapatos Nike',
+        'Creme hidratante',
+        'Mochila',
+        'Fones bluetooth',
+      ]);
 
   void addSearch(String query) {
     final trimmed = query.trim();

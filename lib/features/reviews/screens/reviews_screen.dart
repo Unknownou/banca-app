@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/review_provider.dart';
 import '../../../core/models/review.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/rating_stars.dart';
 
@@ -9,7 +12,11 @@ class ReviewsScreen extends ConsumerWidget {
   final String productId;
   final String productName;
 
-  const ReviewsScreen({super.key, required this.productId, required this.productName});
+  const ReviewsScreen({
+    super.key,
+    required this.productId,
+    required this.productName,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,10 +40,19 @@ class ReviewsScreen extends ConsumerWidget {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Row(
                     children: [
-                      Text('${reviews.length} avaliações', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      Text(
+                        '${reviews.length} avaliações',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                      ),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () => _showAddReviewDialog(context, ref),
@@ -49,7 +65,8 @@ class ReviewsScreen extends ConsumerWidget {
               ),
               SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) => _ReviewCard(review: reviews[index], productId: productId),
+                  (context, index) =>
+                      _ReviewCard(review: reviews[index], productId: productId),
                   childCount: reviews.length,
                 ),
               ),
@@ -67,15 +84,28 @@ class ReviewsScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Avaliar Produto', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(
+                'Avaliar Produto',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -86,7 +116,8 @@ class ReviewsScreen extends ConsumerWidget {
                       color: AppColors.rating,
                       size: 36,
                     ),
-                    onPressed: () => setState(() => rating = (i + 1).toDouble()),
+                    onPressed: () =>
+                        setState(() => rating = (i + 1).toDouble()),
                   );
                 }),
               ),
@@ -96,7 +127,9 @@ class ReviewsScreen extends ConsumerWidget {
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Escreva a sua avaliação...',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -105,15 +138,19 @@ class ReviewsScreen extends ConsumerWidget {
                 child: FilledButton(
                   onPressed: () async {
                     if (commentController.text.trim().isEmpty) return;
-                    await ref.read(reviewActionsProvider).addReview(
-                      productId: productId,
-                      rating: rating,
-                      comment: commentController.text.trim(),
-                    );
+                    await ref
+                        .read(reviewActionsProvider)
+                        .addReview(
+                          productId: productId,
+                          rating: rating,
+                          comment: commentController.text.trim(),
+                        );
                     if (context.mounted) {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Avaliação enviada com sucesso!')),
+                        const SnackBar(
+                          content: Text('Avaliação enviada com sucesso!'),
+                        ),
                       );
                     }
                   },
@@ -146,10 +183,22 @@ class _ReviewSummaryCard extends StatelessWidget {
         children: [
           Column(
             children: [
-              Text(summary.averageRating.toStringAsFixed(1),
-                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              Text(
+                summary.averageRating.toStringAsFixed(1),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
               RatingStars(rating: summary.averageRating),
-              Text('${summary.totalReviews} avaliações', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(
+                '${summary.totalReviews} avaliações',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
           const SizedBox(width: 24),
@@ -157,12 +206,20 @@ class _ReviewSummaryCard extends StatelessWidget {
             child: Column(
               children: [5, 4, 3, 2, 1].map((star) {
                 final count = summary.distribution[star] ?? 0;
-                final percent = summary.totalReviews > 0 ? count / summary.totalReviews : 0.0;
+                final percent = summary.totalReviews > 0
+                    ? count / summary.totalReviews
+                    : 0.0;
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
                     children: [
-                      Text('$star', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text(
+                        '$star',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const Icon(Icons.star, size: 12, color: AppColors.rating),
                       const SizedBox(width: 8),
                       Expanded(
@@ -175,7 +232,16 @@ class _ReviewSummaryCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      SizedBox(width: 24, child: Text('$count', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+                      SizedBox(
+                        width: 24,
+                        child: Text(
+                          '$count',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -212,8 +278,13 @@ class _ReviewCard extends ConsumerWidget {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.primarySurface,
-                child: Text(review.userName.substring(0, 1),
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                child: Text(
+                  review.userName.initials,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -222,17 +293,32 @@ class _ReviewCard extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(review.userName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        Text(
+                          review.userName,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                         if (review.isVerifiedPurchase) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.success.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text('Compra verificada',
-                                style: TextStyle(fontSize: 9, color: AppColors.success, fontWeight: FontWeight.w600)),
+                            child: const Text(
+                              'Compra verificada',
+                              style: TextStyle(
+                                fontSize: 9,
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ],
                       ],
@@ -241,7 +327,13 @@ class _ReviewCard extends ConsumerWidget {
                       children: [
                         RatingStars(rating: review.rating, size: 14),
                         const SizedBox(width: 8),
-                        Text(_timeAgo(review.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                        Text(
+                          _timeAgo(review.createdAt),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textHint,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -250,7 +342,10 @@ class _ReviewCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(review.comment, style: const TextStyle(fontSize: 13, height: 1.4)),
+          Text(
+            review.comment,
+            style: const TextStyle(fontSize: 13, height: 1.4),
+          ),
           if (review.sellerReply != null) ...[
             const SizedBox(height: 10),
             Container(
@@ -266,11 +361,24 @@ class _ReviewCard extends ConsumerWidget {
                     children: [
                       Icon(Icons.store, size: 14, color: AppColors.primary),
                       SizedBox(width: 4),
-                      Text('Resposta do Vendedor', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                      Text(
+                        'Resposta do Vendedor',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(review.sellerReply!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    review.sellerReply!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -280,13 +388,25 @@ class _ReviewCard extends ConsumerWidget {
             children: [
               InkWell(
                 onTap: () {
-                  ref.read(reviewActionsProvider).markHelpful(review.id, productId);
+                  ref
+                      .read(reviewActionsProvider)
+                      .markHelpful(review.id, productId);
                 },
                 child: Row(
                   children: [
-                    const Icon(Icons.thumb_up_outlined, size: 14, color: AppColors.textHint),
+                    const Icon(
+                      Icons.thumb_up_outlined,
+                      size: 14,
+                      color: AppColors.textHint,
+                    ),
                     const SizedBox(width: 4),
-                    Text('Útil (${review.helpfulCount})', style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    Text(
+                      'Útil (${review.helpfulCount})',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textHint,
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/theme/app_colors.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
@@ -25,20 +27,21 @@ class OrderConfirmationScreen extends StatelessWidget {
                   child: const Icon(Icons.check, size: 56, color: Colors.white),
                 ),
                 const SizedBox(height: 28),
-                const Text(
+                Text(
                   'Pedido Confirmado!',
-                  style: TextStyle(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 24,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
+                    letterSpacing: -0.3,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Pedido #BANCA12346',
-                  style: TextStyle(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.primary,
                   ),
                 ),

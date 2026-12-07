@@ -1,3 +1,5 @@
+import '../extensions/meticais.dart';
+
 class Product {
   final String id;
   final String name;
@@ -41,14 +43,71 @@ class Product {
     this.isActive = true,
   });
 
-  int? get discountPercent {
-    if (originalPrice == null || originalPrice! <= price) return null;
-    return ((1 - price / originalPrice!) * 100).round();
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String,
+      price: (json['price'] as num).toDouble(),
+      originalPrice: json['original_price'] != null
+          ? (json['original_price'] as num).toDouble()
+          : null,
+      imageUrls: List<String>.from(json['image_urls'] as List),
+      categoryId: json['category_id'] as String,
+      sellerId: json['seller_id'] as String,
+      sellerName: json['seller_name'] as String,
+      sellerVerified: json['seller_verified'] as bool? ?? false,
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      reviewCount: json['review_count'] as int? ?? 0,
+      stock: json['stock'] as int,
+      deliveryDaysMin: json['delivery_days_min'] as int? ?? 2,
+      deliveryDaysMax: json['delivery_days_max'] as int? ?? 5,
+      deliveryCity: json['delivery_city'] as String? ?? 'Maputo',
+      variants: json['variants'] != null
+          ? (json['variants'] as List)
+                .map((v) => ProductVariant.fromJson(v as Map<String, dynamic>))
+                .toList()
+          : const [],
+      createdAt: DateTime.parse(json['created_at'] as String),
+      isActive: json['is_active'] as bool? ?? true,
+    );
   }
 
-  String get formattedPrice => '${price.toStringAsFixed(0)} MT';
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'price': price,
+      'original_price': originalPrice,
+      'image_urls': imageUrls,
+      'category_id': categoryId,
+      'seller_id': sellerId,
+      'seller_name': sellerName,
+      'seller_verified': sellerVerified,
+      'rating': rating,
+      'review_count': reviewCount,
+      'stock': stock,
+      'delivery_days_min': deliveryDaysMin,
+      'delivery_days_max': deliveryDaysMax,
+      'delivery_city': deliveryCity,
+      'variants': variants.map((v) => v.toJson()).toList(),
+      'created_at': createdAt.toIso8601String(),
+      'is_active': isActive,
+    };
+  }
+
+  Meticais get priceMT => Meticais(price);
+  Meticais? get originalPriceMT =>
+      originalPrice != null ? Meticais(originalPrice!) : null;
+
+  int? get discountPercent => originalPriceMT != null
+      ? priceMT.discountPercentFrom(originalPriceMT!)
+      : null;
+
+  String get formattedPrice => priceMT.formatted;
   String get formattedOriginalPrice =>
-      originalPrice != null ? '${originalPrice!.toStringAsFixed(0)} MT' : '';
+      originalPriceMT?.formatted ?? '';
 
   Product copyWith({
     String? id,
@@ -99,8 +158,16 @@ class ProductVariant {
   final String name;
   final List<String> options;
 
-  const ProductVariant({
-    required this.name,
-    required this.options,
-  });
+  const ProductVariant({required this.name, required this.options});
+
+  factory ProductVariant.fromJson(Map<String, dynamic> json) {
+    return ProductVariant(
+      name: json['name'] as String,
+      options: List<String>.from(json['options'] as List),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'name': name, 'options': options};
+  }
 }

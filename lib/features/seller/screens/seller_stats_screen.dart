@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class SellerStatsScreen extends ConsumerWidget {
   const SellerStatsScreen({super.key});
@@ -24,9 +27,14 @@ class SellerStatsScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Erro: $e')),
               data: (orders) {
-                final totalRevenue = orders.fold<double>(0, (s, o) => s + o.totalAmount);
+                final totalRevenue = orders.fold<double>(
+                  0,
+                  (s, o) => s + o.totalAmount,
+                );
                 final totalOrders = orders.length;
-                final deliveredOrders = orders.where((o) => o.status == OrderStatus.delivered).length;
+                final deliveredOrders = orders
+                    .where((o) => o.status == OrderStatus.delivered)
+                    .length;
                 final conversionRate = totalOrders > 0
                     ? ((deliveredOrders / totalOrders) * 100).toStringAsFixed(1)
                     : '0';
@@ -35,41 +43,52 @@ class SellerStatsScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: _KpiCard(
-                          label: 'Vendas Total',
-                          value: '${totalRevenue.toStringAsFixed(0)} MT',
-                          icon: Icons.monetization_on_outlined,
-                        )),
+                        Expanded(
+                          child: _KpiCard(
+                            label: 'Vendas Total',
+                            value: formatMt(totalRevenue),
+                            icon: Icons.monetization_on_outlined,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: _KpiCard(
-                          label: 'Pedidos',
-                          value: '$totalOrders',
-                          icon: Icons.shopping_bag_outlined,
-                        )),
+                        Expanded(
+                          child: _KpiCard(
+                            label: 'Pedidos',
+                            value: '$totalOrders',
+                            icon: Icons.shopping_bag_outlined,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(child: _KpiCard(
-                          label: 'Entregues',
-                          value: '$deliveredOrders',
-                          icon: Icons.check_circle_outline,
-                        )),
+                        Expanded(
+                          child: _KpiCard(
+                            label: 'Entregues',
+                            value: '$deliveredOrders',
+                            icon: Icons.check_circle_outline,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: _KpiCard(
-                          label: 'Conversão',
-                          value: '$conversionRate%',
-                          icon: Icons.trending_up,
-                        )),
+                        Expanded(
+                          child: _KpiCard(
+                            label: 'Conversão',
+                            value: '$conversionRate%',
+                            icon: Icons.trending_up,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'Vendas por Status',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -77,10 +96,13 @@ class SellerStatsScreen extends ConsumerWidget {
                       height: 200,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
-                          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                          ),
                         ],
                       ),
                       child: Row(
@@ -88,29 +110,59 @@ class SellerStatsScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _Bar(
-                            height: _barHeight(orders, OrderStatus.pending, totalOrders),
+                            height: _barHeight(
+                              orders,
+                              OrderStatus.pending,
+                              totalOrders,
+                            ),
                             label: 'Pendente',
-                            count: orders.where((o) => o.status == OrderStatus.pending).length,
+                            count: orders
+                                .where((o) => o.status == OrderStatus.pending)
+                                .length,
                           ),
                           _Bar(
-                            height: _barHeight(orders, OrderStatus.confirmed, totalOrders),
+                            height: _barHeight(
+                              orders,
+                              OrderStatus.confirmed,
+                              totalOrders,
+                            ),
                             label: 'Confirmado',
-                            count: orders.where((o) => o.status == OrderStatus.confirmed).length,
+                            count: orders
+                                .where((o) => o.status == OrderStatus.confirmed)
+                                .length,
                           ),
                           _Bar(
-                            height: _barHeight(orders, OrderStatus.preparing, totalOrders),
+                            height: _barHeight(
+                              orders,
+                              OrderStatus.preparing,
+                              totalOrders,
+                            ),
                             label: 'Preparação',
-                            count: orders.where((o) => o.status == OrderStatus.preparing).length,
+                            count: orders
+                                .where((o) => o.status == OrderStatus.preparing)
+                                .length,
                           ),
                           _Bar(
-                            height: _barHeight(orders, OrderStatus.inTransit, totalOrders),
+                            height: _barHeight(
+                              orders,
+                              OrderStatus.inTransit,
+                              totalOrders,
+                            ),
                             label: 'Enviado',
-                            count: orders.where((o) => o.status == OrderStatus.inTransit).length,
+                            count: orders
+                                .where((o) => o.status == OrderStatus.inTransit)
+                                .length,
                           ),
                           _Bar(
-                            height: _barHeight(orders, OrderStatus.delivered, totalOrders),
+                            height: _barHeight(
+                              orders,
+                              OrderStatus.delivered,
+                              totalOrders,
+                            ),
                             label: 'Entregue',
-                            count: orders.where((o) => o.status == OrderStatus.delivered).length,
+                            count: orders
+                                .where((o) => o.status == OrderStatus.delivered)
+                                .length,
                           ),
                         ],
                       ),
@@ -120,9 +172,12 @@ class SellerStatsScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Produtos Mais Vendidos',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 12),
             productsAsync.when(
@@ -135,7 +190,10 @@ class SellerStatsScreen extends ConsumerWidget {
 
                 if (topProducts.isEmpty) {
                   return const Center(
-                    child: Text('Nenhum produto', style: TextStyle(color: AppColors.textHint)),
+                    child: Text(
+                      'Nenhum produto',
+                      style: TextStyle(color: AppColors.textHint),
+                    ),
                   );
                 }
 
@@ -146,7 +204,8 @@ class SellerStatsScreen extends ConsumerWidget {
                       rank: i + 1,
                       name: p.name,
                       sales: p.reviewCount,
-                      revenue: '${(p.price * p.reviewCount / 100).toStringAsFixed(0)} MT',
+                      revenue:
+                          formatMt(p.price * p.reviewCount / 100),
                     );
                   }),
                 );
@@ -170,14 +229,18 @@ class _KpiCard extends StatelessWidget {
   final String value;
   final IconData icon;
 
-  const _KpiCard({required this.label, required this.value, required this.icon});
+  const _KpiCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
@@ -188,9 +251,21 @@ class _KpiCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 24),
           const SizedBox(height: 10),
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text(
+            value,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -210,7 +285,10 @@ class _Bar extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text('$count', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(
+          '$count',
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 4),
         Container(
           width: 28,
@@ -221,7 +299,10 @@ class _Bar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(label, style: const TextStyle(fontSize: 9, color: AppColors.textHint)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 9, color: AppColors.textHint),
+        ),
       ],
     );
   }
@@ -247,10 +328,13 @@ class _TopProduct extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 6,
+            ),
           ],
         ),
         child: Row(
@@ -272,12 +356,30 @@ class _TopProduct extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  Text('$sales avaliações', style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+                  Text(
+                    name,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
+                    '$sales avaliações',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
+                  ),
                 ],
               ),
             ),
-            Text(revenue, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(
+              revenue,
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
           ],
         ),
       ),

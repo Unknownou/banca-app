@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_colors.dart';
@@ -24,12 +25,12 @@ class ProductCarousel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return productsAsync.when(
       loading: () => const SizedBox(
-        height: 270,
+        height: 290,
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (_, __) => const SizedBox.shrink(),
       data: (products) => SizedBox(
-        height: 270,
+        height: 290,
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           scrollDirection: Axis.horizontal,

@@ -1,3 +1,5 @@
+import '../extensions/meticais.dart';
+
 class Order {
   final String id;
   final String orderNumber;
@@ -31,10 +33,61 @@ class Order {
     this.estimatedDeliveryDaysMax = 5,
   });
 
-  String get formattedTotal => '${totalAmount.toStringAsFixed(0)} MT';
-  String get formattedDeliveryFee => '${deliveryFee.toStringAsFixed(0)} MT';
-  double get grandTotal => (totalAmount + deliveryFee - discountAmount).clamp(0, double.infinity).toDouble();
-  String get formattedGrandTotal => '${grandTotal.toStringAsFixed(0)} MT';
+  factory Order.fromJson(Map<String, dynamic> json) {
+    return Order(
+      id: json['id'] as String,
+      orderNumber: json['order_number'] as String,
+      buyerId: json['buyer_id'] as String? ?? 'u1',
+      items: (json['items'] as List)
+          .map((i) => OrderItem.fromJson(i as Map<String, dynamic>))
+          .toList(),
+      totalAmount: (json['total_amount'] as num).toDouble(),
+      deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
+      status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
+      deliveryAddress: json['delivery_address'] as String,
+      paymentMethod: json['payment_method'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      statusHistory: json['status_history'] != null
+          ? (json['status_history'] as List)
+                .map(
+                  (s) => OrderStatusUpdate.fromJson(s as Map<String, dynamic>),
+                )
+                .toList()
+          : const [],
+      estimatedDeliveryDaysMin:
+          json['estimated_delivery_days_min'] as int? ?? 2,
+      estimatedDeliveryDaysMax:
+          json['estimated_delivery_days_max'] as int? ?? 5,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'order_number': orderNumber,
+      'buyer_id': buyerId,
+      'items': items.map((i) => i.toJson()).toList(),
+      'total_amount': totalAmount,
+      'delivery_fee': deliveryFee,
+      'status': status.name,
+      'delivery_address': deliveryAddress,
+      'payment_method': paymentMethod,
+      'created_at': createdAt.toIso8601String(),
+      'status_history': statusHistory.map((s) => s.toJson()).toList(),
+      'estimated_delivery_days_min': estimatedDeliveryDaysMin,
+      'estimated_delivery_days_max': estimatedDeliveryDaysMax,
+    };
+  }
+
+  Meticais get totalMT => Meticais(totalAmount);
+  Meticais get deliveryFeeMT => Meticais(deliveryFee);
+  Meticais get grandTotalMT =>
+      (totalMT + deliveryFeeMT - Meticais(discountAmount)).clampPositive();
+
+  String get formattedTotal => totalMT.formatted;
+  String get formattedDeliveryFee => deliveryFeeMT.formatted;
+  double get grandTotal => grandTotalMT.value;
+  String get formattedGrandTotal => grandTotalMT.formatted;
 
   Order copyWith({
     String? id,
@@ -65,8 +118,10 @@ class Order {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       createdAt: createdAt ?? this.createdAt,
       statusHistory: statusHistory ?? this.statusHistory,
-      estimatedDeliveryDaysMin: estimatedDeliveryDaysMin ?? this.estimatedDeliveryDaysMin,
-      estimatedDeliveryDaysMax: estimatedDeliveryDaysMax ?? this.estimatedDeliveryDaysMax,
+      estimatedDeliveryDaysMin:
+          estimatedDeliveryDaysMin ?? this.estimatedDeliveryDaysMin,
+      estimatedDeliveryDaysMax:
+          estimatedDeliveryDaysMax ?? this.estimatedDeliveryDaysMax,
     );
   }
 }
@@ -90,9 +145,33 @@ class OrderItem {
     this.sellerId = 's1',
   });
 
+  factory OrderItem.fromJson(Map<String, dynamic> json) {
+    return OrderItem(
+      productId: json['product_id'] as String,
+      productName: json['product_name'] as String,
+      productImageUrl: json['product_image_url'] as String,
+      price: (json['price'] as num).toDouble(),
+      quantity: json['quantity'] as int,
+      sellerName: json['seller_name'] as String,
+      sellerId: json['seller_id'] as String? ?? 's1',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'product_id': productId,
+      'product_name': productName,
+      'product_image_url': productImageUrl,
+      'price': price,
+      'quantity': quantity,
+      'seller_name': sellerName,
+      'seller_id': sellerId,
+    };
+  }
+
   double get totalPrice => price * quantity;
-  String get formattedPrice => '${price.toStringAsFixed(0)} MT';
-  String get formattedTotal => '${totalPrice.toStringAsFixed(0)} MT';
+  String get formattedPrice => Meticais(price).formatted;
+  String get formattedTotal => Meticais(totalPrice).formatted;
 }
 
 enum OrderStatus {
@@ -117,4 +196,20 @@ class OrderStatusUpdate {
     required this.timestamp,
     this.description,
   });
+
+  factory OrderStatusUpdate.fromJson(Map<String, dynamic> json) {
+    return OrderStatusUpdate(
+      status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
+      timestamp: DateTime.parse(json['timestamp'] as String),
+      description: json['description'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status.name,
+      'timestamp': timestamp.toIso8601String(),
+      'description': description,
+    };
+  }
 }

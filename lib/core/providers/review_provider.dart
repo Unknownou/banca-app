@@ -1,16 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/review_repository.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/review.dart';
 import 'auth_provider.dart';
 
-final reviewRepositoryProvider = Provider((ref) => ReviewRepository());
-
-final productReviewsProvider = FutureProvider.family<List<Review>, String>((ref, productId) {
+final productReviewsProvider = FutureProvider.family<List<Review>, String>((
+  ref,
+  productId,
+) {
   final repo = ref.watch(reviewRepositoryProvider);
   return repo.getByProduct(productId);
 });
 
-final reviewSummaryProvider = FutureProvider.family<ReviewSummary, String>((ref, productId) {
+final reviewSummaryProvider = FutureProvider.family<ReviewSummary, String>((
+  ref,
+  productId,
+) {
   final repo = ref.watch(reviewRepositoryProvider);
   return repo.getSummary(productId);
 });
@@ -52,7 +57,11 @@ class ReviewActions {
     ref.invalidate(productReviewsProvider(productId));
   }
 
-  Future<void> addSellerReply(String reviewId, String productId, String reply) async {
+  Future<void> addSellerReply(
+    String reviewId,
+    String productId,
+    String reply,
+  ) async {
     final repo = ref.read(reviewRepositoryProvider);
     await repo.addSellerReply(reviewId, reply);
     ref.invalidate(productReviewsProvider(productId));

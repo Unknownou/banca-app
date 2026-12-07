@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/address_repository.dart';
-import '../models/address.dart';
 
-final addressRepositoryProvider = Provider((ref) => AddressRepository());
+import '../../data/di/repositories_module.dart';
+import '../models/address.dart';
 
 final addressesProvider = FutureProvider<List<Address>>((ref) {
   final repo = ref.watch(addressRepositoryProvider);

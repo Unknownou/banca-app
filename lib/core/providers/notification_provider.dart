@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/notification_repository.dart';
-import '../models/notification.dart';
 
-final notificationRepositoryProvider = Provider((ref) => NotificationRepository());
+import '../../data/di/repositories_module.dart';
+import '../models/notification.dart';
 
 final notificationsProvider = FutureProvider<List<AppNotification>>((ref) {
   final repo = ref.watch(notificationRepositoryProvider);

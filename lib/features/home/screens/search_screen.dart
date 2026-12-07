@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/search_history_provider.dart';
@@ -33,13 +35,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   ProductSearchParams get _params => ProductSearchParams(
-        query: _searchController.text.isEmpty ? null : _searchController.text,
-        categoryId: _selectedCategoryId,
-        minPrice: _minPrice,
-        maxPrice: _maxPrice,
-        minRating: _minRating,
-        sortBy: _sortBy == 'relevance' ? null : _sortBy,
-      );
+    query: _searchController.text.isEmpty ? null : _searchController.text,
+    categoryId: _selectedCategoryId,
+    minPrice: _minPrice,
+    maxPrice: _maxPrice,
+    minRating: _minRating,
+    sortBy: _sortBy == 'relevance' ? null : _sortBy,
+  );
 
   void _showFilters() {
     double? tempMin = _minPrice;
@@ -58,7 +60,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           builder: (ctx, setModalState) {
             return Padding(
               padding: EdgeInsets.fromLTRB(
-                  16, 20, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
+                16,
+                20,
+                16,
+                MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,9 +72,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Filtros',
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(
+                        'Filtros',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       TextButton(
                         onPressed: () {
                           setModalState(() {
@@ -83,9 +93,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Categoria',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Categoria',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -97,18 +111,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onSelected: (_) =>
                             setModalState(() => tempCategory = null),
                       ),
-                      ...mockCategories.map((cat) => FilterChip(
-                            label: Text(cat.name),
-                            selected: tempCategory == cat.id,
-                            onSelected: (_) =>
-                                setModalState(() => tempCategory = cat.id),
-                          )),
+                      ...mockCategories.map(
+                        (cat) => FilterChip(
+                          label: Text(cat.name),
+                          selected: tempCategory == cat.id,
+                          onSelected: (_) =>
+                              setModalState(() => tempCategory = cat.id),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Faixa de Preço (MT)',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Faixa de Preço (MT)',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -119,12 +139,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             hintText: 'Mín',
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                           controller: TextEditingController(
-                              text: tempMin?.toStringAsFixed(0) ?? ''),
-                          onChanged: (v) =>
-                              tempMin = double.tryParse(v),
+                            text: tempMin?.toStringAsFixed(0) ?? '',
+                          ),
+                          onChanged: (v) => tempMin = double.tryParse(v),
                         ),
                       ),
                       const Padding(
@@ -138,42 +160,48 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             hintText: 'Máx',
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                           controller: TextEditingController(
-                              text: tempMax?.toStringAsFixed(0) ?? ''),
-                          onChanged: (v) =>
-                              tempMax = double.tryParse(v),
+                            text: tempMax?.toStringAsFixed(0) ?? '',
+                          ),
+                          onChanged: (v) => tempMax = double.tryParse(v),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Avaliação mínima',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Avaliação mínima',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: List.generate(
-                        5,
-                        (i) => GestureDetector(
-                              onTap: () => setModalState(() {
-                                tempRating =
-                                    tempRating == (i + 1).toDouble()
-                                        ? null
-                                        : (i + 1).toDouble();
-                              }),
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: Icon(
-                                  (i + 1) <= (tempRating ?? 0)
-                                      ? Icons.star
-                                      : Icons.star_border,
-                                  color: AppColors.rating,
-                                  size: 32,
-                                ),
-                              ),
-                            )),
+                      5,
+                      (i) => GestureDetector(
+                        onTap: () => setModalState(() {
+                          tempRating = tempRating == (i + 1).toDouble()
+                              ? null
+                              : (i + 1).toDouble();
+                        }),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Icon(
+                            (i + 1) <= (tempRating ?? 0)
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: AppColors.rating,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   SizedBox(
@@ -235,7 +263,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           IconButton(
             onPressed: _showFilters,
             icon: Badge(
-              isLabelVisible: _selectedCategoryId != null ||
+              isLabelVisible:
+                  _selectedCategoryId != null ||
                   _minPrice != null ||
                   _maxPrice != null ||
                   _minRating != null,
@@ -250,19 +279,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Text('Ordenar: ',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                const Text(
+                  'Ordenar: ',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(width: 4),
                 DropdownButton<String>(
                   value: _sortBy,
                   underline: const SizedBox(),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textPrimary,
+                  ),
                   items: const [
-                    DropdownMenuItem(value: 'relevance', child: Text('Relevância')),
-                    DropdownMenuItem(value: 'price_asc', child: Text('Preço: menor')),
-                    DropdownMenuItem(value: 'price_desc', child: Text('Preço: maior')),
+                    DropdownMenuItem(
+                      value: 'relevance',
+                      child: Text('Relevância'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'price_asc',
+                      child: Text('Preço: menor'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'price_desc',
+                      child: Text('Preço: maior'),
+                    ),
                     DropdownMenuItem(value: 'rating', child: Text('Avaliação')),
-                    DropdownMenuItem(value: 'newest', child: Text('Mais recente')),
+                    DropdownMenuItem(
+                      value: 'newest',
+                      child: Text('Mais recente'),
+                    ),
                   ],
                   onChanged: (v) => setState(() => _sortBy = v!),
                 ),
@@ -274,55 +323,64 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: _SearchHistory(
                 onSelect: (query) {
                   _searchController.text = query;
-                  _searchController.selection = TextSelection.fromPosition(TextPosition(offset: query.length));
+                  _searchController.selection = TextSelection.fromPosition(
+                    TextPosition(offset: query.length),
+                  );
                   setState(() {});
                 },
               ),
             )
           else
-          Expanded(
-            child: searchResults.when(
-              loading: () => Padding(
-                padding: const EdgeInsets.all(16),
-                child: ProductGridShimmer(
-                  count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
-                ),
-              ),
-              error: (e, _) => Center(child: Text('Erro: $e')),
-              data: (products) {
-                if (products.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.search_off,
-                    title: 'Nenhum resultado',
-                    subtitle: 'Tente palavras-chave diferentes\nou ajuste os filtros',
-                  );
-                }
-                return GridView.builder(
+            Expanded(
+              child: searchResults.when(
+                loading: () => Padding(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
-                    childAspectRatio: 0.62,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
+                  child: ProductGridShimmer(
+                    count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
                   ),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return ProductCard(
-                      product: product,
-                      onTap: () => context.push('/product/${product.id}'),
-                      onAddToCart: product.stock > 0
-                          ? () {
-                              ref.read(cartProvider.notifier).addItem(product);
-                              AppSnackbar.success(context, '${product.name} adicionado');
-                            }
-                          : null,
+                ),
+                error: (e, _) => Center(child: Text('Erro: $e')),
+                data: (products) {
+                  if (products.isEmpty) {
+                    return EmptyState(
+                      icon: Icons.search_off,
+                      title: 'Nenhum resultado',
+                      subtitle: 'Tente palavras-chave diferentes\nou ajuste os filtros',
                     );
-                  },
-                );
-              },
+                  }
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(16),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: MediaQuery.of(context).size.width > 600
+                          ? 3
+                          : 2,
+                      childAspectRatio: 0.62,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      return ProductCard(
+                        product: product,
+                        onTap: () => context.push('/product/${product.id}'),
+                        onAddToCart: product.stock > 0
+                            ? () {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .addItem(product);
+                                AppSnackbar.success(
+                                  context,
+                                  '${product.name} adicionado',
+                                );
+                              }
+                            : null,
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -348,23 +406,50 @@ class _SearchHistory extends ConsumerWidget {
               children: [
                 Icon(Icons.search, size: 48, color: AppColors.textHint),
                 SizedBox(height: 12),
-                Text('Pesquise por produtos', style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                Text(
+                  'Pesquise por produtos',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 32),
-          const Text('Sugestões Populares', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(
+            'Sugestões Populares',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               _SuggestionChip(label: 'Ténis', onTap: () => onSelect('Ténis')),
-              _SuggestionChip(label: 'Capulana', onTap: () => onSelect('Capulana')),
-              _SuggestionChip(label: 'Samsung', onTap: () => onSelect('Samsung')),
-              _SuggestionChip(label: 'Mochila', onTap: () => onSelect('Mochila')),
-              _SuggestionChip(label: 'Camiseta', onTap: () => onSelect('Camiseta')),
-              _SuggestionChip(label: 'Relógio', onTap: () => onSelect('Relógio')),
+              _SuggestionChip(
+                label: 'Capulana',
+                onTap: () => onSelect('Capulana'),
+              ),
+              _SuggestionChip(
+                label: 'Samsung',
+                onTap: () => onSelect('Samsung'),
+              ),
+              _SuggestionChip(
+                label: 'Mochila',
+                onTap: () => onSelect('Mochila'),
+              ),
+              _SuggestionChip(
+                label: 'Camiseta',
+                onTap: () => onSelect('Camiseta'),
+              ),
+              _SuggestionChip(
+                label: 'Relógio',
+                onTap: () => onSelect('Relógio'),
+              ),
             ],
           ),
         ],
@@ -377,23 +462,41 @@ class _SearchHistory extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Pesquisas Recentes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              'Pesquisas Recentes',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             TextButton(
-              onPressed: () => ref.read(searchHistoryProvider.notifier).clearHistory(),
+              onPressed: () =>
+                  ref.read(searchHistoryProvider.notifier).clearHistory(),
               child: const Text('Limpar'),
             ),
           ],
         ),
-        ...history.map((query) => ListTile(
-          leading: const Icon(Icons.history, color: AppColors.textHint, size: 20),
-          title: Text(query, style: const TextStyle(fontSize: 14)),
-          trailing: IconButton(
-            icon: const Icon(Icons.close, size: 16, color: AppColors.textHint),
-            onPressed: () => ref.read(searchHistoryProvider.notifier).removeSearch(query),
+        ...history.map(
+          (query) => ListTile(
+            leading: const Icon(
+              Icons.history,
+              color: AppColors.textHint,
+              size: 20,
+            ),
+            title: Text(query, style: const TextStyle(fontSize: 14)),
+            trailing: IconButton(
+              icon: const Icon(
+                Icons.close,
+                size: 16,
+                color: AppColors.textHint,
+              ),
+              onPressed: () =>
+                  ref.read(searchHistoryProvider.notifier).removeSearch(query),
+            ),
+            contentPadding: EdgeInsets.zero,
+            onTap: () => onSelect(query),
           ),
-          contentPadding: EdgeInsets.zero,
-          onTap: () => onSelect(query),
-        )),
+        ),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
@@ -31,8 +32,9 @@ class WishlistScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Erro: $e')),
         data: (allProducts) {
-          final wishlistProducts =
-              allProducts.where((p) => wishlistIds.contains(p.id)).toList();
+          final wishlistProducts = allProducts
+              .where((p) => wishlistIds.contains(p.id))
+              .toList();
 
           if (wishlistProducts.isEmpty) {
             return EmptyState(

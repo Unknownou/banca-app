@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/di/repositories_module.dart';
 import '../models/user.dart';
 
 enum AppMode { buyer, seller, admin }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier();
+  return AuthNotifier(ref);
 });
 
 class AuthState {
@@ -12,12 +14,14 @@ class AuthState {
   final bool isLoading;
   final bool hasCompletedOnboarding;
   final AppMode activeMode;
+  final String? error;
 
   const AuthState({
     this.user,
     this.isLoading = false,
     this.hasCompletedOnboarding = false,
     this.activeMode = AppMode.buyer,
+    this.error,
   });
 
   bool get isAuthenticated => user != null;
@@ -27,6 +31,7 @@ class AuthState {
     bool? isLoading,
     bool? hasCompletedOnboarding,
     AppMode? activeMode,
+    String? error,
   }) {
     return AuthState(
       user: user ?? this.user,
@@ -34,12 +39,15 @@ class AuthState {
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       activeMode: activeMode ?? this.activeMode,
+      error: error,
     );
   }
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState());
+  final Ref _ref;
+
+  AuthNotifier(this._ref) : super(const AuthState());
 
   void completeOnboarding() {
     state = state.copyWith(hasCompletedOnboarding: true);
@@ -53,10 +61,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true);
     await Future.delayed(const Duration(milliseconds: 350));
     final isAdmin = normalizedEmail == 'admin@banca.mz';
-    final isSeller = normalizedEmail == 'vendedor@banca.mz' || normalizedEmail == 'seller@banca.mz';
+    final isSeller =
+        normalizedEmail == 'vendedor@banca.mz' ||
+        normalizedEmail == 'seller@banca.mz';
     final user = User(
       id: isAdmin ? 'admin-demo' : (isSeller ? 's1' : 'u1'),
-      name: isAdmin ? 'Administrador BANCA' : (isSeller ? 'Vendedor Demo' : 'Comprador Demo'),
+      name: isAdmin
+          ? 'Administrador BANCA'
+          : (isSeller ? 'Vendedor Demo' : 'Comprador Demo'),
       email: normalizedEmail,
       phone: '+258 84 000 0000',
       province: 'Maputo',
@@ -67,7 +79,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthState(
       user: user,
       hasCompletedOnboarding: true,
-      activeMode: isAdmin ? AppMode.admin : (isSeller ? AppMode.seller : AppMode.buyer),
+      activeMode: isAdmin
+          ? AppMode.admin
+          : (isSeller ? AppMode.seller : AppMode.buyer),
     );
   }
 
@@ -79,20 +93,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String province,
     bool isSeller = false,
   }) async {
-    state = state.copyWith(isLoading: true);
-    await Future.delayed(const Duration(seconds: 1));
-    state = AuthState(
-      user: User(
-        id: 'u_new',
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      final user = await repo.register(
         name: name,
         email: email,
         phone: phone,
+        password: password,
         province: province,
-        isSeller: isSeller,
-        createdAt: DateTime.now(),
-      ),
-      hasCompletedOnboarding: true,
-    );
+      );
+      state = AuthState(user: user, hasCompletedOnboarding: true);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
   }
 
   void switchMode(AppMode mode) {
@@ -103,7 +117,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(activeMode: mode);
   }
 
-  void logout() {
+  Future<void> logout() async {
+    final repo = _ref.read(authRepositoryProvider);
+    await repo.logout();
     state = const AuthState(hasCompletedOnboarding: true);
   }
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/admin_provider.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class AdminManagementScreen extends ConsumerWidget {
@@ -24,11 +27,7 @@ class AdminManagementScreen extends ConsumerWidget {
           ),
         ),
         body: TabBarView(
-          children: [
-            _UsersTab(),
-            _SellersTab(),
-            _ProductsTab(),
-          ],
+          children: [_UsersTab(), _SellersTab(), _ProductsTab()],
         ),
       ),
     );
@@ -51,15 +50,23 @@ class _UsersTab extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 6,
+              ),
+            ],
           ),
           child: Row(
             children: [
               CircleAvatar(
                 backgroundColor: AppColors.primarySurface,
                 child: Text(
-                  user['name']!.substring(0, 1),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                  user['name']!.initials,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -67,10 +74,26 @@ class _UsersTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(user['email']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    Text('Tipo: ${user['type'] == 'buyer' ? 'Comprador' : 'Vendedor'}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    Text(
+                      user['name']!,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      user['email']!,
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      'Tipo: ${user['type'] == 'buyer' ? 'Comprador' : 'Vendedor'}',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: AppColors.textHint,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -79,17 +102,26 @@ class _UsersTab extends ConsumerWidget {
               PopupMenuButton<String>(
                 onSelected: (action) {
                   if (action == 'toggle') {
-                    ref.read(adminUsersProvider.notifier).toggleUserStatus(index);
-                    final newStatus = user['status'] == 'active' ? 'suspenso' : 'activado';
+                    ref
+                        .read(adminUsersProvider.notifier)
+                        .toggleUserStatus(index);
+                    final newStatus = user['status'] == 'active'
+                        ? 'suspenso'
+                        : 'activado';
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Utilizador $newStatus'), backgroundColor: AppColors.primary),
+                      SnackBar(
+                        content: Text('Utilizador $newStatus'),
+                        backgroundColor: AppColors.primary,
+                      ),
                     );
                   }
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'toggle',
-                    child: Text(user['status'] == 'active' ? 'Suspender' : 'Activar'),
+                    child: Text(
+                      user['status'] == 'active' ? 'Suspender' : 'Activar',
+                    ),
                   ),
                 ],
               ),
@@ -119,25 +151,51 @@ class _SellersTab extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: isPending ? Border.all(color: AppColors.warning.withValues(alpha: 0.3)) : null,
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
+            border: isPending
+                ? Border.all(color: AppColors.warning.withValues(alpha: 0.3))
+                : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 6,
+              ),
+            ],
           ),
           child: Row(
             children: [
               const CircleAvatar(
                 backgroundColor: AppColors.primarySurface,
-                child: Icon(Icons.storefront, color: AppColors.primary, size: 20),
+                child: Icon(
+                  Icons.storefront,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(seller['name']!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text('${seller['products']} produtos • ${seller['revenue']}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    Text('Proprietário: ${seller['owner']}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    Text(
+                      seller['name']!,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '${seller['products']} produtos • ${seller['revenue']}',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      'Proprietário: ${seller['owner']}',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: AppColors.textHint,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -145,20 +203,36 @@ class _SellersTab extends ConsumerWidget {
               if (isPending) ...[
                 const SizedBox(width: 8),
                 IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.error, size: 20),
+                  icon: const Icon(
+                    Icons.close,
+                    color: AppColors.error,
+                    size: 20,
+                  ),
                   onPressed: () {
                     ref.read(adminSellersProvider.notifier).rejectSeller(index);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Vendedor rejeitado'), backgroundColor: AppColors.error),
+                      const SnackBar(
+                        content: Text('Vendedor rejeitado'),
+                        backgroundColor: AppColors.error,
+                      ),
                     );
                   },
                 ),
                 IconButton(
-                  icon: const Icon(Icons.check, color: AppColors.success, size: 20),
+                  icon: const Icon(
+                    Icons.check,
+                    color: AppColors.success,
+                    size: 20,
+                  ),
                   onPressed: () {
-                    ref.read(adminSellersProvider.notifier).approveSeller(index);
+                    ref
+                        .read(adminSellersProvider.notifier)
+                        .approveSeller(index);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Vendedor aprovado!'), backgroundColor: AppColors.success),
+                      const SnackBar(
+                        content: Text('Vendedor aprovado!'),
+                        backgroundColor: AppColors.success,
+                      ),
                     );
                   },
                 ),
@@ -191,7 +265,12 @@ class _ProductsTab extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6)],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 6,
+                  ),
+                ],
               ),
               child: Row(
                 children: [
@@ -203,9 +282,13 @@ class _ProductsTab extends ConsumerWidget {
                       height: 50,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        width: 50, height: 50,
+                        width: 50,
+                        height: 50,
                         color: AppColors.surfaceVariant,
-                        child: const Icon(Icons.image, color: AppColors.textHint),
+                        child: const Icon(
+                          Icons.image,
+                          color: AppColors.textHint,
+                        ),
                       ),
                     ),
                   ),
@@ -214,16 +297,35 @@ class _ProductsTab extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                        Text('${product.formattedPrice} • Stock: ${product.stock}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        Text('Vendedor: ${product.sellerName}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                        Text(
+                          product.name,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          '${product.formattedPrice} • Stock: ${product.stock}',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          'Vendedor: ${product.sellerName}',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: AppColors.textHint,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: product.isActive
                           ? AppColors.success.withValues(alpha: 0.1)
@@ -235,7 +337,9 @@ class _ProductsTab extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: product.isActive ? AppColors.success : AppColors.error,
+                        color: product.isActive
+                            ? AppColors.success
+                            : AppColors.error,
                       ),
                     ),
                   ),
@@ -243,10 +347,16 @@ class _ProductsTab extends ConsumerWidget {
                   PopupMenuButton<String>(
                     onSelected: (action) {
                       if (action == 'toggle') {
-                        ref.read(productActionsProvider).toggleActive(product.id);
+                        ref
+                            .read(productActionsProvider)
+                            .toggleActive(product.id);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(product.isActive ? 'Produto desactivado' : 'Produto activado'),
+                            content: Text(
+                              product.isActive
+                                  ? 'Produto desactivado'
+                                  : 'Produto activado',
+                            ),
                             backgroundColor: AppColors.primary,
                           ),
                         );
@@ -255,7 +365,9 @@ class _ProductsTab extends ConsumerWidget {
                     itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'toggle',
-                        child: Text(product.isActive ? 'Desactivar' : 'Activar'),
+                        child: Text(
+                          product.isActive ? 'Desactivar' : 'Activar',
+                        ),
                       ),
                     ],
                   ),
@@ -284,16 +396,26 @@ class _StatusChip extends StatelessWidget {
         color: isActive
             ? AppColors.success.withValues(alpha: 0.1)
             : isPending
-                ? AppColors.warning.withValues(alpha: 0.1)
-                : AppColors.error.withValues(alpha: 0.1),
+            ? AppColors.warning.withValues(alpha: 0.1)
+            : AppColors.error.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status == 'active' ? 'Activo' : status == 'verified' ? 'Verificado' : status == 'pending' ? 'Pendente' : 'Suspenso',
+        status == 'active'
+            ? 'Activo'
+            : status == 'verified'
+            ? 'Verificado'
+            : status == 'pending'
+            ? 'Pendente'
+            : 'Suspenso',
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: isActive ? AppColors.success : isPending ? AppColors.warning : AppColors.error,
+          color: isActive
+              ? AppColors.success
+              : isPending
+              ? AppColors.warning
+              : AppColors.error,
         ),
       ),
     );

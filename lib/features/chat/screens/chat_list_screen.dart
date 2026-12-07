@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/chat_provider.dart';
+import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ChatListScreen extends ConsumerWidget {
@@ -14,16 +17,28 @@ class ChatListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mensagens')),
       body: chats.isEmpty
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.chat_bubble_outline, size: 64, color: AppColors.textHint),
-                  SizedBox(height: 16),
-                  Text('Sem conversas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8),
-                  Text('Inicie uma conversa a partir de um produto',
-                      style: TextStyle(color: AppColors.textSecondary)),
+                  const Icon(
+                    Icons.chat_bubble_outline,
+                    size: 64,
+                    color: AppColors.textHint,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Sem conversas',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Inicie uma conversa a partir de um produto',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             )
@@ -38,18 +53,29 @@ class ChatListScreen extends ConsumerWidget {
                   leading: CircleAvatar(
                     backgroundColor: AppColors.primarySurface,
                     child: Text(
-                      chat.sellerName.substring(0, 1),
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                      chat.sellerName.initials,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                   title: Row(
                     children: [
                       Expanded(
-                        child: Text(chat.sellerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(
+                          chat.sellerName,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                       Text(
                         _timeAgo(chat.lastMessageAt),
-                        style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textHint,
+                        ),
                       ),
                     ],
                   ),
@@ -57,7 +83,13 @@ class ChatListScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (chat.productName != null)
-                        Text(chat.productName!, style: const TextStyle(fontSize: 11, color: AppColors.primary)),
+                        Text(
+                          chat.productName!,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       Row(
                         children: [
                           Expanded(
@@ -67,14 +99,19 @@ class ChatListScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: chat.hasUnread ? AppColors.textPrimary : AppColors.textSecondary,
-                                fontWeight: chat.hasUnread ? FontWeight.w600 : FontWeight.normal,
+                                color: chat.hasUnread
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary,
+                                fontWeight: chat.hasUnread
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             ),
                           ),
                           if (chat.hasUnread)
                             Container(
-                              width: 10, height: 10,
+                              width: 10,
+                              height: 10,
                               decoration: const BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -33,9 +35,11 @@ class MyOrdersScreen extends ConsumerWidget {
             children: [
               _OrderList(
                 orders: orders
-                    .where((o) =>
-                        o.status != OrderStatus.delivered &&
-                        o.status != OrderStatus.cancelled)
+                    .where(
+                      (o) =>
+                          o.status != OrderStatus.delivered &&
+                          o.status != OrderStatus.cancelled,
+                    )
                     .toList(),
                 emptyIcon: Icons.local_shipping_outlined,
                 emptyTitle: 'Sem pedidos em andamento',
@@ -100,7 +104,7 @@ class _OrderList extends StatelessWidget {
             duration: const Duration(milliseconds: 300),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -116,14 +120,21 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('#${order.orderNumber}',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(
+                      '#${order.orderNumber}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: _statusColor(order.status).withValues(alpha: 0.1),
+                        color: _statusColor(order.status)
+                            .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -138,21 +149,30 @@ class _OrderList extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                ...order.items.map((item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text('${item.quantity}x ${item.productName}',
-                          style: const TextStyle(
-                              fontSize: 14, color: AppColors.textSecondary)),
-                    )),
+                ...order.items.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      '${item.quantity}x ${item.productName}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
                 const Divider(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(order.formattedTotal,
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary)),
+                    Text(
+                      order.formattedTotal,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     const Icon(Icons.chevron_right, color: AppColors.textHint),
                   ],
                 ),

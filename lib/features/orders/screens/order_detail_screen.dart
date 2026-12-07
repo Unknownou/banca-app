@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/order_timeline.dart';
@@ -14,9 +16,8 @@ class OrderDetailScreen extends ConsumerWidget {
     final orderAsync = ref.watch(orderDetailProvider(orderId));
 
     return orderAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
         body: Center(child: Text('Erro: $e')),
@@ -60,8 +61,9 @@ class OrderDetailScreen extends ConsumerWidget {
                             order.items.first.productImageUrl,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const Icon(
-                                Icons.image,
-                                color: AppColors.textHint),
+                              Icons.image,
+                              color: AppColors.textHint,
+                            ),
                           ),
                         ),
                       ),
@@ -70,16 +72,22 @@ class OrderDetailScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Pedido #${order.orderNumber}',
-                                style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              'Pedido #${order.orderNumber}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             const SizedBox(height: 4),
-                            Text(order.formattedTotal,
-                                style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary)),
+                            Text(
+                              order.formattedTotal,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -87,9 +95,13 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text('Estado do Pedido',
-                    style: TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  'Estado do Pedido',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 OrderTimeline(
                   statusHistory: order.statusHistory,
@@ -107,12 +119,16 @@ class OrderDetailScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.map_outlined,
-                            size: 48, color: AppColors.textHint),
+                        Icon(
+                          Icons.map_outlined,
+                          size: 48,
+                          color: AppColors.textHint,
+                        ),
                         SizedBox(height: 8),
-                        Text('Mapa de rastreamento',
-                            style: TextStyle(
-                                color: AppColors.textSecondary)),
+                        Text(
+                          'Mapa de rastreamento',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ],
                     ),
                   ),
@@ -126,76 +142,92 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.local_shipping,
-                          color: AppColors.primary),
+                      const Icon(
+                        Icons.local_shipping,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Entrega estimada: ${order.estimatedDeliveryDaysMin} a ${order.estimatedDeliveryDaysMax} dias úteis',
                           style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.primary),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Itens do Pedido',
-                    style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(
+                  'Itens do Pedido',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 12),
-                ...order.items.map((item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              color: AppColors.surfaceVariant,
-                              child: Image.network(
-                                item.productImageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.image,
-                                    size: 20,
-                                    color: AppColors.textHint),
+                ...order.items.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            color: AppColors.surfaceVariant,
+                            child: Image.network(
+                              item.productImageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.image,
+                                size: 20,
+                                color: AppColors.textHint,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Text(item.productName,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w500)),
-                                Text('${item.quantity}x ${item.formattedPrice}',
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        color:
-                                            AppColors.textSecondary)),
-                              ],
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.productName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                '${item.quantity}x ${item.formattedPrice}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(item.formattedTotal,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    )),
+                        ),
+                        Text(
+                          item.formattedTotal,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 const Divider(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Subtotal',
-                        style: TextStyle(
-                            color: AppColors.textSecondary)),
+                    const Text(
+                      'Subtotal',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     Text(order.formattedTotal),
                   ],
                 ),
@@ -203,9 +235,10 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Entrega',
-                        style: TextStyle(
-                            color: AppColors.textSecondary)),
+                    const Text(
+                      'Entrega',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     Text(order.formattedDeliveryFee),
                   ],
                 ),
@@ -213,15 +246,21 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total',
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700)),
-                    Text(order.formattedGrandTotal,
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary)),
+                    Text(
+                      'Total',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      order.formattedGrandTotal,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ],
                 ),
               ],

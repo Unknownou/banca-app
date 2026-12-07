@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/chat_provider.dart';
+import '../../../core/extensions/datetime_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
@@ -31,12 +33,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
-    ref.read(chatProvider.notifier).sendMessage(
-      widget.chatId,
-      user.id,
-      user.name,
-      text,
-    );
+    ref
+        .read(chatProvider.notifier)
+        .sendMessage(widget.chatId, user.id, user.name, text);
     _controller.clear();
 
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -70,7 +69,13 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           children: [
             Text(chat.sellerName, style: const TextStyle(fontSize: 16)),
             if (chat.productName != null)
-              Text(chat.productName!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(
+                chat.productName!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
           ],
         ),
       ),
@@ -86,13 +91,22 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 final isMe = message.senderId == userId;
 
                 return Align(
-                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: isMe
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.75,
+                    ),
                     decoration: BoxDecoration(
-                      color: isMe ? AppColors.primary : AppColors.surfaceVariant,
+                      color: isMe
+                          ? AppColors.primary
+                          : AppColors.surfaceVariant,
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(16),
                         topRight: const Radius.circular(16),
@@ -112,7 +126,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _formatTime(message.timestamp),
+                          message.timestamp.hourMinute,
                           style: TextStyle(
                             fontSize: 10,
                             color: isMe ? Colors.white70 : AppColors.textHint,
@@ -129,7 +143,13 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -2))],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
+                ),
+              ],
             ),
             child: SafeArea(
               child: Row(
@@ -145,7 +165,10 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                         ),
                         filled: true,
                         fillColor: AppColors.surfaceVariant,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                       ),
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
@@ -155,7 +178,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   CircleAvatar(
                     backgroundColor: AppColors.primary,
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white, size: 20),
+                      icon: const Icon(
+                        Icons.send,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                       onPressed: _send,
                     ),
                   ),
@@ -168,7 +195,4 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     );
   }
 
-  String _formatTime(DateTime date) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
 }

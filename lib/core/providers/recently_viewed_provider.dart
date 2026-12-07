@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/product.dart';
 
 final recentlyViewedProvider =
     StateNotifierProvider<RecentlyViewedNotifier, List<Product>>((ref) {
-  return RecentlyViewedNotifier();
-});
+      return RecentlyViewedNotifier();
+    });
 
 class RecentlyViewedNotifier extends StateNotifier<List<Product>> {
   RecentlyViewedNotifier() : super([]);

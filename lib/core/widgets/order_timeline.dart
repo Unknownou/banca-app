@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../models/order.dart';
 import '../theme/app_colors.dart';
 
@@ -27,9 +28,10 @@ class OrderTimeline extends StatelessWidget {
     return Column(
       children: List.generate(_allStatuses.length, (index) {
         final status = _allStatuses[index];
-        final update = statusHistory
-            .cast<OrderStatusUpdate?>()
-            .firstWhere((u) => u!.status == status, orElse: () => null);
+        final update = statusHistory.cast<OrderStatusUpdate?>().firstWhere(
+          (u) => u!.status == status,
+          orElse: () => null,
+        );
         final isCompleted = update != null;
         final isCurrent = status == currentStatus;
         final isLast = index == _allStatuses.length - 1;
@@ -43,9 +45,7 @@ class OrderTimeline extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: isCompleted
-                        ? AppColors.primary
-                        : AppColors.border,
+                    color: isCompleted ? AppColors.primary : AppColors.border,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -58,9 +58,7 @@ class OrderTimeline extends StatelessWidget {
                   Container(
                     width: 2,
                     height: 50,
-                    color: isCompleted
-                        ? AppColors.primary
-                        : AppColors.border,
+                    color: isCompleted ? AppColors.primary : AppColors.border,
                   ),
               ],
             ),
