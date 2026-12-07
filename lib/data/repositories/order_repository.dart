@@ -39,6 +39,8 @@ class OrderRepository {
     required String buyerId,
     required List<OrderItem> items,
     required double totalAmount,
+    double deliveryFee = 250,
+    double discountAmount = 0,
     required String deliveryAddress,
     required String paymentMethod,
   }) async {
@@ -48,6 +50,8 @@ class OrderRepository {
       totalAmount: totalAmount,
       deliveryAddress: deliveryAddress,
       paymentMethod: paymentMethod,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
     );
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -67,6 +71,8 @@ class OrderRepository {
       buyerId: buyerId,
       items: List<OrderItem>.unmodifiable(items),
       totalAmount: subtotal,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
       status: OrderStatus.pending,
       deliveryAddress: deliveryAddress.trim(),
       paymentMethod: paymentMethod.trim(),
@@ -121,6 +127,8 @@ class OrderRepository {
     required double totalAmount,
     required String deliveryAddress,
     required String paymentMethod,
+    required double deliveryFee,
+    required double discountAmount,
   }) {
     if (buyerId.trim().isEmpty ||
         deliveryAddress.trim().isEmpty ||
@@ -130,6 +138,11 @@ class OrderRepository {
     if (items.isEmpty) throw ArgumentError('Não é possível criar uma encomenda sem artigos.');
     if (!totalAmount.isFinite || totalAmount <= 0) {
       throw ArgumentError.value(totalAmount, 'totalAmount', 'O total deve ser superior a zero.');
+    }
+    if (!deliveryFee.isFinite || deliveryFee < 0 ||
+        !discountAmount.isFinite || discountAmount < 0 ||
+        discountAmount > totalAmount + deliveryFee) {
+      throw ArgumentError('Os portes ou o desconto são inválidos.');
     }
     for (final item in items) {
       if (item.productId.trim().isEmpty ||

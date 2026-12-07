@@ -3,6 +3,7 @@ import '../../data/repositories/order_repository.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
+import 'admin_provider.dart';
 
 final orderRepositoryProvider = Provider((ref) => OrderRepository());
 
@@ -42,6 +43,8 @@ class OrderActions {
   Future<Order> createOrder({
     required String deliveryAddress,
     required String paymentMethod,
+    double deliveryFee = 250,
+    double discountAmount = 0,
   }) async {
     final repo = ref.read(orderRepositoryProvider);
     final user = ref.read(authProvider).user;
@@ -62,18 +65,33 @@ class OrderActions {
       sellerId: item.product.sellerId,
     )).toList();
 
-    final order = await repo.create(
-      buyerId: user.id,
-      items: orderItems,
-      totalAmount: total,
-      deliveryAddress: deliveryAddress,
-      paymentMethod: paymentMethod,
-    );
-
+    final groupedItems = <String, List<OrderItem>>{};
+    for (final item in orderItems) {
+      groupedItems.putIfAbsent(item.sellerId, () => []).add(item);
+    }
+    final createdOrders = <Order>[];
+    for (final sellerItems in groupedItems.values) {
+      final sellerSubtotal = sellerItems.fold<double>(0, (sum, item) => sum + item.totalPrice);
+      final sellerDiscount = total > 0 ? discountAmount * (sellerSubtotal / total) : 0.0;
+      final order = await repo.create(
+        buyerId: user.id,
+        items: sellerItems,
+        totalAmount: sellerSubtotal,
+        deliveryFee: deliveryFee / groupedItems.length,
+        discountAmount: sellerDiscount,
+        deliveryAddress: deliveryAddress,
+        paymentMethod: paymentMethod,
+      );
+      createdOrders.add(order);
+    }
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
-    ref.invalidate(orderDetailProvider(order.id));
-    return order;
+    ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(allOrdersProvider);
+    for (final order in createdOrders) {
+      ref.invalidate(orderDetailProvider(order.id));
+    }
+    return createdOrders.first;
   }
 
   Future<Order> updateOrderStatus(
