@@ -35,6 +35,7 @@ class HomeScreen extends ConsumerWidget {
           color: AppColors.primary,
           child: CustomScrollView(
             slivers: [
+              // Header + Search + Categories + Banner
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -194,19 +195,19 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              // === Ofertas em Destaque ===
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 24),
-                  child: SectionHeader(
-                    title: 'Ofertas em Destaque',
-                    onSeeAll: () => context.go('/categories'),
-                  ),
+                child: SectionHeader(
+                  title: 'Ofertas em Destaque',
+                  onSeeAll: () => context.go('/categories'),
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               productsAsync.when(
                 loading: () => SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: ProductGridShimmer(count: crossAxisCount),
                   ),
                 ),
@@ -214,11 +215,11 @@ class HomeScreen extends ConsumerWidget {
                   child: Center(child: Text('Erro: $e')),
                 ),
                 data: (products) => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverGrid(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: crossAxisCount,
-                      childAspectRatio: 0.62,
+                      childAspectRatio: 0.58,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
                     ),
@@ -242,20 +243,20 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              // === Lojas Populares ===
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SectionHeader(
-                    title: 'Lojas Populares',
-                    onSeeAll: () {},
-                  ),
+                child: SectionHeader(
+                  title: 'Lojas Populares',
+                  onSeeAll: () {},
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 170,
+                  height: 180,
                   child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
                     itemCount: mockStores.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -266,23 +267,23 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              // === Produtos Recomendados ===
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SectionHeader(
-                    title: 'Produtos Recomendados',
-                    onSeeAll: () => context.go('/categories'),
-                  ),
+                child: SectionHeader(
+                  title: 'Produtos Recomendados',
+                  onSeeAll: () => context.go('/categories'),
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               productsAsync.when(
                 loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 data: (products) => SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 260,
+                    height: 270,
                     child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       scrollDirection: Axis.horizontal,
                       itemCount: products.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -307,23 +308,23 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              // === Mais Vendidos ===
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SectionHeader(
-                    title: 'Mais Vendidos',
-                    onSeeAll: () => context.go('/categories'),
-                  ),
+                child: SectionHeader(
+                  title: 'Mais Vendidos',
+                  onSeeAll: () => context.go('/categories'),
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               productsAsync.when(
                 loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 data: (products) => SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 260,
+                    height: 270,
                     child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       scrollDirection: Axis.horizontal,
                       itemCount: products.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -348,7 +349,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
+              // Bottom padding for nav bar
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
         ),

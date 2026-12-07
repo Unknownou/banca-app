@@ -19,10 +19,11 @@ class StoreCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 140,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -32,14 +33,14 @@ class StoreCard extends StatelessWidget {
           ],
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 28,
+              radius: 30,
               backgroundColor: AppColors.primarySurface,
               backgroundImage: CachedNetworkImageProvider(store.logoUrl),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               store.name,
               style: const TextStyle(
@@ -48,7 +49,7 @@ class StoreCard extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
@@ -58,16 +59,22 @@ class StoreCard extends StatelessWidget {
                 fontSize: 11,
                 color: AppColors.textSecondary,
               ),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.star, size: 13, color: AppColors.rating),
+                const Icon(Icons.star_rounded, size: 14, color: AppColors.rating),
                 const SizedBox(width: 3),
                 Text(
                   '${store.rating}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ],
             ),
