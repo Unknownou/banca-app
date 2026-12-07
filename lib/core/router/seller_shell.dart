@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class SellerShell extends ConsumerWidget {
+class SellerShell extends StatelessWidget {
   final Widget child;
 
   const SellerShell({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
@@ -53,12 +52,18 @@ class SellerShell extends ConsumerWidget {
     switch (index) {
       case 0:
         context.go('/seller');
+        break;
       case 1:
         context.go('/seller/products');
+        break;
       case 2:
         context.go('/seller/orders');
+        break;
       case 3:
         context.go('/seller/profile');
+        break;
+      default:
+        return;
     }
   }
 }
