@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/empty_state.dart';
 
@@ -55,7 +57,17 @@ class WishlistScreen extends ConsumerWidget {
               final product = wishlistProducts[index];
               return ProductCard(
                 product: product,
+                heroTag: 'wishlist-${product.id}',
                 onTap: () => context.push('/product/${product.id}'),
+                onAddToCart: product.stock > 0
+                    ? () {
+                        ref.read(cartProvider.notifier).addItem(product);
+                        AppSnackbar.success(
+                          context,
+                          '${product.name} adicionado ao carrinho',
+                        );
+                      }
+                    : null,
               );
             },
           );

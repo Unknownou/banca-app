@@ -9,6 +9,8 @@ class AdminSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Definições'),
@@ -60,22 +62,24 @@ class AdminSettingsScreen extends ConsumerWidget {
                   label: const Text('Comprador'),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    ref.read(authProvider.notifier).switchMode(AppMode.seller);
-                    context.go('/seller');
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.secondary,
-                    side: const BorderSide(color: AppColors.secondary),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+              if (user?.isSeller == true) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                      context.go('/seller');
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.secondary,
+                      side: const BorderSide(color: AppColors.secondary),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: const Icon(Icons.storefront, size: 20),
+                    label: const Text('Vendedor'),
                   ),
-                  icon: const Icon(Icons.storefront, size: 20),
-                  label: const Text('Vendedor'),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 16),

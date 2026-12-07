@@ -86,6 +86,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void switchMode(AppMode mode) {
+    final user = state.user;
+    if (user == null) return;
+    if (mode == AppMode.seller && !user.isSeller) return;
+    if (mode == AppMode.admin && !user.isAdmin) return;
     state = state.copyWith(activeMode: mode);
   }
 

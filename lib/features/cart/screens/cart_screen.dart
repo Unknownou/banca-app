@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/animated_list_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 
@@ -49,7 +51,9 @@ class CartScreen extends ConsumerWidget {
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final item = items[index];
-                return Dismissible(
+                return AnimatedListItem(
+                  index: index,
+                  child: Dismissible(
                   key: Key(item.product.id),
                   direction: DismissDirection.endToStart,
                   background: Container(
@@ -62,8 +66,27 @@ class CartScreen extends ConsumerWidget {
                     child: const Icon(Icons.delete, color: Colors.white),
                   ),
                   onDismissed: (_) {
+                    final removedItem = item;
                     ref.read(cartProvider.notifier).removeItem(item.product.id);
-                    AppSnackbar.success(context, '${item.product.name} removido');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${removedItem.product.name} removido'),
+                        backgroundColor: AppColors.textPrimary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        action: SnackBarAction(
+                          label: 'Desfazer',
+                          textColor: AppColors.primarySurface,
+                          onPressed: () {
+                            ref.read(cartProvider.notifier).addItem(
+                              removedItem.product,
+                              quantity: removedItem.quantity,
+                            );
+                          },
+                        ),
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
@@ -89,10 +112,17 @@ class CartScreen extends ConsumerWidget {
                               width: 80,
                               height: 80,
                               color: AppColors.surfaceVariant,
-                              child: Image.network(
-                                item.product.imageUrls.first,
+                              child: CachedNetworkImage(
+                                imageUrl: item.product.imageUrls.first,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
+                                placeholder: (_, __) => const Center(
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                ),
+                                errorWidget: (_, __, ___) => const Icon(
                                   Icons.image,
                                   color: AppColors.textHint,
                                 ),
@@ -149,13 +179,15 @@ class CartScreen extends ConsumerWidget {
                                                 item.product.id,
                                                 item.quantity - 1,
                                               ),
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(6),
-                                            child: Icon(Icons.remove, size: 16),
+                                          borderRadius: BorderRadius.circular(6),
+                                          child: const SizedBox(
+                                            width: 36,
+                                            height: 36,
+                                            child: Center(child: Icon(Icons.remove, size: 18)),
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12),
                                           child: Text(
                                             '${item.quantity}',
                                             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -168,9 +200,11 @@ class CartScreen extends ConsumerWidget {
                                                 item.product.id,
                                                 item.quantity + 1,
                                               ),
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(6),
-                                            child: Icon(Icons.add, size: 16),
+                                          borderRadius: BorderRadius.circular(6),
+                                          child: const SizedBox(
+                                            width: 36,
+                                            height: 36,
+                                            child: Center(child: Icon(Icons.add, size: 18)),
                                           ),
                                         ),
                                       ],
@@ -184,6 +218,7 @@ class CartScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                ),
                 );
               },
             ),

@@ -51,15 +51,25 @@ final _shellNavigatorKey = GlobalKey<NavigatorState>();
 final _sellerShellNavigatorKey = GlobalKey<NavigatorState>();
 final _adminShellNavigatorKey = GlobalKey<NavigatorState>();
 
+class _AuthNotifierBridge extends ChangeNotifier {
+  _AuthNotifierBridge(this._ref) {
+    _ref.listen(authProvider, (_, __) => notifyListeners());
+  }
+  final Ref _ref;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authProvider);
+  final refreshNotifier = _AuthNotifierBridge(ref);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final authState = ref.read(authProvider);
       final isAuth = authState.isAuthenticated;
       final isOnboarded = authState.hasCompletedOnboarding;
+      final user = authState.user;
       final path = state.matchedLocation;
 
       if (path == '/splash') return null;
@@ -68,6 +78,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/login';
       }
       if (isAuth && ['/login', '/register', '/register-seller', '/onboarding'].contains(path)) {
+        return '/';
+      }
+      if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
+        return '/';
+      }
+      if (isAuth && path.startsWith('/admin') && user?.isAdmin != true) {
         return '/';
       }
       return null;

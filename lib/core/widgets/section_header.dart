@@ -31,10 +31,13 @@ class SectionHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (onSeeAll != null) ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: onSeeAll,
+          if (onSeeAll != null)
+            TextButton(
+              onPressed: onSeeAll,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(48, 48),
+              ),
               child: const Text(
                 'Ver tudo',
                 style: TextStyle(
@@ -44,7 +47,6 @@ class SectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );

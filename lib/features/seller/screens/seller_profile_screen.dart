@@ -201,13 +201,11 @@ class _ModeCard extends StatelessWidget {
 class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color? color;
   final VoidCallback onTap;
 
   const _MenuItem({
     required this.icon,
     required this.label,
-    this.color,
     required this.onTap,
   });
 
@@ -216,7 +214,7 @@ class _MenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
-        leading: Icon(icon, color: color ?? AppColors.textSecondary),
+        leading: Icon(icon, color: AppColors.textSecondary),
         title: Text(label),
         trailing: const Icon(Icons.chevron_right, size: 20, color: AppColors.textHint),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/chat_provider.dart';
+import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/rating_stars.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -31,8 +34,37 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final isWishlisted = ref.watch(isWishlistedProvider(widget.productId));
 
     return productAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ShimmerLoading(height: 320, borderRadius: 0),
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ShimmerLoading(height: 24, width: 250),
+                    SizedBox(height: 12),
+                    ShimmerLoading(height: 16, width: 150),
+                    SizedBox(height: 12),
+                    ShimmerLoading(height: 28, width: 120),
+                    SizedBox(height: 20),
+                    ShimmerLoading(height: 1),
+                    SizedBox(height: 16),
+                    ShimmerLoading(height: 14, width: 280),
+                    SizedBox(height: 10),
+                    ShimmerLoading(height: 14, width: 200),
+                    SizedBox(height: 20),
+                    ShimmerLoading(height: 80),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
@@ -45,6 +77,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             body: const Center(child: Text('Produto não encontrado')),
           );
         }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(recentlyViewedProvider.notifier).addProduct(product);
+        });
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -92,10 +128,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       itemBuilder: (context, index) {
                         return Container(
                           color: AppColors.surfaceVariant,
-                          child: Image.network(
-                            product.imageUrls[index],
+                          child: CachedNetworkImage(
+                            imageUrl: product.imageUrls[index],
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Center(
+                            placeholder: (_, __) => const Center(
+                              child: SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                            errorWidget: (_, __, ___) => const Center(
                               child: Icon(Icons.image,
                                   size: 64, color: AppColors.textHint),
                             ),

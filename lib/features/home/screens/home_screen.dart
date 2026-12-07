@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/category_chip.dart';
 import '../../../core/widgets/product_card.dart';
+import '../../../core/widgets/product_carousel.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/store_card.dart';
@@ -74,10 +76,12 @@ class HomeScreen extends ConsumerWidget {
                           const Spacer(),
                           IconButton(
                             onPressed: () => context.push('/chats'),
+                            tooltip: 'Mensagens',
                             icon: const Icon(Icons.chat_outlined, size: 22),
                           ),
                           IconButton(
                             onPressed: () => context.push('/notifications'),
+                            tooltip: 'Notificações',
                             icon: Badge(
                               label: unreadCount.when(
                                 data: (c) => c > 0 ? Text('$c') : null,
@@ -248,7 +252,7 @@ class HomeScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: SectionHeader(
                   title: 'Lojas Populares',
-                  onSeeAll: () {},
+                  onSeeAll: () => context.go('/categories'),
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 16)),
@@ -261,7 +265,11 @@ class HomeScreen extends ConsumerWidget {
                     itemCount: mockStores.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
-                      return StoreCard(store: mockStores[index]);
+                      final store = mockStores[index];
+                      return StoreCard(
+                        store: store,
+                        onTap: () => context.push('/store/${store.id}'),
+                      );
                     },
                   ),
                 ),
@@ -276,35 +284,10 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              productsAsync.when(
-                loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                data: (products) => SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 270,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: products.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (context, index) {
-                        final product = products[index];
-                        return SizedBox(
-                          width: 160,
-                          child: ProductCard(
-                            product: product,
-                            onTap: () => context.push('/product/${product.id}'),
-                            onAddToCart: product.stock > 0
-                                ? () {
-                                    ref.read(cartProvider.notifier).addItem(product);
-                                    AppSnackbar.success(context, '${product.name} adicionado');
-                                  }
-                                : null,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+              SliverToBoxAdapter(
+                child: ProductCarousel(
+                  productsAsync: productsAsync,
+                  heroTagPrefix: 'recommended',
                 ),
               ),
 
@@ -317,23 +300,39 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              productsAsync.when(
-                loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                data: (products) => SliverToBoxAdapter(
+              SliverToBoxAdapter(
+                child: ProductCarousel(
+                  productsAsync: productsAsync,
+                  heroTagPrefix: 'bestseller',
+                  reversed: true,
+                ),
+              ),
+
+              // === Vistos Recentemente ===
+              if (ref.watch(recentlyViewedProvider).isNotEmpty) ...[
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                SliverToBoxAdapter(
+                  child: SectionHeader(
+                    title: 'Vistos Recentemente',
+                    onSeeAll: () {},
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                SliverToBoxAdapter(
                   child: SizedBox(
                     height: 270,
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       scrollDirection: Axis.horizontal,
-                      itemCount: products.length,
+                      itemCount: ref.watch(recentlyViewedProvider).length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (context, index) {
-                        final product = products[products.length - 1 - index];
+                        final product = ref.watch(recentlyViewedProvider)[index];
                         return SizedBox(
                           width: 160,
                           child: ProductCard(
                             product: product,
+                            heroTag: 'recent-${product.id}',
                             onTap: () => context.push('/product/${product.id}'),
                             onAddToCart: product.stock > 0
                                 ? () {
@@ -347,7 +346,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-              ),
+              ],
 
               // Bottom padding for nav bar
               const SliverToBoxAdapter(child: SizedBox(height: 100)),

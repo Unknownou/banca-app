@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/product.dart';
 import '../theme/app_colors.dart';
 import 'price_tag.dart';
@@ -8,12 +10,14 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
   final VoidCallback? onAddToCart;
+  final String? heroTag;
 
   const ProductCard({
     super.key,
     required this.product,
     this.onTap,
     this.onAddToCart,
+    this.heroTag,
   });
 
   @override
@@ -34,7 +38,7 @@ class ProductCard extends StatelessWidget {
             Stack(
               children: [
                 Hero(
-                  tag: 'product-image-${product.id}',
+                  tag: heroTag ?? 'product-image-${product.id}',
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16),
@@ -44,10 +48,17 @@ class ProductCard extends StatelessWidget {
                       child: Container(
                         color: AppColors.surfaceVariant,
                         child: product.imageUrls.isNotEmpty
-                            ? Image.network(
-                                product.imageUrls.first,
+                            ? CachedNetworkImage(
+                                imageUrl: product.imageUrls.first,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
+                                placeholder: (_, __) => const Center(
+                                  child: SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                ),
+                                errorWidget: (_, __, ___) => const Icon(
                                   Icons.image,
                                   size: 48,
                                   color: AppColors.textHint,
@@ -94,14 +105,17 @@ class ProductCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       elevation: 2,
                       child: InkWell(
-                        onTap: onAddToCart,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          onAddToCart?.call();
+                        },
                         borderRadius: BorderRadius.circular(10),
                         child: const Padding(
-                          padding: EdgeInsets.all(8),
+                          padding: EdgeInsets.all(12),
                           child: Icon(
                             Icons.add_shopping_cart,
                             color: Colors.white,
-                            size: 18,
+                            size: 20,
                           ),
                         ),
                       ),

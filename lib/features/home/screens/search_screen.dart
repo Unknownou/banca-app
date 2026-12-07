@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../data/mock/mock_categories.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -281,7 +282,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           else
           Expanded(
             child: searchResults.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => Padding(
+                padding: const EdgeInsets.all(16),
+                child: ProductGridShimmer(
+                  count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
+                ),
+              ),
               error: (e, _) => Center(child: Text('Erro: $e')),
               data: (products) {
                 if (products.isEmpty) {

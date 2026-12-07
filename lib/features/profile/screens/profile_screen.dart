@@ -32,7 +32,7 @@ class ProfileScreen extends ConsumerWidget {
                   radius: 32,
                   backgroundColor: Colors.white.withValues(alpha: 0.2),
                   child: Text(
-                    user?.name.substring(0, 1).toUpperCase() ?? 'U',
+                    (user != null && user.name.isNotEmpty) ? user.name.substring(0, 1).toUpperCase() : 'U',
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
@@ -137,7 +137,7 @@ class ProfileScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: InkWell(
-                onTap: () {},
+                onTap: () => context.push('/register-seller'),
                 child: const Row(
                   children: [
                     Icon(Icons.store, color: Colors.white, size: 28),
@@ -204,21 +204,24 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/notifications'),
           ),
           const Divider(height: 32),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: ListTile(
-              leading: Icon(
-                ref.watch(themeProvider) == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
-                color: AppColors.textSecondary,
+          Builder(builder: (context) {
+            final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: ListTile(
+                leading: Icon(
+                  isDark ? Icons.dark_mode : Icons.light_mode,
+                  color: AppColors.textSecondary,
+                ),
+                title: const Text('Modo Escuro'),
+                trailing: Switch(
+                  value: isDark,
+                  onChanged: (_) => ref.read(themeProvider.notifier).toggleTheme(),
+                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              title: const Text('Modo Escuro'),
-              trailing: Switch(
-                value: ref.watch(themeProvider) == ThemeMode.dark,
-                onChanged: (_) => ref.read(themeProvider.notifier).toggleTheme(),
-              ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+            );
+          }),
           _MenuItem(
             icon: Icons.help_outline,
             label: 'Ajuda / FAQ',
