@@ -20,9 +20,18 @@ final sellerOrdersProvider = FutureProvider<List<Order>>((ref) {
   return repo.getBySeller(user.id);
 });
 
-final orderDetailProvider = FutureProvider.family<Order?, String>((ref, id) {
+final orderDetailProvider = FutureProvider.family<Order?, String>((ref, id) async {
   final repo = ref.watch(orderRepositoryProvider);
-  return repo.getById(id);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return null;
+
+  final order = await repo.getById(id);
+  if (order == null) return null;
+
+  final isBuyer = order.buyerId == user.id;
+  final isSeller = order.items.any((item) => item.sellerId == user.id);
+  if (!user.isAdmin && !isBuyer && !isSeller) return null;
+  return order;
 });
 
 class OrderActions {
@@ -39,13 +48,14 @@ class OrderActions {
     final cartItems = ref.read(cartProvider);
     final total = ref.read(cartTotalProvider);
 
-    if (user == null) throw Exception('Utilizador não autenticado');
-    if (cartItems.isEmpty) throw Exception('Carrinho vazio');
+    if (user == null) throw StateError('Utilizador não autenticado');
+    if (cartItems.isEmpty) throw StateError('Carrinho vazio');
 
     final orderItems = cartItems.map((item) => OrderItem(
       productId: item.product.id,
       productName: item.product.name,
-      productImageUrl: item.product.imageUrls.first,
+      productImageUrl:
+          item.product.imageUrls.isEmpty ? '' : item.product.imageUrls.first,
       quantity: item.quantity,
       price: item.product.price,
       sellerName: item.product.sellerName,
@@ -62,15 +72,34 @@ class OrderActions {
 
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
-
+    ref.invalidate(orderDetailProvider(order.id));
     return order;
   }
 
-  Future<Order> updateOrderStatus(String orderId, OrderStatus status, {String? description}) async {
+  Future<Order> updateOrderStatus(
+    String orderId,
+    OrderStatus status, {
+    String? description,
+  }) async {
     final repo = ref.read(orderRepositoryProvider);
-    final order = await repo.updateStatus(orderId, status, description: description);
+    final user = ref.read(authProvider).user;
+    if (user == null) throw StateError('Utilizador não autenticado');
+
+    final currentOrder = await repo.getById(orderId);
+    if (currentOrder == null) throw StateError('Encomenda não encontrada');
+    final isSeller = currentOrder.items.any((item) => item.sellerId == user.id);
+    if (!user.isAdmin && !isSeller) {
+      throw StateError('Não tem permissões para actualizar esta encomenda.');
+    }
+
+    final order = await repo.updateStatus(
+      orderId,
+      status,
+      description: description,
+    );
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(orderDetailProvider(orderId));
     return order;
   }
 }
