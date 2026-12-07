@@ -389,12 +389,18 @@ class MainShell extends ConsumerWidget {
     switch (index) {
       case 0:
         context.go('/');
+        break;
       case 1:
         context.go('/categories');
+        break;
       case 2:
         context.go('/cart');
+        break;
       case 3:
         context.go('/profile');
+        break;
+      default:
+        return;
     }
   }
 }

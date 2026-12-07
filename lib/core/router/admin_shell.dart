@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class AdminShell extends ConsumerWidget {
+class AdminShell extends StatelessWidget {
   final Widget child;
 
   const AdminShell({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
@@ -53,12 +52,18 @@ class AdminShell extends ConsumerWidget {
     switch (index) {
       case 0:
         context.go('/admin');
+        break;
       case 1:
         context.go('/admin/management');
+        break;
       case 2:
         context.go('/admin/reports');
+        break;
       case 3:
         context.go('/admin/settings');
+        break;
+      default:
+        return;
     }
   }
 }
