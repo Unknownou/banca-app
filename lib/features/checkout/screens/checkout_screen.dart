@@ -9,6 +9,7 @@ import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/coupon_provider.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -236,7 +237,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               ),
                             ),
                             Text(
-                              '${item.totalPrice.toStringAsFixed(0)} MT',
+                              formatMt(item.totalPrice),
                               style: const TextStyle(fontSize: 14),
                             ),
                           ],
@@ -298,7 +299,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                           ),
                                         ),
                                         Text(
-                                          '-${discount.toStringAsFixed(0)} MT',
+                                          '-${formatMt(discount)}',
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: AppColors.success,
@@ -376,22 +377,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const SizedBox(height: 12),
                     _SummaryRow(
                       label: 'Subtotal',
-                      value: '${total.toStringAsFixed(0)} MT',
+                      value: formatMt(total),
                     ),
                     const SizedBox(height: 8),
-                    const _SummaryRow(label: 'Entrega', value: '250 MT'),
+                    _SummaryRow(
+                      label: 'Entrega',
+                      value: formatMt(250),
+                    ),
                     if (discount > 0) ...[
                       const SizedBox(height: 8),
                       _SummaryRow(
                         label: 'Desconto',
-                        value: '-${discount.toStringAsFixed(0)} MT',
+                        value: '-${formatMt(discount)}',
                         isDiscount: true,
                       ),
                     ],
                     const Divider(height: 24),
                     _SummaryRow(
                       label: 'Total',
-                      value: '${finalTotal.toStringAsFixed(0)} MT',
+                      value: formatMt(finalTotal),
                       isBold: true,
                     ),
                   ],
