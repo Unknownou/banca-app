@@ -294,6 +294,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          _SectionLabel(label: 'Compras'),
           _MenuItem(
             icon: Icons.receipt_long_outlined,
             label: 'Meus Pedidos',
@@ -320,6 +321,8 @@ class ProfileScreen extends ConsumerWidget {
             color: AppColors.warning,
             onTap: () => context.push('/loyalty'),
           ),
+          const SizedBox(height: 8),
+          _SectionLabel(label: 'Conta'),
           _MenuItem(
             icon: Icons.location_on_outlined,
             label: 'Endereços',
@@ -335,7 +338,8 @@ class ProfileScreen extends ConsumerWidget {
             label: 'Notificações',
             onTap: () => context.push('/notifications'),
           ),
-          const Divider(height: 32),
+          const SizedBox(height: 8),
+          _SectionLabel(label: 'Preferências'),
           Builder(
             builder: (context) {
               final isDark = ref.watch(themeProvider) == ThemeMode.dark;
@@ -399,6 +403,8 @@ class ProfileScreen extends ConsumerWidget {
               );
             },
           ),
+          const SizedBox(height: 8),
+          _SectionLabel(label: 'Suporte'),
           _MenuItem(
             icon: Icons.help_outline,
             label: 'Ajuda / FAQ',
@@ -491,6 +497,28 @@ class _ModeCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+      child: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary,
+          letterSpacing: 0.3,
         ),
       ),
     );

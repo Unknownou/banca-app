@@ -85,7 +85,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         });
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.background,
           appBar: AppBar(
             actions: [
               IconButton(
@@ -121,7 +121,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ),
             ],
           ),
-          body: SingleChildScrollView(
+          body: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -162,17 +165,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 if (product.imageUrls.length > 1)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         product.imageUrls.length,
-                        (i) => Container(
-                          width: 8,
+                        (i) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          width: i == _currentImage ? 24 : 8,
                           height: 8,
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(4),
                             color: i == _currentImage
                                 ? AppColors.primary
                                 : AppColors.border,
@@ -233,91 +237,132 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           ],
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      const Divider(),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.local_shipping_outlined,
-                            size: 20,
-                            color: AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Entrega: ${product.deliveryDaysMin} a ${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.storefront_outlined,
-                            size: 20,
-                            color: AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Row(
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
                               children: [
-                                Text(
-                                  product.sellerName,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.textPrimary,
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primarySurface,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.local_shipping_outlined,
+                                    size: 18,
+                                    color: AppColors.primary,
                                   ),
                                 ),
-                                if (product.sellerVerified) ...[
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.verified,
-                                    size: 16,
-                                    color: AppColors.verified,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Entrega estimada',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${product.deliveryDaysMin}–${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ],
                             ),
-                          ),
-                          TextButton.icon(
-                            onPressed: () async {
-                              final user = ref.read(authProvider).user;
-                              if (user == null) return;
-                              final chat = await ref
-                                  .read(chatProvider.notifier)
-                                  .startConversation(
-                                    buyerId: user.id,
-                                    buyerName: user.name,
-                                    sellerId: product.sellerId,
-                                    sellerName: product.sellerName,
-                                    productId: product.id,
-                                    productName: product.name,
-                                  );
-                              if (context.mounted)
-                                context.push('/chat/${chat.id}');
-                            },
-                            icon: const Icon(Icons.chat_outlined, size: 16),
-                            label: const Text(
-                              'Contactar',
-                              style: TextStyle(fontSize: 12),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: Divider(height: 1),
                             ),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.secondary.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.storefront_outlined,
+                                    size: 18,
+                                    color: AppColors.secondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        product.sellerName,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      if (product.sellerVerified) ...[
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.verified,
+                                          size: 16,
+                                          color: AppColors.verified,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () async {
+                                    final user = ref.read(authProvider).user;
+                                    if (user == null) return;
+                                    final chat = await ref
+                                        .read(chatProvider.notifier)
+                                        .startConversation(
+                                          buyerId: user.id,
+                                          buyerName: user.name,
+                                          sellerId: product.sellerId,
+                                          sellerName: product.sellerName,
+                                          productId: product.id,
+                                          productName: product.name,
+                                        );
+                                    if (context.mounted)
+                                      context.push('/chat/${chat.id}');
+                                  },
+                                  icon: const Icon(Icons.chat_outlined, size: 16),
+                                  label: const Text(
+                                    'Contactar',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.primary,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 16),
-                      const Divider(),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 20),
                       Text(
                         product.description,
                         style: const TextStyle(
@@ -328,82 +373,136 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                       const SizedBox(height: 20),
                       _ReviewsSection(productId: widget.productId),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.border),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              children: [
-                                IconButton(
-                                  onPressed: _quantity > 1
-                                      ? () => setState(() => _quantity--)
-                                      : null,
-                                  icon: const Icon(Icons.remove, size: 20),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  child: Text(
-                                    '$_quantity',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () => setState(() => _quantity++),
-                                  icon: const Icon(Icons.add, size: 20),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .addItem(product, quantity: _quantity);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Adicionado ao carrinho!'),
-                                    backgroundColor: AppColors.success,
-                                    duration: Duration(seconds: 1),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.shopping_cart_outlined),
-                              label: const Text('Adicionar ao Carrinho'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            ref
-                                .read(cartProvider.notifier)
-                                .addItem(product, quantity: _quantity);
-                            context.push('/checkout');
-                          },
-                          icon: const Icon(Icons.flash_on),
-                          label: const Text('Comprar Agora'),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
               ],
             ),
+          ),
+              ),
+              Container(
+                padding: EdgeInsets.fromLTRB(
+                  16, 12, 16, 12 + MediaQuery.of(context).padding.bottom,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InkWell(
+                            onTap: _quantity > 1
+                                ? () => setState(() => _quantity--)
+                                : null,
+                            borderRadius: BorderRadius.circular(10),
+                            child: SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Center(
+                                child: Icon(
+                                  Icons.remove,
+                                  size: 18,
+                                  color: _quantity > 1
+                                      ? AppColors.textPrimary
+                                      : AppColors.textHint,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              '$_quantity',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => setState(() => _quantity++),
+                            borderRadius: BorderRadius.circular(10),
+                            child: const SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Center(
+                                child: Icon(Icons.add, size: 18),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          ref
+                              .read(cartProvider.notifier)
+                              .addItem(product, quantity: _quantity);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text('Adicionado ao carrinho!'),
+                              backgroundColor: AppColors.success,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+                        label: const Text('Carrinho'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          ref
+                              .read(cartProvider.notifier)
+                              .addItem(product, quantity: _quantity);
+                          context.push('/checkout');
+                        },
+                        icon: const Icon(Icons.flash_on_rounded, size: 18),
+                        label: const Text('Comprar'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },
