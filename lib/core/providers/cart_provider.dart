@@ -18,52 +18,91 @@ final cartItemCountProvider = Provider<int>((ref) {
 });
 
 class CartNotifier extends StateNotifier<List<CartItem>> {
-  CartNotifier() : super([]);
+  CartNotifier() : super(const []);
 
   void addItem(Product product, {int quantity = 1, String? variant}) {
+    if (!product.isActive) {
+      throw StateError('Este produto não está disponível.');
+    }
+    if (quantity <= 0) {
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'A quantidade deve ser superior a zero.',
+      );
+    }
+    if (product.stock <= 0) {
+      throw StateError('Este produto não tem stock disponível.');
+    }
+
     final existingIndex = state.indexWhere(
-      (item) => item.product.id == product.id,
+      (item) =>
+          item.product.id == product.id && item.selectedVariant == variant,
+    );
+    final currentQuantity = existingIndex < 0
+        ? 0
+        : state[existingIndex].quantity;
+    final requestedQuantity = currentQuantity + quantity;
+
+    if (requestedQuantity > product.stock) {
+      throw StateError('Stock insuficiente. Disponível: ${product.stock}.');
+    }
+
+    final updatedItem = CartItem(
+      product: product,
+      quantity: requestedQuantity,
+      selectedVariant: variant,
     );
 
     if (existingIndex >= 0) {
-      final existing = state[existingIndex];
-      final updated = existing.copyWith(quantity: existing.quantity + quantity);
       state = [
         ...state.sublist(0, existingIndex),
-        updated,
+        updatedItem,
         ...state.sublist(existingIndex + 1),
       ];
     } else {
-      state = [
-        ...state,
-        CartItem(
-          product: product,
-          quantity: quantity,
-          selectedVariant: variant,
-        ),
-      ];
+      state = [...state, updatedItem];
     }
   }
 
-  void removeItem(String productId) {
-    state = state.where((item) => item.product.id != productId).toList();
+  void removeItem(String productId, {String? variant}) {
+    state = state
+        .where(
+          (item) =>
+              item.product.id != productId ||
+              (variant != null && item.selectedVariant != variant),
+        )
+        .toList();
   }
 
-  void updateQuantity(String productId, int quantity) {
+  void updateQuantity(String productId, int quantity, {String? variant}) {
+    final index = state.indexWhere(
+      (item) =>
+          item.product.id == productId &&
+          (variant == null || item.selectedVariant == variant),
+    );
+    if (index < 0) return;
+
     if (quantity <= 0) {
-      removeItem(productId);
+      state = [...state.sublist(0, index), ...state.sublist(index + 1)];
       return;
     }
 
-    state = state.map((item) {
-      if (item.product.id == productId) {
-        return item.copyWith(quantity: quantity);
-      }
-      return item;
-    }).toList();
+    final item = state[index];
+    if (quantity > item.product.stock) {
+      throw StateError(
+        'Stock insuficiente. Disponível: ${item.product.stock}.',
+      );
+    }
+
+    state = [
+      ...state.sublist(0, index),
+      item.copyWith(quantity: quantity),
+      ...state.sublist(index + 1),
+    ];
   }
 
   void clear() {
-    state = [];
+    state = const [];
   }
 }

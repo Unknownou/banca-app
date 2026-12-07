@@ -9,6 +9,8 @@ abstract class OrderRepository {
     required String buyerId,
     required List<OrderItem> items,
     required double totalAmount,
+    double deliveryFee = 250,
+    double discountAmount = 0,
     required String deliveryAddress,
     required String paymentMethod,
   });

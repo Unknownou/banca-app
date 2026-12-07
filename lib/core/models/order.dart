@@ -5,6 +5,7 @@ class Order {
   final List<OrderItem> items;
   final double totalAmount;
   final double deliveryFee;
+  final double discountAmount;
   final OrderStatus status;
   final String deliveryAddress;
   final String paymentMethod;
@@ -20,6 +21,7 @@ class Order {
     required this.items,
     required this.totalAmount,
     this.deliveryFee = 250,
+    this.discountAmount = 0,
     required this.status,
     required this.deliveryAddress,
     required this.paymentMethod,
@@ -77,8 +79,10 @@ class Order {
 
   String get formattedTotal => '${totalAmount.toStringAsFixed(0)} MT';
   String get formattedDeliveryFee => '${deliveryFee.toStringAsFixed(0)} MT';
-  String get formattedGrandTotal =>
-      '${(totalAmount + deliveryFee).toStringAsFixed(0)} MT';
+  double get grandTotal => (totalAmount + deliveryFee - discountAmount)
+      .clamp(0, double.infinity)
+      .toDouble();
+  String get formattedGrandTotal => '${grandTotal.toStringAsFixed(0)} MT';
 
   Order copyWith({
     String? id,
@@ -87,6 +91,7 @@ class Order {
     List<OrderItem>? items,
     double? totalAmount,
     double? deliveryFee,
+    double? discountAmount,
     OrderStatus? status,
     String? deliveryAddress,
     String? paymentMethod,
@@ -102,6 +107,7 @@ class Order {
       items: items ?? this.items,
       totalAmount: totalAmount ?? this.totalAmount,
       deliveryFee: deliveryFee ?? this.deliveryFee,
+      discountAmount: discountAmount ?? this.discountAmount,
       status: status ?? this.status,
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
       paymentMethod: paymentMethod ?? this.paymentMethod,

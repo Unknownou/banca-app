@@ -4,6 +4,7 @@ import '../../data/di/repositories_module.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
+import 'admin_provider.dart';
 
 final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
   final repo = ref.watch(orderRepositoryProvider);
@@ -19,9 +20,21 @@ final sellerOrdersProvider = FutureProvider<List<Order>>((ref) {
   return repo.getBySeller(user.id);
 });
 
-final orderDetailProvider = FutureProvider.family<Order?, String>((ref, id) {
+final orderDetailProvider = FutureProvider.family<Order?, String>((
+  ref,
+  id,
+) async {
   final repo = ref.watch(orderRepositoryProvider);
-  return repo.getById(id);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return null;
+
+  final order = await repo.getById(id);
+  if (order == null) return null;
+
+  final isBuyer = order.buyerId == user.id;
+  final isSeller = order.items.any((item) => item.sellerId == user.id);
+  if (!user.isAdmin && !isBuyer && !isSeller) return null;
+  return order;
 });
 
 class OrderActions {
@@ -32,21 +45,25 @@ class OrderActions {
   Future<Order> createOrder({
     required String deliveryAddress,
     required String paymentMethod,
+    double deliveryFee = 250,
+    double discountAmount = 0,
   }) async {
     final repo = ref.read(orderRepositoryProvider);
     final user = ref.read(authProvider).user;
     final cartItems = ref.read(cartProvider);
     final total = ref.read(cartTotalProvider);
 
-    if (user == null) throw Exception('Utilizador não autenticado');
-    if (cartItems.isEmpty) throw Exception('Carrinho vazio');
+    if (user == null) throw StateError('Utilizador não autenticado');
+    if (cartItems.isEmpty) throw StateError('Carrinho vazio');
 
     final orderItems = cartItems
         .map(
           (item) => OrderItem(
             productId: item.product.id,
             productName: item.product.name,
-            productImageUrl: item.product.imageUrls.first,
+            productImageUrl: item.product.imageUrls.isEmpty
+                ? ''
+                : item.product.imageUrls.first,
             quantity: item.quantity,
             price: item.product.price,
             sellerName: item.product.sellerName,
@@ -55,18 +72,38 @@ class OrderActions {
         )
         .toList();
 
-    final order = await repo.create(
-      buyerId: user.id,
-      items: orderItems,
-      totalAmount: total,
-      deliveryAddress: deliveryAddress,
-      paymentMethod: paymentMethod,
-    );
-
+    final groupedItems = <String, List<OrderItem>>{};
+    for (final item in orderItems) {
+      groupedItems.putIfAbsent(item.sellerId, () => []).add(item);
+    }
+    final createdOrders = <Order>[];
+    for (final sellerItems in groupedItems.values) {
+      final sellerSubtotal = sellerItems.fold<double>(
+        0,
+        (sum, item) => sum + item.totalPrice,
+      );
+      final sellerDiscount = total > 0
+          ? discountAmount * (sellerSubtotal / total)
+          : 0.0;
+      final order = await repo.create(
+        buyerId: user.id,
+        items: sellerItems,
+        totalAmount: sellerSubtotal,
+        deliveryFee: deliveryFee / groupedItems.length,
+        discountAmount: sellerDiscount,
+        deliveryAddress: deliveryAddress,
+        paymentMethod: paymentMethod,
+      );
+      createdOrders.add(order);
+    }
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
-
-    return order;
+    ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(allOrdersProvider);
+    for (final order in createdOrders) {
+      ref.invalidate(orderDetailProvider(order.id));
+    }
+    return createdOrders.first;
   }
 
   Future<Order> updateOrderStatus(
@@ -75,6 +112,18 @@ class OrderActions {
     String? description,
   }) async {
     final repo = ref.read(orderRepositoryProvider);
+    final user = ref.read(authProvider).user;
+    if (user == null) throw StateError('Utilizador não autenticado');
+
+    final currentOrder = await repo.getById(orderId);
+    if (currentOrder == null) {
+      throw StateError('Encomenda não encontrada');
+    }
+    final isSeller = currentOrder.items.any((item) => item.sellerId == user.id);
+    if (!user.isAdmin && !isSeller) {
+      throw StateError('Não tem permissões para actualizar esta encomenda.');
+    }
+
     final order = await repo.updateStatus(
       orderId,
       status,
@@ -82,6 +131,7 @@ class OrderActions {
     );
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(orderDetailProvider(orderId));
     return order;
   }
 }

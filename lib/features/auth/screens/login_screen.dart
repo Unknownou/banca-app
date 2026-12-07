@@ -224,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('joao@email.com', '123');
+                              .login('comprador@banca.mz', 'demo123');
                           if (mounted) {
                             ref
                                 .read(authProvider.notifier)
@@ -243,7 +243,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('joao@email.com', '123');
+                              .login('vendedor@banca.mz', 'demo123');
                           if (mounted) {
                             ref
                                 .read(authProvider.notifier)
@@ -262,7 +262,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('admin@banca.mz', '123');
+                              .login('admin@banca.mz', 'demo123');
                           if (mounted) {
                             ref
                                 .read(authProvider.notifier)

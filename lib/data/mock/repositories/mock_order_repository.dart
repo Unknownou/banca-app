@@ -47,6 +47,8 @@ class MockOrderRepository implements OrderRepository {
     required String buyerId,
     required List<OrderItem> items,
     required double totalAmount,
+    double deliveryFee = 250,
+    double discountAmount = 0,
     required String deliveryAddress,
     required String paymentMethod,
   }) async {
@@ -58,6 +60,8 @@ class MockOrderRepository implements OrderRepository {
       buyerId: buyerId,
       items: items,
       totalAmount: totalAmount,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
       status: OrderStatus.pending,
       deliveryAddress: deliveryAddress,
       paymentMethod: paymentMethod,
