@@ -54,7 +54,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     'Bem-vindo, Administrador',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                       letterSpacing: -0.2,
                     ),

@@ -29,6 +29,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final total = ref.watch(cartTotalProvider);
+    final deliveryFee = ref.watch(deliveryFeeProvider);
     final cartItems = ref.watch(cartProvider);
     final addressesAsync = ref.watch(addressesProvider);
 
@@ -210,8 +211,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 final appliedCoupon = ref.watch(appliedCouponProvider);
                 final discount = ref
                     .read(appliedCouponProvider.notifier)
-                    .getDiscount(total, 250);
-                final finalTotal = total + 250 - discount;
+                    .getDiscount(total, deliveryFee);
+                final finalTotal = total + deliveryFee - discount;
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +354,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                         .applyCoupon(
                                           _couponController.text,
                                           total,
-                                          250,
+                                          deliveryFee,
                                         );
                                     if (mounted)
                                       setState(() => _couponError = error);
@@ -382,7 +383,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const SizedBox(height: 8),
                     _SummaryRow(
                       label: 'Entrega',
-                      value: formatMt(250),
+                      value: formatMt(deliveryFee),
                     ),
                     if (discount > 0) ...[
                       const SizedBox(height: 8),
@@ -421,7 +422,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           selectedAddr.city.trim().isEmpty)
         throw StateError('O endereço seleccionado está incompleto.');
       final subtotal = ref.read(cartTotalProvider);
-      const deliveryFee = 250.0;
+      final deliveryFee = ref.read(deliveryFeeProvider);
       final discountAmount = ref
           .read(appliedCouponProvider.notifier)
           .getDiscount(subtotal, deliveryFee);
@@ -457,7 +458,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'Pedido Confirmado!',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -811,7 +812,7 @@ class _SummaryRow extends StatelessWidget {
           style: isBold
               ? GoogleFonts.plusJakartaSans(
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                 )

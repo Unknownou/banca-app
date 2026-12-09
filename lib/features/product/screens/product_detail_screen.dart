@@ -194,7 +194,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         product.name,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                           letterSpacing: -0.3,
                           height: 1.2,
@@ -536,7 +536,7 @@ class _ReviewsSection extends ConsumerWidget {
                   'Avaliações (${reviews.length})',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                     letterSpacing: -0.2,
                   ),

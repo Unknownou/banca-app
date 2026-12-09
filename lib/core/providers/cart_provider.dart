@@ -12,6 +12,21 @@ final cartTotalProvider = Provider<double>((ref) {
   return items.fold(0, (sum, item) => sum + item.totalPrice);
 });
 
+/// Taxa de entrega por loja no carrinho (MT). Cada loja gera uma sub-encomenda
+/// que leva esta taxa. Regra provisória: ajustar quando a política for definida.
+const double kDeliveryFeePerSeller = 250;
+
+/// Número de lojas distintas no carrinho, contadas pelo id (não pelo nome).
+final cartSellerCountProvider = Provider<int>((ref) {
+  final items = ref.watch(cartProvider);
+  return items.map((i) => i.product.sellerId).toSet().length;
+});
+
+final deliveryFeeProvider = Provider<double>((ref) {
+  final sellerCount = ref.watch(cartSellerCountProvider);
+  return sellerCount * kDeliveryFeePerSeller;
+});
+
 final cartItemCountProvider = Provider<int>((ref) {
   final items = ref.watch(cartProvider);
   return items.fold(0, (sum, item) => sum + item.quantity);

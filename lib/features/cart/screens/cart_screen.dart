@@ -18,6 +18,8 @@ class CartScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(cartProvider);
     final total = ref.watch(cartTotalProvider);
+    final sellerCount = ref.watch(cartSellerCountProvider);
+    final shopsLabel = sellerCount == 1 ? '1 loja' : '$sellerCount lojas';
 
     if (items.isEmpty) {
       return Scaffold(
@@ -296,9 +298,16 @@ class CartScreen extends ConsumerWidget {
                           formatMt(total),
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                             letterSpacing: -0.3,
+                          ),
+                        ),
+                        Text(
+                          '$shopsLabel · ${items.length} artigos',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],

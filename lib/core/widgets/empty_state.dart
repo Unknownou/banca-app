@@ -52,7 +52,7 @@ class EmptyState extends StatelessWidget {
               title,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.2,
               ),

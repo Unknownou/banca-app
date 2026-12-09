@@ -143,7 +143,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       'B',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 60,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
                     ),
@@ -161,7 +161,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         'BANCA',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 42,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           letterSpacing: 8,
                         ),

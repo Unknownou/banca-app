@@ -137,7 +137,7 @@ class ProfileScreen extends ConsumerWidget {
                           : 'U',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 28,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
@@ -152,7 +152,7 @@ class ProfileScreen extends ConsumerWidget {
                         user?.name ?? 'Utilizador',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 19,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           letterSpacing: -0.2,
                         ),

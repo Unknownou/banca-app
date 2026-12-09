@@ -62,7 +62,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                               'Loja do ${user?.name.split(' ').first ?? 'Vendedor'}',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 letterSpacing: -0.2,
                               ),

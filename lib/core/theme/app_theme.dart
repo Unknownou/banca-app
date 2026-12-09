@@ -25,7 +25,7 @@ class AppTheme {
       textTheme: GoogleFonts.interTextTheme().copyWith(
         headlineLarge: GoogleFonts.plusJakartaSans(
           fontSize: 30,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
           letterSpacing: -0.5,
         ),

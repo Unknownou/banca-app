@@ -48,7 +48,7 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
                 'Registo de Vendedor',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                 ),
@@ -103,7 +103,7 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 decoration: const InputDecoration(
                   hintText: 'Categoria principal',
                   prefixIcon: Icon(Icons.category_outlined),

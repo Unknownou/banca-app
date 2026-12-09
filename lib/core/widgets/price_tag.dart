@@ -30,7 +30,7 @@ class PriceTag extends StatelessWidget {
           formatMt(price),
           style: GoogleFonts.plusJakartaSans(
             fontSize: fontSize,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
             letterSpacing: -0.2,
           ),

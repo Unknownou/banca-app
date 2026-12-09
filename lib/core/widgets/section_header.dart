@@ -22,7 +22,7 @@ class SectionHeader extends StatelessWidget {
               title,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 19,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.3,
               ),

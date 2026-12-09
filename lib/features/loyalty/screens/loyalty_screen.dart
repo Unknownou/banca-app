@@ -65,7 +65,7 @@ class _PointsCard extends StatelessWidget {
             '${loyalty.points}',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 40,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
               letterSpacing: -0.5,
             ),

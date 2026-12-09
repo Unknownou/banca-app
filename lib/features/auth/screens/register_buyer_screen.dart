@@ -85,7 +85,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                 'Registo de Comprador',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                 ),
@@ -132,7 +132,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedProvince,
+                initialValue: _selectedProvince,
                 decoration: const InputDecoration(
                   hintText: 'Província',
                   prefixIcon: Icon(Icons.location_on_outlined),

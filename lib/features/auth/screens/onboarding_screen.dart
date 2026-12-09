@@ -154,7 +154,7 @@ class _OnboardingPage extends StatelessWidget {
             title,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 34,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: color,
               letterSpacing: -0.5,
             ),

@@ -116,31 +116,6 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (onAddToCart != null)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Material(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10),
-                        elevation: 2,
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            onAddToCart?.call();
-                          },
-                          borderRadius: BorderRadius.circular(10),
-                          child: const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Icon(
-                              Icons.add_shopping_cart,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   if (product.stock == 0)
                     Positioned.fill(
                       child: ClipRRect(
@@ -183,9 +158,36 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      PriceTag(
-                        price: product.price,
-                        originalPrice: product.originalPrice,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PriceTag(
+                              price: product.price,
+                              originalPrice: product.originalPrice,
+                            ),
+                          ),
+                          if (onAddToCart != null)
+                            Material(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                              child: InkWell(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  onAddToCart?.call();
+                                },
+                                borderRadius: BorderRadius.circular(12),
+                                child: const SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(
+                                    Icons.add_shopping_cart,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const Spacer(),
                       RatingStars(

@@ -51,7 +51,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         formatMt(balance),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 32,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           letterSpacing: -0.5,
                         ),

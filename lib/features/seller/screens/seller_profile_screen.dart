@@ -47,7 +47,7 @@ class SellerProfileScreen extends ConsumerWidget {
                         'Banca de ${user?.name ?? 'Vendedor'}',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 19,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           letterSpacing: -0.2,
                         ),
