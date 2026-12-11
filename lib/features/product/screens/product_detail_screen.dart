@@ -93,7 +93,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Link copiado: banca.mz/produto/${product!.id}',
+                        'Link copiado: banca.mz/produto/${product.id}',
                       ),
                       backgroundColor: AppColors.success,
                       behavior: SnackBarBehavior.floating,
