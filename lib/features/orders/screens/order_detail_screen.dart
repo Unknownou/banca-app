@@ -81,7 +81,7 @@ class OrderDetailScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              order.formattedTotal,
+                              order.formattedGrandTotal,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -242,6 +242,22 @@ class OrderDetailScreen extends ConsumerWidget {
                     Text(order.formattedDeliveryFee),
                   ],
                 ),
+                if (order.discountAmount > 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Desconto',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                      Text(
+                        '-${order.formattedDiscount}',
+                        style: const TextStyle(color: AppColors.success),
+                      ),
+                    ],
+                  ),
+                ],
                 const Divider(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

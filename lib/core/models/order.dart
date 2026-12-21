@@ -43,6 +43,7 @@ class Order {
           .toList(),
       totalAmount: (json['total_amount'] as num).toDouble(),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
+      discountAmount: (json['discount_amount'] as num?)?.toDouble() ?? 0,
       status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
       deliveryAddress: json['delivery_address'] as String,
       paymentMethod: json['payment_method'] as String,
@@ -69,6 +70,7 @@ class Order {
       'items': items.map((i) => i.toJson()).toList(),
       'total_amount': totalAmount,
       'delivery_fee': deliveryFee,
+      'discount_amount': discountAmount,
       'status': status.name,
       'delivery_address': deliveryAddress,
       'payment_method': paymentMethod,
@@ -86,6 +88,7 @@ class Order {
 
   String get formattedTotal => totalMT.formatted;
   String get formattedDeliveryFee => deliveryFeeMT.formatted;
+  String get formattedDiscount => Meticais(discountAmount).formatted;
   double get grandTotal => grandTotalMT.value;
   String get formattedGrandTotal => grandTotalMT.formatted;
 

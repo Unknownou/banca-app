@@ -189,7 +189,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Pagamento processado via PySuite',
+                          'Pagamento processado via Paysuite',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.primary,
