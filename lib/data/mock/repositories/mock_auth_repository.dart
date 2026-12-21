@@ -3,18 +3,19 @@ import '../../repositories/auth_repository.dart';
 
 class MockAuthRepository implements AuthRepository {
   User? _currentUser;
+  String? _pendingOtp;
 
   @override
-  Future<User> login(String email, String password) async {
+  Future<User> login(String phone, String password) async {
     await Future.delayed(const Duration(seconds: 1));
     _currentUser = User(
       id: 'u1',
-      name: 'João Silva',
-      email: email,
-      phone: '+258 84 123 4567',
+      name: 'Comprador Demo',
+      email: '',
+      phone: phone,
       province: 'Maputo',
-      isSeller: true,
-      isAdmin: true,
+      isSeller: false,
+      isAdmin: false,
       createdAt: DateTime(2026, 1, 1),
     );
     return _currentUser!;
@@ -23,21 +24,35 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<User> register({
     required String name,
-    required String email,
     required String phone,
     required String password,
     required String province,
+    String? email,
+    bool isSeller = false,
   }) async {
     await Future.delayed(const Duration(seconds: 1));
     _currentUser = User(
       id: 'u_new',
       name: name,
-      email: email,
+      email: email ?? '',
       phone: phone,
       province: province,
+      isSeller: isSeller,
       createdAt: DateTime.now(),
     );
     return _currentUser!;
+  }
+
+  @override
+  Future<void> requestOtp(String phone) async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    _pendingOtp = '123456';
+  }
+
+  @override
+  Future<bool> verifyOtp(String phone, String code) async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    return code == (_pendingOtp ?? '123456');
   }
 
   @override
@@ -57,5 +72,27 @@ class MockAuthRepository implements AuthRepository {
     await Future.delayed(const Duration(milliseconds: 300));
     _currentUser = user;
     return user;
+  }
+
+  @override
+  Future<void> submitKyc({
+    required String nuit,
+    required String biNumber,
+    required String biPhotoFrontUrl,
+    required String biPhotoBackUrl,
+    required String selfieUrl,
+    required String establishmentPhotoUrl,
+    required String storeName,
+    required String storeCategory,
+  }) async {
+    await Future.delayed(const Duration(seconds: 1));
+    if (_currentUser != null) {
+      _currentUser = _currentUser!.copyWith(
+        kycStatus: KycStatus.pending,
+        nuit: nuit,
+        biNumber: biNumber,
+        isSeller: true,
+      );
+    }
   }
 }

@@ -5,8 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/operator_detector.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../widgets/otp_verification_sheet.dart';
 
 class RegisterBuyerScreen extends ConsumerStatefulWidget {
   const RegisterBuyerScreen({super.key});
@@ -19,13 +21,13 @@ class RegisterBuyerScreen extends ConsumerStatefulWidget {
 class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   String _selectedProvince = 'Maputo';
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  OperatorInfo? _detectedOperator;
 
   static const _provinces = [
     'Maputo',
@@ -34,38 +36,81 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
     'Sofala',
     'Manica',
     'Tete',
-    'Zambézia',
+    'Zambezia',
     'Nampula',
     'Cabo Delgado',
     'Niassa',
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _phoneController.addListener(_onPhoneChanged);
+  }
+
+  @override
   void dispose() {
+    _phoneController.removeListener(_onPhoneChanged);
     _nameController.dispose();
-    _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  void _onPhoneChanged() {
+    final phone = _phoneController.text;
+    final op = OperatorDetector.isValidMzPhone(phone)
+        ? OperatorDetector.detect(phone)
+        : null;
+    if (op?.operator_ != _detectedOperator?.operator_) {
+      setState(() => _detectedOperator = op);
+    }
+  }
+
   void _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref
-        .read(authProvider.notifier)
-        .register(
+    final phone = _phoneController.text.trim();
+    if (!OperatorDetector.isValidMzPhone(phone)) {
+      AppSnackbar.error(context, 'Número moçambicano inválido');
+      return;
+    }
+
+    await ref.read(authProvider.notifier).register(
           name: _nameController.text.trim(),
-          email: _emailController.text.trim(),
-          phone: _phoneController.text.trim(),
+          phone: OperatorDetector.normalize(phone),
           password: _passwordController.text,
           province: _selectedProvince,
         );
-    if (mounted) {
-      AppSnackbar.success(context, 'Conta criada com sucesso!');
-      context.go('/');
+
+    if (!mounted) return;
+    final authState = ref.read(authProvider);
+    if (authState.error != null) {
+      AppSnackbar.error(context, authState.error!);
+      return;
     }
+
+    if (authState.authStep == AuthStep.otpSent) {
+      _showOtpSheet();
+    }
+  }
+
+  void _showOtpSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => OtpVerificationSheet(
+        phone: _phoneController.text.trim(),
+        isRegistration: true,
+        onVerified: () {
+          Navigator.of(context).pop();
+          AppSnackbar.success(context, 'Conta criada com sucesso!');
+          context.go('/');
+        },
+      ),
+    );
   }
 
   @override
@@ -110,22 +155,28 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  hintText: 'Email',
-                  prefixIcon: Icon(Icons.email_outlined),
-                ),
-                validator: Validators.email,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  hintText: 'Telefone (+258)',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                decoration: InputDecoration(
+                  hintText: 'Número de telefone',
+                  prefixIcon: const Icon(Icons.phone_outlined),
+                  prefixText: '+258 ',
+                  suffixIcon: _detectedOperator != null &&
+                          _detectedOperator!.operator_ !=
+                              MobileOperator.unknown
+                      ? Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: Chip(
+                            label: Text(
+                              _detectedOperator!.shortName,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        )
+                      : null,
                 ),
                 validator: Validators.phone,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -134,7 +185,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedProvince,
                 decoration: const InputDecoration(
-                  hintText: 'Província',
+                  hintText: 'Provincia',
                   prefixIcon: Icon(Icons.location_on_outlined),
                 ),
                 items: _provinces
@@ -147,7 +198,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                 controller: _passwordController,
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
-                  hintText: 'Password',
+                  hintText: 'Senha',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -167,7 +218,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                 controller: _confirmPasswordController,
                 obscureText: _obscureConfirm,
                 decoration: InputDecoration(
-                  hintText: 'Confirmar Password',
+                  hintText: 'Confirmar Senha',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
