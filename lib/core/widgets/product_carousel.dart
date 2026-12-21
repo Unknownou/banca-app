@@ -4,10 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
-import '../theme/app_colors.dart';
 import 'app_snackbar.dart';
 import 'product_card.dart';
-import 'shimmer_loading.dart';
 
 class ProductCarousel extends ConsumerWidget {
   final AsyncValue<List<Product>> productsAsync;
