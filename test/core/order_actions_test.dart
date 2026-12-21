@@ -72,6 +72,7 @@ void main() {
       expect(repo.orders, hasLength(1));
       final order = repo.orders.single;
       expect(order.buyerId, 'u1');
+      expect(order.buyerName, 'Utilizador u1');
       expect(order.totalAmount, 250);
       expect(order.deliveryFee, 250);
       expect(order.discountAmount, 0);

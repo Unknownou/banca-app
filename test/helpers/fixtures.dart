@@ -70,6 +70,7 @@ class FakeOrderRepository implements OrderRepository {
   @override
   Future<Order> create({
     required String buyerId,
+    String buyerName = '',
     required List<OrderItem> items,
     required double totalAmount,
     double deliveryFee = 250,
@@ -82,6 +83,7 @@ class FakeOrderRepository implements OrderRepository {
       id: 'o$_counter',
       orderNumber: 'BANCA$_counter',
       buyerId: buyerId,
+      buyerName: buyerName,
       items: items,
       totalAmount: totalAmount,
       deliveryFee: deliveryFee,

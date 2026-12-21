@@ -41,6 +41,11 @@ void main() {
       expect(restored.totalAmount, 1499);
     });
 
+    test('preserva o nome do comprador', () {
+      final json = _order().copyWith(buyerName: 'Ana').toJson();
+      expect(Order.fromJson(json).buyerName, 'Ana');
+    });
+
     test('desconto em falta no JSON assume zero', () {
       final json = _order().toJson()..remove('discount_amount');
       expect(Order.fromJson(json).discountAmount, 0);

@@ -21,6 +21,7 @@ class MyOrdersScreen extends ConsumerWidget {
         appBar: AppBar(
           title: const Text('Meus Pedidos'),
           bottom: const TabBar(
+            labelPadding: EdgeInsets.symmetric(horizontal: 8),
             tabs: [
               Tab(text: 'Em andamento'),
               Tab(text: 'Concluídos'),

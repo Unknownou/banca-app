@@ -137,7 +137,7 @@ class _OrdersList extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Comprador: ${order.buyerId}',
+                'Comprador: ${order.buyerName.isEmpty ? order.buyerId : order.buyerName}',
                 style: const TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 4),

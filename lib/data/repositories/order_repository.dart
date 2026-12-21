@@ -7,6 +7,7 @@ abstract class OrderRepository {
   Future<Order?> getById(String id);
   Future<Order> create({
     required String buyerId,
+    String buyerName = '',
     required List<OrderItem> items,
     required double totalAmount,
     double deliveryFee = 250,

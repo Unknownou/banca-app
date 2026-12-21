@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
-import '../../../core/providers/product_provider.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
 
@@ -14,7 +14,6 @@ class SellerStatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ordersAsync = ref.watch(sellerOrdersProvider);
-    final productsAsync = ref.watch(mySellerProductsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Estatísticas')),
@@ -180,34 +179,47 @@ class SellerStatsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            productsAsync.when(
+            ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Erro: $e')),
-              data: (products) {
-                final sorted = [...products]
-                  ..sort((a, b) => b.reviewCount.compareTo(a.reviewCount));
-                final topProducts = sorted.take(3).toList();
+              data: (orders) {
+                final sellerId = ref.watch(authProvider).user?.id;
+                final byProduct =
+                    <String, ({String name, int units, double revenue})>{};
+                for (final order in orders) {
+                  if (order.status == OrderStatus.cancelled) continue;
+                  for (final item in order.items) {
+                    if (item.sellerId != sellerId) continue;
+                    final prev = byProduct[item.productId];
+                    byProduct[item.productId] = (
+                      name: item.productName,
+                      units: (prev?.units ?? 0) + item.quantity,
+                      revenue: (prev?.revenue ?? 0) + item.totalPrice,
+                    );
+                  }
+                }
+                final topProducts = byProduct.values.toList()
+                  ..sort((a, b) => b.revenue.compareTo(a.revenue));
 
                 if (topProducts.isEmpty) {
                   return const Center(
                     child: Text(
-                      'Nenhum produto',
+                      'Ainda sem vendas',
                       style: TextStyle(color: AppColors.textHint),
                     ),
                   );
                 }
 
                 return Column(
-                  children: List.generate(topProducts.length, (i) {
-                    final p = topProducts[i];
-                    return _TopProduct(
+                  children: List.generate(
+                    topProducts.length < 3 ? topProducts.length : 3,
+                    (i) => _TopProduct(
                       rank: i + 1,
-                      name: p.name,
-                      sales: p.reviewCount,
-                      revenue:
-                          formatMt(p.price * p.reviewCount / 100),
-                    );
-                  }),
+                      name: topProducts[i].name,
+                      sales: topProducts[i].units,
+                      revenue: formatMt(topProducts[i].revenue),
+                    ),
+                  ),
                 );
               },
             ),
@@ -364,7 +376,7 @@ class _TopProduct extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$sales avaliações',
+                    sales == 1 ? '1 vendido' : '$sales vendidos',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textHint,

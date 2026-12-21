@@ -87,6 +87,7 @@ class OrderActions {
           : 0.0;
       final order = await repo.create(
         buyerId: user.id,
+        buyerName: user.name,
         items: sellerItems,
         totalAmount: sellerSubtotal,
         deliveryFee: deliveryFee / groupedItems.length,

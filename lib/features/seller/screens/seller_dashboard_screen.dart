@@ -18,6 +18,9 @@ class SellerDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).user;
     final productsAsync = ref.watch(mySellerProductsProvider);
     final ordersAsync = ref.watch(sellerOrdersProvider);
+    final storeName =
+        productsAsync.valueOrNull?.firstOrNull?.sellerName ??
+        'Loja do ${user?.name.split(' ').first ?? 'Vendedor'}';
 
     return Scaffold(
       appBar: AppBar(
@@ -59,7 +62,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Loja do ${user?.name.split(' ').first ?? 'Vendedor'}',
+                              storeName,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
