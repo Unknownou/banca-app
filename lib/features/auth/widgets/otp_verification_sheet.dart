@@ -89,7 +89,11 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
     }
   }
 
+  bool _isSubmitting = false;
+
   void _verifyAndRegister() async {
+    if (_isSubmitting) return;
+
     final code = _otpCode;
     if (code.length != 6) {
       AppSnackbar.error(context, 'Digite o código OTP de 6 dígitos');
@@ -109,10 +113,14 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
       return;
     }
 
+    setState(() => _isSubmitting = true);
+
     final ok = await ref.read(authProvider.notifier).verifyOtpAndRegister(
           code: code,
           password: password,
         );
+
+    if (mounted) setState(() => _isSubmitting = false);
 
     if (!mounted) return;
     if (ok) {
@@ -304,7 +312,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
               onSubmitted: (_) => _verifyAndRegister(),
             ),
             const SizedBox(height: 20),
-            if (authState.isLoading)
+            if (authState.isLoading || _isSubmitting)
               const CircularProgressIndicator()
             else
               SizedBox(
