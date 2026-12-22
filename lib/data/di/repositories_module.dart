@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/env_config.dart';
 import '../repositories/product_repository.dart';
 import '../repositories/order_repository.dart';
 import '../repositories/review_repository.dart';
@@ -10,6 +11,7 @@ import '../repositories/chat_repository.dart';
 import '../repositories/coupon_repository.dart';
 import '../repositories/tracking_repository.dart';
 import '../repositories/loyalty_repository.dart';
+import '../repositories/wallet_repository.dart';
 
 import '../mock/repositories/mock_product_repository.dart';
 import '../mock/repositories/mock_order_repository.dart';
@@ -21,6 +23,11 @@ import '../mock/repositories/mock_chat_repository.dart';
 import '../mock/repositories/mock_coupon_repository.dart';
 import '../mock/repositories/mock_tracking_repository.dart';
 import '../mock/repositories/mock_loyalty_repository.dart';
+
+import '../supabase/repositories/supabase_auth_repository.dart';
+import '../supabase/repositories/supabase_wallet_repository.dart';
+
+bool get _useMock => EnvConfig.current.useMockData;
 
 final productRepositoryProvider = Provider<ProductRepository>(
   (ref) => MockProductRepository(),
@@ -43,7 +50,11 @@ final addressRepositoryProvider = Provider<AddressRepository>(
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => MockAuthRepository(),
+  (ref) => _useMock ? MockAuthRepository() : SupabaseAuthRepository(),
+);
+
+final walletRepositoryProvider = Provider<WalletRepository>(
+  (ref) => SupabaseWalletRepository(),
 );
 
 final chatRepositoryProvider = Provider<ChatRepository>(

@@ -11,6 +11,8 @@ import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_buyer_screen.dart';
 import '../../features/auth/screens/register_seller_screen.dart';
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/terms_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/home/screens/search_screen.dart';
 import '../../features/home/screens/category_screen.dart';
@@ -47,6 +49,7 @@ import '../../features/reviews/screens/reviews_screen.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
 import '../../features/addresses/screens/addresses_screen.dart';
 import '../../features/loyalty/screens/loyalty_screen.dart';
+import '../../features/wallet/screens/wallet_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -82,6 +85,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/register',
             '/register-seller',
             '/onboarding',
+            '/forgot-password',
+            '/terms',
           ].contains(path)) {
         return '/login';
       }
@@ -91,6 +96,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/register',
             '/register-seller',
             '/onboarding',
+            '/forgot-password',
+            '/terms',
           ].contains(path)) {
         return '/';
       }
@@ -119,6 +126,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register-seller',
         builder: (context, state) => const RegisterSellerScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/terms',
+        builder: (context, state) => const TermsScreen(),
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
@@ -243,6 +258,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/loyalty',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const LoyaltyScreen(),
+      ),
+      GoRoute(
+        path: '/wallet',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const WalletScreen(),
       ),
       ShellRoute(
         navigatorKey: _sellerShellNavigatorKey,

@@ -5,8 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/operator_detector.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../widgets/otp_verification_sheet.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -17,27 +19,75 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  OperatorInfo? _detectedOperator;
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneController.addListener(_onPhoneChanged);
+  }
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _phoneController.removeListener(_onPhoneChanged);
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _onPhoneChanged() {
+    final phone = _phoneController.text;
+    final op = OperatorDetector.isValidMzPhone(phone)
+        ? OperatorDetector.detect(phone)
+        : null;
+    if (op?.operator_ != _detectedOperator?.operator_) {
+      setState(() => _detectedOperator = op);
+    }
   }
 
   void _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref
-        .read(authProvider.notifier)
-        .login(_emailController.text.trim(), _passwordController.text);
-    if (mounted) {
-      AppSnackbar.success(context, 'Bem-vindo ao BANCA!');
-      context.go('/');
+    final phone = _phoneController.text.trim();
+    if (!OperatorDetector.isValidMzPhone(phone)) {
+      AppSnackbar.error(context, 'Número de telefone moçambicano inválido');
+      return;
     }
+
+    await ref.read(authProvider.notifier).login(
+      OperatorDetector.normalize(phone),
+      _passwordController.text,
+    );
+
+    if (!mounted) return;
+    final authState = ref.read(authProvider);
+    if (authState.error != null) {
+      AppSnackbar.error(context, authState.error!);
+      return;
+    }
+
+    if (authState.authStep == AuthStep.otpSent) {
+      _showOtpSheet();
+    }
+  }
+
+  void _showOtpSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => OtpVerificationSheet(
+        phone: _phoneController.text.trim(),
+        onVerified: () {
+          Navigator.of(context).pop();
+          AppSnackbar.success(context, 'Bem-vindo ao BANCA!');
+          context.go('/');
+        },
+      ),
+    );
   }
 
   @override
@@ -99,7 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Entre na sua conta para continuar',
+                        'Entre com o seu número e senha',
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           color: AppColors.textSecondary,
@@ -110,13 +160,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 40),
                 TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: Validators.email,
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  validator: Validators.phone,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
-                  decoration: const InputDecoration(
-                    hintText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                  decoration: InputDecoration(
+                    hintText: 'Número de telefone (84/85/82/83/86/87)',
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                    prefixText: '+258 ',
+                    suffixIcon: _detectedOperator != null &&
+                            _detectedOperator!.operator_ !=
+                                MobileOperator.unknown
+                        ? Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Chip(
+                              label: Text(
+                                _detectedOperator!.shortName,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          )
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -126,7 +193,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: Validators.password,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: InputDecoration(
-                    hintText: 'Password',
+                    hintText: 'Senha',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -145,9 +212,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () =>
-                        AppSnackbar.info(context, 'Funcionalidade em breve'),
-                    child: const Text('Esqueci a password'),
+                    onPressed: () => context.push('/forgot-password'),
+                    child: const Text('Esqueci a senha'),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -224,12 +290,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('comprador@banca.mz', 'demo123');
+                              .login('840000000', 'demo123');
                           if (mounted) {
-                            ref
-                                .read(authProvider.notifier)
-                                .switchMode(AppMode.buyer);
-                            context.go('/');
+                            final s = ref.read(authProvider);
+                            if (s.authStep == AuthStep.otpSent) {
+                              final ok = await ref
+                                  .read(authProvider.notifier)
+                                  .verifyLoginOtp('123456');
+                              if (ok && mounted) {
+                                ref
+                                    .read(authProvider.notifier)
+                                    .switchMode(AppMode.buyer);
+                                context.go('/');
+                              }
+                            }
                           }
                         },
                       ),
@@ -243,12 +317,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('vendedor@banca.mz', 'demo123');
+                              .login('840000001', 'demo123');
                           if (mounted) {
-                            ref
-                                .read(authProvider.notifier)
-                                .switchMode(AppMode.seller);
-                            context.go('/seller');
+                            final s = ref.read(authProvider);
+                            if (s.authStep == AuthStep.otpSent) {
+                              final ok = await ref
+                                  .read(authProvider.notifier)
+                                  .verifyLoginOtp('123456');
+                              if (ok && mounted) {
+                                ref
+                                    .read(authProvider.notifier)
+                                    .switchMode(AppMode.seller);
+                                context.go('/seller');
+                              }
+                            }
                           }
                         },
                       ),
@@ -262,12 +344,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onTap: () async {
                           await ref
                               .read(authProvider.notifier)
-                              .login('admin@banca.mz', 'demo123');
+                              .login('840000002', 'demo123');
                           if (mounted) {
-                            ref
-                                .read(authProvider.notifier)
-                                .switchMode(AppMode.admin);
-                            context.go('/admin');
+                            final s = ref.read(authProvider);
+                            if (s.authStep == AuthStep.otpSent) {
+                              final ok = await ref
+                                  .read(authProvider.notifier)
+                                  .verifyLoginOtp('123456');
+                              if (ok && mounted) {
+                                ref
+                                    .read(authProvider.notifier)
+                                    .switchMode(AppMode.admin);
+                                context.go('/admin');
+                              }
+                            }
                           }
                         },
                       ),

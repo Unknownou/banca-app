@@ -1,26 +1,42 @@
-import 'api_endpoints.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/env_config.dart';
 
 class ApiClient {
-  final String baseUrl;
-  String? _authToken;
+  static SupabaseClient get client => Supabase.instance.client;
 
-  ApiClient({String? baseUrl}) : baseUrl = baseUrl ?? ApiEndpoints.baseUrl;
-
-  void setAuthToken(String? token) {
-    _authToken = token;
+  static Future<void> initialize() async {
+    await Supabase.initialize(
+      url: EnvConfig.current.supabaseUrl,
+      anonKey: EnvConfig.current.supabaseAnonKey,
+    );
   }
 
-  String? get authToken => _authToken;
+  static GoTrueClient get auth => client.auth;
+  static SupabaseStorageClient get storage => client.storage;
 
-  Map<String, String> get headers => {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    if (_authToken != null) 'Authorization': 'Bearer $_authToken',
-  };
+  static Future<Map<String, dynamic>> rpc(
+    String functionName, {
+    Map<String, dynamic>? params,
+  }) async {
+    final response = await client.rpc(functionName, params: params);
+    return response as Map<String, dynamic>;
+  }
 
-  // TODO: Implement actual HTTP methods when backend is ready
-  // Future<Map<String, dynamic>> get(String path) async { ... }
-  // Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) async { ... }
-  // Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) async { ... }
-  // Future<void> delete(String path) async { ... }
+  static Future<List<Map<String, dynamic>>> rpcList(
+    String functionName, {
+    Map<String, dynamic>? params,
+  }) async {
+    final response = await client.rpc(functionName, params: params);
+    return List<Map<String, dynamic>>.from(response as List);
+  }
+
+  static Future<String> uploadFile({
+    required String bucket,
+    required String path,
+    required dynamic file,
+  }) async {
+    await storage.from(bucket).upload(path, file);
+    return storage.from(bucket).getPublicUrl(path);
+  }
 }

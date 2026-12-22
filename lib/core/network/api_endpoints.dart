@@ -9,6 +9,8 @@ class ApiEndpoints {
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
   static const String refreshToken = '/auth/refresh';
+  static const String requestOtp = '/auth/otp/request';
+  static const String verifyOtp = '/auth/otp/verify';
 
   // Products
   static const String products = '/products';
@@ -63,4 +65,28 @@ class ApiEndpoints {
   static const String loyalty = '/loyalty';
   static const String loyaltyPoints = '/loyalty/points';
   static const String loyaltyRedeem = '/loyalty/redeem';
+
+  // KYC
+  static const String kycSubmit = '/kyc/submit';
+  static String kycStatus(String userId) => '/kyc/$userId/status';
+  static String kycApprove(String userId) => '/kyc/$userId/approve';
+  static String kycReject(String userId) => '/kyc/$userId/reject';
+
+  // Wallet
+  static const String wallet = '/wallet';
+  static const String walletBalance = '/wallet/balance';
+  static const String walletDeposit = '/wallet/deposit';
+  static const String walletWithdraw = '/wallet/withdraw';
+  static const String walletTransactions = '/wallet/transactions';
+
+  // Paysuite
+  static const String paysuiteCheckout = '/paysuite/checkout';
+  static const String paysuiteCallback = '/paysuite/callback';
+  static const String paysuiteTransfer = '/paysuite/transfer';
+
+  // Escrow
+  static const String escrow = '/escrow';
+  static String escrowRelease(String orderId) => '/escrow/$orderId/release';
+  static String escrowDispute(String orderId) => '/escrow/$orderId/dispute';
+  static String escrowRefund(String orderId) => '/escrow/$orderId/refund';
 }

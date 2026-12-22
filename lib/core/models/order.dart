@@ -4,6 +4,7 @@ class Order {
   final String id;
   final String orderNumber;
   final String buyerId;
+  final String buyerName;
   final List<OrderItem> items;
   final double totalAmount;
   final double deliveryFee;
@@ -20,6 +21,7 @@ class Order {
     required this.id,
     required this.orderNumber,
     this.buyerId = 'u1',
+    this.buyerName = '',
     required this.items,
     required this.totalAmount,
     this.deliveryFee = 250,
@@ -38,11 +40,13 @@ class Order {
       id: json['id'] as String,
       orderNumber: json['order_number'] as String,
       buyerId: json['buyer_id'] as String? ?? 'u1',
+      buyerName: json['buyer_name'] as String? ?? '',
       items: (json['items'] as List)
           .map((i) => OrderItem.fromJson(i as Map<String, dynamic>))
           .toList(),
       totalAmount: (json['total_amount'] as num).toDouble(),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
+      discountAmount: (json['discount_amount'] as num?)?.toDouble() ?? 0,
       status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
       deliveryAddress: json['delivery_address'] as String,
       paymentMethod: json['payment_method'] as String,
@@ -66,9 +70,11 @@ class Order {
       'id': id,
       'order_number': orderNumber,
       'buyer_id': buyerId,
+      'buyer_name': buyerName,
       'items': items.map((i) => i.toJson()).toList(),
       'total_amount': totalAmount,
       'delivery_fee': deliveryFee,
+      'discount_amount': discountAmount,
       'status': status.name,
       'delivery_address': deliveryAddress,
       'payment_method': paymentMethod,
@@ -86,6 +92,7 @@ class Order {
 
   String get formattedTotal => totalMT.formatted;
   String get formattedDeliveryFee => deliveryFeeMT.formatted;
+  String get formattedDiscount => Meticais(discountAmount).formatted;
   double get grandTotal => grandTotalMT.value;
   String get formattedGrandTotal => grandTotalMT.formatted;
 
@@ -93,6 +100,7 @@ class Order {
     String? id,
     String? orderNumber,
     String? buyerId,
+    String? buyerName,
     List<OrderItem>? items,
     double? totalAmount,
     double? deliveryFee,
@@ -109,6 +117,7 @@ class Order {
       id: id ?? this.id,
       orderNumber: orderNumber ?? this.orderNumber,
       buyerId: buyerId ?? this.buyerId,
+      buyerName: buyerName ?? this.buyerName,
       items: items ?? this.items,
       totalAmount: totalAmount ?? this.totalAmount,
       deliveryFee: deliveryFee ?? this.deliveryFee,

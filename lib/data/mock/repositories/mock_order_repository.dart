@@ -45,6 +45,7 @@ class MockOrderRepository implements OrderRepository {
   @override
   Future<Order> create({
     required String buyerId,
+    String buyerName = '',
     required List<OrderItem> items,
     required double totalAmount,
     double deliveryFee = 250,
@@ -58,6 +59,7 @@ class MockOrderRepository implements OrderRepository {
       id: 'o${DateTime.now().millisecondsSinceEpoch}',
       orderNumber: 'BANCA$_counter',
       buyerId: buyerId,
+      buyerName: buyerName,
       items: items,
       totalAmount: totalAmount,
       deliveryFee: deliveryFee,

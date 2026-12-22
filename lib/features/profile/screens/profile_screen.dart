@@ -12,6 +12,37 @@ import '../../../core/theme/app_colors.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
+  void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Apagar Conta'),
+        content: const Text(
+          'Tem a certeza que deseja apagar a sua conta?\n\n'
+          'Esta acção é irreversível. Todos os seus dados, '
+          'incluindo saldo na carteira, serão eliminados permanentemente.\n\n'
+          'Recomendamos que levante o seu saldo antes de apagar a conta.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                await ref.read(authProvider.notifier).deleteAccount();
+              } catch (_) {}
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Apagar Conta'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showLanguagePicker(BuildContext context, WidgetRef ref) {
     final currentLocale = ref.read(localeProvider);
     showModalBottomSheet(
@@ -159,7 +190,9 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        user?.email ?? '',
+                        user?.phone != null
+                            ? '+258 ${user!.phone}'
+                            : '',
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           color: Colors.white.withValues(alpha: 0.8),
@@ -295,6 +328,14 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          _SectionLabel(label: 'Carteira'),
+          _MenuItem(
+            icon: Icons.account_balance_wallet_outlined,
+            label: 'Minha Carteira',
+            color: AppColors.primary,
+            onTap: () => context.push('/wallet'),
+          ),
+          const SizedBox(height: 8),
           _SectionLabel(label: 'Compras'),
           _MenuItem(
             icon: Icons.receipt_long_outlined,
@@ -414,12 +455,12 @@ class ProfileScreen extends ConsumerWidget {
           _MenuItem(
             icon: Icons.description_outlined,
             label: 'Termos e Condições',
-            onTap: () {},
+            onTap: () => context.push('/terms'),
           ),
           _MenuItem(
             icon: Icons.privacy_tip_outlined,
             label: 'Política de Privacidade',
-            onTap: () {},
+            onTap: () => context.push('/terms'),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -431,6 +472,17 @@ class ProfileScreen extends ConsumerWidget {
             ),
             icon: const Icon(Icons.logout),
             label: const Text('Sair'),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => _showDeleteAccountDialog(context, ref),
+              icon: const Icon(Icons.delete_forever, size: 18),
+              label: const Text('Apagar minha conta'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red[400],
+              ),
+            ),
           ),
           const SizedBox(height: 20),
           const Center(

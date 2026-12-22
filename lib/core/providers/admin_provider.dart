@@ -57,11 +57,10 @@ final adminStatsProvider = FutureProvider<AdminStatsData>((ref) async {
       ? (deliveredOrders / orders.length) * 100
       : 0;
   final activeProducts = products.where((p) => p.isActive).length;
-  final sellerIds = products.map((p) => p.sellerId).toSet();
 
   return AdminStatsData(
-    totalUsers: mockAdminUsers.length + 8,
-    totalSellers: sellerIds.length + mockAdminSellers.length,
+    totalUsers: mockAdminUsers.length,
+    totalSellers: mockAdminSellers.length,
     totalProducts: products.length,
     activeProducts: activeProducts,
     totalOrders: orders.length,

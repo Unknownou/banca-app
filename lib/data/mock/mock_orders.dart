@@ -4,11 +4,12 @@ final List<Order> mockOrders = [
   Order(
     id: 'o1',
     orderNumber: 'BANCA12345',
+    buyerName: 'Comprador Demo',
     items: const [
       OrderItem(
         productId: '2',
         productName: 'Mala Feminina Elegante',
-        productImageUrl: 'https://picsum.photos/seed/bag1/400/400',
+        productImageUrl: 'https://placehold.co/400x400/FCE7F3/9D174D/png?text=Mala+1',
         price: 1999,
         quantity: 1,
         sellerName: 'Moda Maputo',
@@ -41,15 +42,16 @@ final List<Order> mockOrders = [
   Order(
     id: 'o2',
     orderNumber: 'BANCA12300',
+    buyerName: 'Comprador Demo',
     items: const [
       OrderItem(
         productId: '1',
         productName: 'Ténis Esportivos Unissexo',
-        productImageUrl: 'https://picsum.photos/seed/shoe1/400/400',
+        productImageUrl: 'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
         price: 1499,
         quantity: 2,
         sellerName: 'Loja do João',
-        sellerId: 'u1',
+        sellerId: 's1',
       ),
     ],
     totalAmount: 2998,
@@ -79,24 +81,25 @@ final List<Order> mockOrders = [
   Order(
     id: 'o3',
     orderNumber: 'BANCA12350',
+    buyerName: 'Comprador Demo',
     items: const [
       OrderItem(
         productId: '4',
         productName: 'Fones Bluetooth Sem Fio',
-        productImageUrl: 'https://picsum.photos/seed/earbuds1/400/400',
+        productImageUrl: 'https://placehold.co/400x400/DCFCE7/166534/png?text=Fones',
         price: 2499,
         quantity: 1,
         sellerName: 'Loja do João',
-        sellerId: 'u1',
+        sellerId: 's1',
       ),
       OrderItem(
         productId: '6',
         productName: 'Creme Hidratante Corporal',
-        productImageUrl: 'https://picsum.photos/seed/cream1/400/400',
+        productImageUrl: 'https://placehold.co/400x400/FFE4E6/9F1239/png?text=Creme',
         price: 599,
         quantity: 3,
         sellerName: 'Loja do João',
-        sellerId: 'u1',
+        sellerId: 's1',
       ),
     ],
     totalAmount: 4296,
@@ -115,15 +118,16 @@ final List<Order> mockOrders = [
   Order(
     id: 'o4',
     orderNumber: 'BANCA12351',
+    buyerName: 'Comprador Demo',
     items: const [
       OrderItem(
         productId: '1',
         productName: 'Ténis Esportivos Unissexo',
-        productImageUrl: 'https://picsum.photos/seed/shoe1/400/400',
+        productImageUrl: 'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
         price: 1499,
         quantity: 1,
         sellerName: 'Loja do João',
-        sellerId: 'u1',
+        sellerId: 's1',
       ),
     ],
     totalAmount: 1499,
