@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# Um push novo cancela a verificação anterior do mesmo ramo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Aplicação móvel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # O analisador falha a build em erros. Os avisos e as sugestões de
+      # estilo não travam o PR.
+      - name: Analisar
+        run: flutter analyze
+
+      - name: Testes
+        run: flutter test
+
+  portal:
+    name: Portal de administração
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin-web/package-lock.json
+
+      - run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      # Onde mora o risco do portal: quem passa a autorização lê a plataforma
+      # inteira com a chave que ignora o RLS.
+      - name: Testes de autorização
+        run: npm test
+
+      - name: Compilar
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-de-compilacao
+          SUPABASE_SERVICE_ROLE_KEY: chave-de-compilacao
+
+      # A chave de serviço ignora o RLS. Se alguma vez aparecer num ficheiro
+      # servido ao browser, o PR não passa.
+      - name: A chave de serviço não chega ao browser
+        run: |
+          if grep -rl "chave-de-compilacao" .next/static/ 2>/dev/null; then
+            echo "::error::A chave de serviço apareceu num ficheiro estático servido ao browser."
+            exit 1
+          fi
+          echo "A chave de serviço não aparece em nenhum ficheiro estático."
+
+      - name: Vulnerabilidades nas dependências
+        run: npm audit --audit-level=high
