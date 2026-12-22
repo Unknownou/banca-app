@@ -37,12 +37,7 @@ import '../../features/seller/screens/seller_promotions_screen.dart';
 import '../../features/seller/screens/seller_settings_screen.dart';
 import '../../features/seller/screens/seller_profile_screen.dart';
 import '../../features/seller/screens/seller_public_profile_screen.dart';
-import '../../features/admin/screens/admin_dashboard_screen.dart';
-import '../../features/admin/screens/admin_management_screen.dart';
-import '../../features/admin/screens/admin_reports_screen.dart';
-import '../../features/admin/screens/admin_settings_screen.dart';
 import 'seller_shell.dart';
-import 'admin_shell.dart';
 import '../../features/chat/screens/chat_list_screen.dart';
 import '../../features/chat/screens/chat_detail_screen.dart';
 import '../../features/coupons/screens/coupons_screen.dart';
@@ -55,7 +50,6 @@ import '../../features/wallet/screens/wallet_screen.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 final _sellerShellNavigatorKey = GlobalKey<NavigatorState>();
-final _adminShellNavigatorKey = GlobalKey<NavigatorState>();
 
 class _AuthNotifierBridge extends ChangeNotifier {
   _AuthNotifierBridge(this._ref) {
@@ -111,8 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (isGuest && !isAuth) {
         if (authRequired.any((r) => path.startsWith(r)) ||
-            path.startsWith('/seller') ||
-            path.startsWith('/admin')) {
+            path.startsWith('/seller')) {
           return '/login';
         }
       }
@@ -121,9 +114,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/';
       }
       if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
-        return '/';
-      }
-      if (isAuth && path.startsWith('/admin') && user?.isAdmin != true) {
         return '/';
       }
       return null;
@@ -348,28 +338,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             child: SellerPublicProfileScreen(sellerId: sellerId),
           );
         },
-      ),
-      ShellRoute(
-        navigatorKey: _adminShellNavigatorKey,
-        builder: (context, state, child) => AdminShell(child: child),
-        routes: [
-          GoRoute(
-            path: '/admin',
-            builder: (context, state) => const AdminDashboardScreen(),
-          ),
-          GoRoute(
-            path: '/admin/management',
-            builder: (context, state) => const AdminManagementScreen(),
-          ),
-          GoRoute(
-            path: '/admin/reports',
-            builder: (context, state) => const AdminReportsScreen(),
-          ),
-          GoRoute(
-            path: '/admin/settings',
-            builder: (context, state) => const AdminSettingsScreen(),
-          ),
-        ],
       ),
     ],
   );

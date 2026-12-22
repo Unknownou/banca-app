@@ -134,20 +134,6 @@ class SellerProfileScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              if (user?.isAdmin == true) ...[
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ModeCard(
-                    icon: Icons.admin_panel_settings,
-                    label: 'Admin',
-                    color: AppColors.error,
-                    onTap: () {
-                      ref.read(authProvider.notifier).switchMode(AppMode.admin);
-                      context.go('/admin');
-                    },
-                  ),
-                ),
-              ],
             ],
           ),
           const SizedBox(height: 20),

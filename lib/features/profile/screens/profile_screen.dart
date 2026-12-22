@@ -234,7 +234,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          if (user?.isSeller == true || user?.isAdmin == true) ...[
+          if (user?.isSeller == true) ...[
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
@@ -246,44 +246,15 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            Row(
-              children: [
-                if (user?.isSeller == true)
-                  Expanded(
-                    child: _ModeCard(
-                      icon: Icons.storefront,
-                      label: 'Vendedor',
-                      subtitle: 'Gerir produtos',
-                      gradient: [AppColors.secondary, AppColors.secondaryLight],
-                      onTap: () {
-                        ref
-                            .read(authProvider.notifier)
-                            .switchMode(AppMode.seller);
-                        context.go('/seller');
-                      },
-                    ),
-                  ),
-                if (user?.isSeller == true && user?.isAdmin == true)
-                  const SizedBox(width: 12),
-                if (user?.isAdmin == true)
-                  Expanded(
-                    child: _ModeCard(
-                      icon: Icons.admin_panel_settings,
-                      label: 'Admin',
-                      subtitle: 'Gerir plataforma',
-                      gradient: [
-                        AppColors.error,
-                        AppColors.error.withValues(alpha: 0.7),
-                      ],
-                      onTap: () {
-                        ref
-                            .read(authProvider.notifier)
-                            .switchMode(AppMode.admin);
-                        context.go('/admin');
-                      },
-                    ),
-                  ),
-              ],
+            _ModeCard(
+              icon: Icons.storefront,
+              label: 'Vendedor',
+              subtitle: 'Gerir produtos',
+              gradient: [AppColors.secondary, AppColors.secondaryLight],
+              onTap: () {
+                ref.read(authProvider.notifier).switchMode(AppMode.seller);
+                context.go('/seller');
+              },
             ),
             const SizedBox(height: 16),
           ],

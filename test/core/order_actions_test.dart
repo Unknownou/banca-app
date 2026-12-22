@@ -210,15 +210,18 @@ void main() {
       expect(updated.status, OrderStatus.confirmed);
     });
 
-    test('o admin pode actualizar qualquer encomenda', () async {
+    test('um admin não actualiza encomendas pela app', () async {
       final c = _container(repo, makeUser(id: 'adm', isAdmin: true));
       final order = await seed(c);
 
-      final updated = await c
-          .read(orderActionsProvider)
-          .updateOrderStatus(order.id, OrderStatus.delivered);
-
-      expect(updated.status, OrderStatus.delivered);
+      await expectLater(
+        c.read(orderActionsProvider).updateOrderStatus(
+          order.id,
+          OrderStatus.delivered,
+        ),
+        throwsStateError,
+      );
+      expect(repo.orders.single.status, OrderStatus.pending);
     });
 
     test('o comprador não pode actualizar o estado', () async {
@@ -249,7 +252,7 @@ void main() {
     });
 
     test('falha se a encomenda não existe', () async {
-      final c = _container(repo, makeUser(id: 'adm', isAdmin: true));
+      final c = _container(repo, makeUser(id: 's1', isSeller: true));
 
       await expectLater(
         c.read(orderActionsProvider).updateOrderStatus(

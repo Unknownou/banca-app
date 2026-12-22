@@ -4,7 +4,6 @@ import '../../data/di/repositories_module.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
-import 'admin_provider.dart';
 
 final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
   final repo = ref.watch(orderRepositoryProvider);
@@ -33,7 +32,7 @@ final orderDetailProvider = FutureProvider.family<Order?, String>((
 
   final isBuyer = order.buyerId == user.id;
   final isSeller = order.items.any((item) => item.sellerId == user.id);
-  if (!user.isAdmin && !isBuyer && !isSeller) return null;
+  if (!isBuyer && !isSeller) return null;
   return order;
 });
 
@@ -100,7 +99,6 @@ class OrderActions {
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
-    ref.invalidate(allOrdersProvider);
     for (final order in createdOrders) {
       ref.invalidate(orderDetailProvider(order.id));
     }
@@ -121,7 +119,7 @@ class OrderActions {
       throw StateError('Encomenda não encontrada');
     }
     final isSeller = currentOrder.items.any((item) => item.sellerId == user.id);
-    if (!user.isAdmin && !isSeller) {
+    if (!isSeller) {
       throw StateError('Não tem permissões para actualizar esta encomenda.');
     }
 
