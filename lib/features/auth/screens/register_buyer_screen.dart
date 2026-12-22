@@ -22,11 +22,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
   String _selectedProvince = 'Maputo';
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
   bool _acceptedTerms = false;
   OperatorInfo? _detectedOperator;
 
@@ -54,8 +50,6 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
     _phoneController.removeListener(_onPhoneChanged);
     _nameController.dispose();
     _phoneController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -83,12 +77,11 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
       return;
     }
 
-    await ref.read(authProvider.notifier).register(
-          name: _nameController.text.trim(),
-          phone: OperatorDetector.normalize(phone),
-          password: _passwordController.text,
-          province: _selectedProvince,
-        );
+    await ref.read(authProvider.notifier).requestOtp(
+      phone: OperatorDetector.normalize(phone),
+      name: _nameController.text.trim(),
+      province: _selectedProvince,
+    );
 
     if (!mounted) return;
     final authState = ref.read(authProvider);
@@ -109,7 +102,6 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => OtpVerificationSheet(
         phone: _phoneController.text.trim(),
-        isRegistration: true,
         onVerified: () {
           Navigator.of(context).pop();
           AppSnackbar.success(context, 'Conta criada com sucesso!');
@@ -198,47 +190,6 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                     .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                     .toList(),
                 onChanged: (v) => setState(() => _selectedProvince = v!),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: InputDecoration(
-                  hintText: 'Senha',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                ),
-                validator: Validators.password,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _confirmPasswordController,
-                obscureText: _obscureConfirm,
-                decoration: InputDecoration(
-                  hintText: 'Confirmar Senha',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirm
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscureConfirm = !_obscureConfirm),
-                  ),
-                ),
-                validator: (v) =>
-                    Validators.confirmPassword(v, _passwordController.text),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               const SizedBox(height: 20),
               Row(

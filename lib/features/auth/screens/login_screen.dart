@@ -20,8 +20,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
   OperatorInfo? _detectedOperator;
 
   @override
@@ -34,7 +32,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _phoneController.removeListener(_onPhoneChanged);
     _phoneController.dispose();
-    _passwordController.dispose();
     super.dispose();
   }
 
@@ -57,9 +54,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
-    await ref.read(authProvider.notifier).login(
-      OperatorDetector.normalize(phone),
-      _passwordController.text,
+    await ref.read(authProvider.notifier).requestOtp(
+      phone: OperatorDetector.normalize(phone),
     );
 
     if (!mounted) return;
@@ -149,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Entre com o seu número e senha',
+                        'Entre com o seu número de telefone',
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           color: AppColors.textSecondary,
@@ -185,38 +181,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : null,
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  validator: Validators.password,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  decoration: InputDecoration(
-                    hintText: 'Senha',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                      ),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
-                    ),
-                  ),
                   onFieldSubmitted: (_) => _handleLogin(),
                 ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.push('/forgot-password'),
-                    child: const Text('Esqueci a senha'),
-                  ),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -230,7 +197,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Entrar'),
+                        : const Text('Enviar código OTP'),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -283,160 +250,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Divider(),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    'Acesso Rápido (Demo)',
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      color: AppColors.textHint,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _QuickLoginButton(
-                        label: 'Comprador',
-                        icon: Icons.person,
-                        color: AppColors.primary,
-                        onTap: () async {
-                          await ref
-                              .read(authProvider.notifier)
-                              .login('840000000', 'demo123');
-                          if (mounted) {
-                            final s = ref.read(authProvider);
-                            if (s.authStep == AuthStep.otpSent) {
-                              final ok = await ref
-                                  .read(authProvider.notifier)
-                                  .verifyLoginOtp('123456');
-                              if (ok && mounted) {
-                                ref
-                                    .read(authProvider.notifier)
-                                    .switchMode(AppMode.buyer);
-                                context.go('/');
-                              }
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _QuickLoginButton(
-                        label: 'Vendedor',
-                        icon: Icons.storefront,
-                        color: AppColors.secondary,
-                        onTap: () async {
-                          await ref
-                              .read(authProvider.notifier)
-                              .login('840000001', 'demo123');
-                          if (mounted) {
-                            final s = ref.read(authProvider);
-                            if (s.authStep == AuthStep.otpSent) {
-                              final ok = await ref
-                                  .read(authProvider.notifier)
-                                  .verifyLoginOtp('123456');
-                              if (ok && mounted) {
-                                ref
-                                    .read(authProvider.notifier)
-                                    .switchMode(AppMode.seller);
-                                context.go('/seller');
-                              }
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _QuickLoginButton(
-                        label: 'Admin',
-                        icon: Icons.admin_panel_settings,
-                        color: AppColors.warning,
-                        onTap: () async {
-                          await ref
-                              .read(authProvider.notifier)
-                              .login('840000002', 'demo123');
-                          if (mounted) {
-                            final s = ref.read(authProvider);
-                            if (s.authStep == AuthStep.otpSent) {
-                              final ok = await ref
-                                  .read(authProvider.notifier)
-                                  .verifyLoginOtp('123456');
-                              if (ok && mounted) {
-                                ref
-                                    .read(authProvider.notifier)
-                                    .switchMode(AppMode.admin);
-                                context.go('/admin');
-                              }
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickLoginButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickLoginButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withValues(alpha: 0.2)),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
-              ),
-            ],
           ),
         ),
       ),

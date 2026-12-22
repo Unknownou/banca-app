@@ -3,56 +3,31 @@ import '../../repositories/auth_repository.dart';
 
 class MockAuthRepository implements AuthRepository {
   User? _currentUser;
-  String? _pendingOtp;
-
-  @override
-  Future<User> login(String phone, String password) async {
-    await Future.delayed(const Duration(seconds: 1));
-    _currentUser = User(
-      id: 'u1',
-      name: 'Comprador Demo',
-      email: '',
-      phone: phone,
-      province: 'Maputo',
-      isSeller: false,
-      isAdmin: false,
-      createdAt: DateTime(2026, 1, 1),
-    );
-    return _currentUser!;
-  }
-
-  @override
-  Future<User> register({
-    required String name,
-    required String phone,
-    required String password,
-    required String province,
-    String? email,
-    bool isSeller = false,
-  }) async {
-    await Future.delayed(const Duration(seconds: 1));
-    _currentUser = User(
-      id: 'u_new',
-      name: name,
-      email: email ?? '',
-      phone: phone,
-      province: province,
-      isSeller: isSeller,
-      createdAt: DateTime.now(),
-    );
-    return _currentUser!;
-  }
 
   @override
   Future<void> requestOtp(String phone) async {
     await Future.delayed(const Duration(milliseconds: 500));
-    _pendingOtp = '123456';
   }
 
   @override
-  Future<bool> verifyOtp(String phone, String code) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    return code == (_pendingOtp ?? '123456');
+  Future<User> verifyOtpAndAuth({
+    required String phone,
+    required String code,
+    String? name,
+    String? province,
+  }) async {
+    await Future.delayed(const Duration(seconds: 1));
+    _currentUser = User(
+      id: 'u1',
+      name: name ?? 'Comprador Demo',
+      email: '',
+      phone: phone,
+      province: province ?? 'Maputo',
+      isSeller: false,
+      isAdmin: false,
+      createdAt: DateTime.now(),
+    );
+    return _currentUser!;
   }
 
   @override
@@ -94,22 +69,6 @@ class MockAuthRepository implements AuthRepository {
         isSeller: true,
       );
     }
-  }
-
-  @override
-  Future<void> requestPasswordResetOtp(String phone) async {
-    await Future.delayed(const Duration(seconds: 1));
-  }
-
-  @override
-  Future<bool> verifyPasswordResetOtp(String phone, String code) async {
-    await Future.delayed(const Duration(seconds: 1));
-    return code == '123456';
-  }
-
-  @override
-  Future<void> resetPassword(String newPassword) async {
-    await Future.delayed(const Duration(seconds: 1));
   }
 
   @override

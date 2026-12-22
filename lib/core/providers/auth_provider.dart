@@ -5,7 +5,7 @@ import '../models/user.dart';
 
 enum AppMode { buyer, seller, admin }
 
-enum AuthStep { idle, credentials, otpSent, otpVerified, authenticated }
+enum AuthStep { idle, otpSent, authenticated }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(ref);
@@ -19,6 +19,8 @@ class AuthState {
   final AppMode activeMode;
   final AuthStep authStep;
   final String? pendingPhone;
+  final String? pendingName;
+  final String? pendingProvince;
   final String? error;
 
   const AuthState({
@@ -29,6 +31,8 @@ class AuthState {
     this.activeMode = AppMode.buyer,
     this.authStep = AuthStep.idle,
     this.pendingPhone,
+    this.pendingName,
+    this.pendingProvince,
     this.error,
   });
 
@@ -43,6 +47,8 @@ class AuthState {
     AppMode? activeMode,
     AuthStep? authStep,
     String? pendingPhone,
+    String? pendingName,
+    String? pendingProvince,
     String? error,
   }) {
     return AuthState(
@@ -54,6 +60,8 @@ class AuthState {
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,
       pendingPhone: pendingPhone ?? this.pendingPhone,
+      pendingName: pendingName ?? this.pendingName,
+      pendingProvince: pendingProvince ?? this.pendingProvince,
       error: error,
     );
   }
@@ -75,35 +83,39 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(hasCompletedOnboarding: true);
   }
 
-  Future<void> login(String phone, String password) async {
+  Future<void> requestOtp({
+    required String phone,
+    String? name,
+    String? province,
+  }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final repo = _ref.read(authRepositoryProvider);
-      final user = await repo.login(phone, password);
+      await repo.requestOtp(phone);
       state = state.copyWith(
         isLoading: false,
         pendingPhone: phone,
-        authStep: AuthStep.credentials,
+        pendingName: name,
+        pendingProvince: province,
+        authStep: AuthStep.otpSent,
       );
-      await repo.requestOtp(phone);
-      state = state.copyWith(authStep: AuthStep.otpSent);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
-  Future<bool> verifyLoginOtp(String code) async {
+  Future<bool> verifyOtp(String code) async {
     final phone = state.pendingPhone;
     if (phone == null) return false;
     state = state.copyWith(isLoading: true, error: null);
     try {
       final repo = _ref.read(authRepositoryProvider);
-      final valid = await repo.verifyOtp(phone, code);
-      if (!valid) {
-        state = state.copyWith(isLoading: false, error: 'Código OTP inválido');
-        return false;
-      }
-      final user = await repo.login(phone, '');
+      final user = await repo.verifyOtpAndAuth(
+        phone: phone,
+        code: code,
+        name: state.pendingName,
+        province: state.pendingProvince,
+      );
       state = AuthState(
         user: user,
         hasCompletedOnboarding: true,
@@ -116,75 +128,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
-    }
-  }
-
-  Future<void> register({
-    required String name,
-    required String phone,
-    required String password,
-    required String province,
-    String? email,
-    bool isSeller = false,
-  }) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      await repo.register(
-        name: name,
-        phone: phone,
-        password: password,
-        province: province,
-        email: email,
-        isSeller: isSeller,
-      );
-      await repo.requestOtp(phone);
-      state = state.copyWith(
-        isLoading: false,
-        pendingPhone: phone,
-        authStep: AuthStep.otpSent,
-      );
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-    }
-  }
-
-  Future<bool> verifyRegistrationOtp(String code) async {
-    final phone = state.pendingPhone;
-    if (phone == null) return false;
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      final valid = await repo.verifyOtp(phone, code);
-      if (!valid) {
-        state = state.copyWith(isLoading: false, error: 'Código OTP inválido');
-        return false;
-      }
-      final user = await repo.getCurrentUser();
-      state = AuthState(
-        user: user,
-        hasCompletedOnboarding: true,
-        authStep: AuthStep.authenticated,
-      );
-      return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      return false;
-    }
-  }
-
-  Future<void> requestOtp(String phone) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      await repo.requestOtp(phone);
-      state = state.copyWith(
-        isLoading: false,
-        pendingPhone: phone,
-        authStep: AuthStep.otpSent,
-      );
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -236,46 +179,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState(hasCompletedOnboarding: true, isGuest: false);
   }
 
-  Future<void> requestPasswordResetOtp(String phone) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      await repo.requestPasswordResetOtp(phone);
-      state = state.copyWith(
-        isLoading: false,
-        pendingPhone: phone,
-      );
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      rethrow;
-    }
-  }
-
-  Future<bool> verifyPasswordResetOtp(String phone, String code) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      final valid = await repo.verifyPasswordResetOtp(phone, code);
-      state = state.copyWith(isLoading: false);
-      return valid;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      return false;
-    }
-  }
-
-  Future<void> resetPassword(String newPassword) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final repo = _ref.read(authRepositoryProvider);
-      await repo.resetPassword(newPassword);
-      state = state.copyWith(isLoading: false);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      rethrow;
-    }
-  }
-
   Future<void> deleteAccount() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
@@ -293,6 +196,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void resetAuthStep() {
-    state = state.copyWith(authStep: AuthStep.idle, pendingPhone: null);
+    state = state.copyWith(
+      authStep: AuthStep.idle,
+      pendingPhone: null,
+      pendingName: null,
+      pendingProvince: null,
+    );
   }
 }

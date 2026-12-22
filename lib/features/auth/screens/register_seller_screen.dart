@@ -22,14 +22,10 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
   int _currentStep = 0;
   final _formKeys = List.generate(3, (_) => GlobalKey<FormState>());
 
-  // Step 1: Personal data
+  // Step 1: Personal data (no password)
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
   String _selectedProvince = 'Maputo';
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
   bool _acceptedTerms = false;
   OperatorInfo? _detectedOperator;
 
@@ -80,8 +76,6 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     _phoneController.removeListener(_onPhoneChanged);
     _nameController.dispose();
     _phoneController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
     _nuitController.dispose();
     _biNumberController.dispose();
     _storeNameController.dispose();
@@ -134,13 +128,11 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       return;
     }
 
-    await ref.read(authProvider.notifier).register(
-          name: _nameController.text.trim(),
-          phone: OperatorDetector.normalize(phone),
-          password: _passwordController.text,
-          province: _selectedProvince,
-          isSeller: true,
-        );
+    await ref.read(authProvider.notifier).requestOtp(
+      phone: OperatorDetector.normalize(phone),
+      name: _nameController.text.trim(),
+      province: _selectedProvince,
+    );
 
     if (!mounted) return;
     final authState = ref.read(authProvider);
@@ -161,7 +153,6 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => OtpVerificationSheet(
         phone: _phoneController.text.trim(),
-        isRegistration: true,
         onVerified: () async {
           Navigator.of(context).pop();
 
@@ -189,7 +180,6 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
   }
 
   Future<void> _pickImage(String label, void Function(String) onPicked) async {
-    // In production, use image_picker. For now, mock it.
     onPicked('mock_path_$label');
     setState(() {});
     AppSnackbar.info(context, 'Foto "$label" seleccionada (demo)');
@@ -314,47 +304,6 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                 .toList(),
             onChanged: (v) => setState(() => _selectedProvince = v!),
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            decoration: InputDecoration(
-              hintText: 'Senha',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-                onPressed: () =>
-                    setState(() => _obscurePassword = !_obscurePassword),
-              ),
-            ),
-            validator: Validators.password,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _confirmPasswordController,
-            obscureText: _obscureConfirm,
-            decoration: InputDecoration(
-              hintText: 'Confirmar Senha',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscureConfirm
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-                onPressed: () =>
-                    setState(() => _obscureConfirm = !_obscureConfirm),
-              ),
-            ),
-            validator: (v) =>
-                Validators.confirmPassword(v, _passwordController.text),
-            autovalidateMode: AutovalidateMode.onUserInteraction,
           ),
         ],
       ),
@@ -612,7 +561,6 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             ),
           if (_currentStep > 0) const SizedBox(width: 16),
           Expanded(
-            flex: _currentStep == 0 ? 1 : 1,
             child: ElevatedButton(
               onPressed: authState.isLoading
                   ? null

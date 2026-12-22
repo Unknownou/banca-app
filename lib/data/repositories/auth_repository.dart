@@ -1,17 +1,13 @@
 import '../../core/models/user.dart';
 
 abstract class AuthRepository {
-  Future<User> login(String phone, String password);
-  Future<User> register({
-    required String name,
-    required String phone,
-    required String password,
-    required String province,
-    String? email,
-    bool isSeller,
-  });
   Future<void> requestOtp(String phone);
-  Future<bool> verifyOtp(String phone, String code);
+  Future<User> verifyOtpAndAuth({
+    required String phone,
+    required String code,
+    String? name,
+    String? province,
+  });
   Future<void> logout();
   Future<User?> getCurrentUser();
   Future<User> updateProfile(User user);
@@ -25,8 +21,5 @@ abstract class AuthRepository {
     required String storeName,
     required String storeCategory,
   });
-  Future<void> requestPasswordResetOtp(String phone);
-  Future<bool> verifyPasswordResetOtp(String phone, String code);
-  Future<void> resetPassword(String newPassword);
   Future<void> deleteAccount();
 }

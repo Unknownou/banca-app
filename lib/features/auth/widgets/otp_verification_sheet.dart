@@ -11,13 +11,11 @@ import '../../../core/widgets/app_snackbar.dart';
 class OtpVerificationSheet extends ConsumerStatefulWidget {
   final String phone;
   final VoidCallback onVerified;
-  final bool isRegistration;
 
   const OtpVerificationSheet({
     super.key,
     required this.phone,
     required this.onVerified,
-    this.isRegistration = false,
   });
 
   @override
@@ -88,12 +86,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
     final code = _otpCode;
     if (code.length != 6) return;
 
-    bool ok;
-    if (widget.isRegistration) {
-      ok = await ref.read(authProvider.notifier).verifyRegistrationOtp(code);
-    } else {
-      ok = await ref.read(authProvider.notifier).verifyLoginOtp(code);
-    }
+    final ok = await ref.read(authProvider.notifier).verifyOtp(code);
 
     if (!mounted) return;
     if (ok) {
@@ -109,7 +102,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
   }
 
   void _resendOtp() async {
-    await ref.read(authProvider.notifier).requestOtp(widget.phone);
+    await ref.read(authProvider.notifier).requestOtp(phone: widget.phone);
     if (mounted) {
       _startResendTimer();
       AppSnackbar.success(context, 'Novo código enviado');

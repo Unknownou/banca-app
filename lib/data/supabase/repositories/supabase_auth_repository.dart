@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
 import '../../../core/models/user.dart';
@@ -7,68 +9,6 @@ import '../../repositories/auth_repository.dart';
 class SupabaseAuthRepository implements AuthRepository {
   supa.SupabaseClient get _client => ApiClient.client;
   supa.GoTrueClient get _auth => ApiClient.auth;
-
-  @override
-  Future<User> login(String phone, String password) async {
-    final fullPhone = _normalizePhone(phone);
-    final response = await _auth.signInWithPassword(
-      phone: fullPhone,
-      password: password,
-    );
-    if (response.user == null) {
-      throw Exception('Falha no login');
-    }
-    return _fetchProfile(response.user!.id);
-  }
-
-  @override
-  Future<User> register({
-    required String name,
-    required String phone,
-    required String password,
-    required String province,
-    String? email,
-    bool isSeller = false,
-  }) async {
-    final fullPhone = _normalizePhone(phone);
-    final response = await _auth.signUp(
-      phone: fullPhone,
-      password: password,
-      data: {
-        'full_name': name,
-        'province': province,
-        'role': isSeller ? 'seller' : 'buyer',
-      },
-    );
-    if (response.user == null) {
-      throw Exception('Falha no registo');
-    }
-
-    await _client.from('profile').upsert({
-      'id': response.user!.id,
-      'full_name': name,
-      'phone': phone.replaceAll(RegExp(r'[^0-9]'), '').replaceFirst('258', ''),
-      'role': isSeller ? 'seller' : 'buyer',
-      'province': province,
-      'is_admin': false,
-    });
-
-    if (isSeller) {
-      await _client.from('seller_profile').upsert({
-        'profile_id': response.user!.id,
-        'store_name': name,
-        'slug': _generateSlug(name),
-      });
-      await _client.from('seller_private').upsert({
-        'profile_id': response.user!.id,
-        'payout_method': _detectPayoutMethod(phone),
-        'payout_phone': phone.replaceAll(RegExp(r'[^0-9]'), '').replaceFirst('258', ''),
-        'kyc_status': 'none',
-      });
-    }
-
-    return _fetchProfile(response.user!.id);
-  }
 
   @override
   Future<void> requestOtp(String phone) async {
@@ -86,21 +26,47 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<bool> verifyOtp(String phone, String code) async {
-    try {
-      final response = await _client.functions.invoke(
-        'verify-otp',
-        body: {
-          'phone': phone,
-          'code': code,
-        },
-      );
-      if (response.status != 200) return false;
+  Future<User> verifyOtpAndAuth({
+    required String phone,
+    required String code,
+    String? name,
+    String? province,
+  }) async {
+    final response = await _client.functions.invoke(
+      'auth-otp',
+      body: {
+        'phone': phone,
+        'code': code,
+        if (name != null) 'name': name,
+        if (province != null) 'province': province,
+      },
+    );
+
+    if (response.status != 200) {
       final data = response.data as Map<String, dynamic>?;
-      return data?['verified'] == true;
-    } catch (e) {
-      return false;
+      throw Exception(data?['error'] ?? 'Falha na autenticação');
     }
+
+    final data = response.data as Map<String, dynamic>;
+    final accessToken = data['access_token'] as String;
+    final refreshToken = data['refresh_token'] as String;
+    final expiresIn = data['expires_in'] as int? ?? 3600;
+
+    // Set session in Supabase client
+    final sessionJson = jsonEncode({
+      'access_token': accessToken,
+      'refresh_token': refreshToken,
+      'token_type': 'bearer',
+      'expires_in': expiresIn,
+    });
+    await _auth.recoverSession(sessionJson);
+
+    final userId = data['user']?['id'] as String?;
+    if (userId == null) {
+      throw Exception('Falha ao obter dados do utilizador');
+    }
+
+    return _fetchProfile(userId);
   }
 
   @override
@@ -201,8 +167,10 @@ class SupabaseAuthRepository implements AuthRepository {
       biPhotoFrontUrl: sellerPrivate?['bi_photo_front_url'] as String?,
       biPhotoBackUrl: sellerPrivate?['bi_photo_back_url'] as String?,
       selfieUrl: sellerPrivate?['selfie_url'] as String?,
-      establishmentPhotoUrl: sellerPrivate?['establishment_photo_url'] as String?,
-      kycRejectionReason: sellerPrivate?['kyc_rejection_reason'] as String?,
+      establishmentPhotoUrl:
+          sellerPrivate?['establishment_photo_url'] as String?,
+      kycRejectionReason:
+          sellerPrivate?['kyc_rejection_reason'] as String?,
       walletId: wallet?['id'] as String?,
     );
   }
@@ -216,72 +184,10 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> requestPasswordResetOtp(String phone) async {
-    final response = await _client.functions.invoke(
-      'send-otp',
-      body: {
-        'phone': phone,
-        'purpose': 'password_reset',
-      },
-    );
-    if (response.status != 200) {
-      final data = response.data as Map<String, dynamic>?;
-      throw Exception(data?['error'] ?? 'Falha ao enviar OTP');
-    }
-  }
-
-  @override
-  Future<bool> verifyPasswordResetOtp(String phone, String code) async {
-    try {
-      final response = await _client.functions.invoke(
-        'verify-otp',
-        body: {
-          'phone': phone,
-          'code': code,
-        },
-      );
-      if (response.status != 200) return false;
-      final data = response.data as Map<String, dynamic>?;
-      return data?['verified'] == true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  @override
-  Future<void> resetPassword(String newPassword) async {
-    await _auth.updateUser(supa.UserAttributes(password: newPassword));
-  }
-
-  @override
   Future<void> deleteAccount() async {
     final userId = _auth.currentUser?.id;
     if (userId == null) throw Exception('Utilizador não autenticado');
     await _client.from('profile').delete().eq('id', userId);
     await _auth.signOut();
-  }
-
-  String _normalizePhone(String phone) {
-    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.startsWith('258')) return '+$digits';
-    if (digits.length == 9) return '+258$digits';
-    return '+$digits';
-  }
-
-  String _detectPayoutMethod(String phone) {
-    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    final local = digits.startsWith('258') ? digits.substring(3) : digits;
-    if (local.startsWith('84') || local.startsWith('85')) return 'mpesa';
-    if (local.startsWith('82') || local.startsWith('83')) return 'emola';
-    if (local.startsWith('86') || local.startsWith('87')) return 'mkesh';
-    return 'mpesa';
-  }
-
-  String _generateSlug(String name) {
-    return name
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
-        .trim()
-        .replaceAll(RegExp(r'\s+'), '-');
   }
 }
