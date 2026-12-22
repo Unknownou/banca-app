@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/*
+ * A paleta vem da aplicação (lib/core/theme/app_colors.dart), para que portal
+ * e app se reconheçam.
+ */
+@theme {
+  --color-banca-primary: #0756b8;
+  --color-banca-primary-light: #3a85d9;
+  --color-banca-dark: #001f3f;
+  --color-banca-surface-blue: #eaf4ff;
+
+  --color-banca-success: #16a34a;
+  --color-banca-warning: #f59e0b;
+  --color-banca-error: #dc2626;
+
+  --color-banca-bg: #f7f9fc;
+  --color-banca-text: #172b4d;
+  --color-banca-muted: #64748b;
+  --color-banca-hint: #9ca3af;
+  --color-banca-border: #e5e7eb;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-banca-bg);
+  color: var(--color-banca-text);
+}
+
+/* Densidade acima de decoração: numa fila, o que importa é quantas linhas se
+   vêem sem rolar. */
+table {
+  font-variant-numeric: tabular-nums;
+}
