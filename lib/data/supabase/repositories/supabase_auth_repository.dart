@@ -72,20 +72,32 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> requestOtp(String phone) async {
-    final fullPhone = _normalizePhone(phone);
-    await _auth.signInWithOtp(phone: fullPhone);
+    final response = await _client.functions.invoke(
+      'send-otp',
+      body: {
+        'phone': phone,
+        'purpose': 'login',
+      },
+    );
+    if (response.status != 200) {
+      final data = response.data as Map<String, dynamic>?;
+      throw Exception(data?['error'] ?? 'Falha ao enviar OTP');
+    }
   }
 
   @override
   Future<bool> verifyOtp(String phone, String code) async {
-    final fullPhone = _normalizePhone(phone);
     try {
-      final response = await _auth.verifyOTP(
-        phone: fullPhone,
-        token: code,
-        type: supa.OtpType.sms,
+      final response = await _client.functions.invoke(
+        'verify-otp',
+        body: {
+          'phone': phone,
+          'code': code,
+        },
       );
-      return response.session != null;
+      if (response.status != 200) return false;
+      final data = response.data as Map<String, dynamic>?;
+      return data?['verified'] == true;
     } catch (e) {
       return false;
     }
