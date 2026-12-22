@@ -212,8 +212,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () =>
-                        AppSnackbar.info(context, 'Funcionalidade em breve'),
+                    onPressed: () => context.push('/forgot-password'),
                     child: const Text('Esqueci a senha'),
                   ),
                 ),

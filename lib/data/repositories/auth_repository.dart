@@ -25,4 +25,8 @@ abstract class AuthRepository {
     required String storeName,
     required String storeCategory,
   });
+  Future<void> requestPasswordResetOtp(String phone);
+  Future<bool> verifyPasswordResetOtp(String phone, String code);
+  Future<void> resetPassword(String newPassword);
+  Future<void> deleteAccount();
 }

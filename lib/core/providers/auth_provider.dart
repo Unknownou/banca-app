@@ -224,6 +224,58 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState(hasCompletedOnboarding: true);
   }
 
+  Future<void> requestPasswordResetOtp(String phone) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      await repo.requestPasswordResetOtp(phone);
+      state = state.copyWith(
+        isLoading: false,
+        pendingPhone: phone,
+      );
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
+  Future<bool> verifyPasswordResetOtp(String phone, String code) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      final valid = await repo.verifyPasswordResetOtp(phone, code);
+      state = state.copyWith(isLoading: false);
+      return valid;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<void> resetPassword(String newPassword) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      await repo.resetPassword(newPassword);
+      state = state.copyWith(isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      await repo.deleteAccount();
+      state = const AuthState(hasCompletedOnboarding: true);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
   void clearError() {
     state = state.copyWith(error: null);
   }

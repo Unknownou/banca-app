@@ -215,6 +215,52 @@ class SupabaseAuthRepository implements AuthRepository {
     );
   }
 
+  @override
+  Future<void> requestPasswordResetOtp(String phone) async {
+    final response = await _client.functions.invoke(
+      'send-otp',
+      body: {
+        'phone': phone,
+        'purpose': 'password_reset',
+      },
+    );
+    if (response.status != 200) {
+      final data = response.data as Map<String, dynamic>?;
+      throw Exception(data?['error'] ?? 'Falha ao enviar OTP');
+    }
+  }
+
+  @override
+  Future<bool> verifyPasswordResetOtp(String phone, String code) async {
+    try {
+      final response = await _client.functions.invoke(
+        'verify-otp',
+        body: {
+          'phone': phone,
+          'code': code,
+        },
+      );
+      if (response.status != 200) return false;
+      final data = response.data as Map<String, dynamic>?;
+      return data?['verified'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> resetPassword(String newPassword) async {
+    await _auth.updateUser(supa.UserAttributes(password: newPassword));
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final userId = _auth.currentUser?.id;
+    if (userId == null) throw Exception('Utilizador não autenticado');
+    await _client.from('profile').delete().eq('id', userId);
+    await _auth.signOut();
+  }
+
   String _normalizePhone(String phone) {
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.startsWith('258')) return '+$digits';

@@ -27,6 +27,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
   String _selectedProvince = 'Maputo';
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _acceptedTerms = false;
   OperatorInfo? _detectedOperator;
 
   static const _provinces = [
@@ -70,6 +71,11 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
 
   void _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (!_acceptedTerms) {
+      AppSnackbar.error(context, 'Deve aceitar os Termos e Condições');
+      return;
+    }
 
     final phone = _phoneController.text.trim();
     if (!OperatorDetector.isValidMzPhone(phone)) {
@@ -234,7 +240,42 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                     Validators.confirmPassword(v, _passwordController.text),
                 autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    value: _acceptedTerms,
+                    onChanged: (v) =>
+                        setState(() => _acceptedTerms = v ?? false),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => context.push('/terms'),
+                      child: RichText(
+                        text: TextSpan(
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                          children: const [
+                            TextSpan(text: 'Li e aceito os '),
+                            TextSpan(
+                              text: 'Termos e Condições',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
