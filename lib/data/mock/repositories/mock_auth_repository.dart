@@ -10,9 +10,10 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> verifyOtpAndAuth({
+  Future<User> verifyOtpAndRegister({
     required String phone,
     required String code,
+    required String password,
     String? name,
     String? province,
   }) async {
@@ -23,6 +24,25 @@ class MockAuthRepository implements AuthRepository {
       email: '',
       phone: phone,
       province: province ?? 'Maputo',
+      isSeller: false,
+      isAdmin: false,
+      createdAt: DateTime.now(),
+    );
+    return _currentUser!;
+  }
+
+  @override
+  Future<User> login({
+    required String phone,
+    required String password,
+  }) async {
+    await Future.delayed(const Duration(seconds: 1));
+    _currentUser = User(
+      id: 'u1',
+      name: 'Comprador Demo',
+      email: '',
+      phone: phone,
+      province: 'Maputo',
       isSeller: false,
       isAdmin: false,
       createdAt: DateTime.now(),

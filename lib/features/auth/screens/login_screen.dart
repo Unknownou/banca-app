@@ -8,7 +8,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../widgets/otp_verification_sheet.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,7 +19,9 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
   OperatorInfo? _detectedOperator;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -32,6 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _phoneController.removeListener(_onPhoneChanged);
     _phoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -49,41 +51,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final phone = _phoneController.text.trim();
+    final password = _passwordController.text;
+
     if (!OperatorDetector.isValidMzPhone(phone)) {
       AppSnackbar.error(context, 'Número de telefone moçambicano inválido');
       return;
     }
 
-    await ref.read(authProvider.notifier).requestOtp(
-      phone: OperatorDetector.normalize(phone),
-    );
-
-    if (!mounted) return;
-    final authState = ref.read(authProvider);
-    if (authState.error != null) {
-      AppSnackbar.error(context, authState.error!);
+    if (password.isEmpty) {
+      AppSnackbar.error(context, 'Digite a sua senha');
       return;
     }
 
-    if (authState.authStep == AuthStep.otpSent) {
-      _showOtpSheet();
-    }
-  }
-
-  void _showOtpSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => OtpVerificationSheet(
-        phone: _phoneController.text.trim(),
-        onVerified: () {
-          Navigator.of(context).pop();
-          AppSnackbar.success(context, 'Bem-vindo ao BANCA!');
-          context.go('/');
-        },
-      ),
+    final ok = await ref.read(authProvider.notifier).login(
+      phone: OperatorDetector.normalize(phone),
+      password: password,
     );
+
+    if (!mounted) return;
+    if (ok) {
+      AppSnackbar.success(context, 'Bem-vindo ao BANCA!');
+      context.go('/');
+    } else {
+      final error = ref.read(authProvider).error;
+      AppSnackbar.error(context, error ?? 'Número ou senha incorrectos');
+    }
   }
 
   @override
@@ -145,7 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Entre com o seu número de telefone',
+                        'Entre com o seu número e senha',
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           color: AppColors.textSecondary,
@@ -181,6 +173,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : null,
                   ),
+                  onFieldSubmitted: (_) {},
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  validator: (v) =>
+                      v == null || v.isEmpty ? 'Digite a sua senha' : null,
+                  decoration: InputDecoration(
+                    hintText: 'Senha',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword),
+                    ),
+                  ),
                   onFieldSubmitted: (_) => _handleLogin(),
                 ),
                 const SizedBox(height: 24),
@@ -197,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Enviar código OTP'),
+                        : const Text('Entrar'),
                   ),
                 ),
                 const SizedBox(height: 24),

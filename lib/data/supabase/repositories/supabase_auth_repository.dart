@@ -26,9 +26,10 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> verifyOtpAndAuth({
+  Future<User> verifyOtpAndRegister({
     required String phone,
     required String code,
+    required String password,
     String? name,
     String? province,
   }) async {
@@ -37,6 +38,7 @@ class SupabaseAuthRepository implements AuthRepository {
       body: {
         'phone': phone,
         'code': code,
+        'password': password,
         if (name != null) 'name': name,
         if (province != null) 'province': province,
       },
@@ -64,6 +66,28 @@ class SupabaseAuthRepository implements AuthRepository {
     final userId = data['user']?['id'] as String?;
     if (userId == null) {
       throw Exception('Falha ao obter dados do utilizador');
+    }
+
+    return _fetchProfile(userId);
+  }
+
+  @override
+  Future<User> login({
+    required String phone,
+    required String password,
+  }) async {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    final localPhone = digits.startsWith('258') ? digits.substring(3) : digits;
+    final fakeEmail = 'banca.$localPhone@banca.app';
+
+    final response = await _auth.signInWithPassword(
+      email: fakeEmail,
+      password: password,
+    );
+
+    final userId = response.user?.id;
+    if (userId == null) {
+      throw Exception('Falha no login');
     }
 
     return _fetchProfile(userId);

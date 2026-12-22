@@ -26,9 +26,14 @@ class OtpVerificationSheet extends ConsumerStatefulWidget {
 class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
   final _otpControllers = List.generate(6, (_) => TextEditingController());
   final _focusNodes = List.generate(6, (_) => FocusNode());
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   Timer? _resendTimer;
   int _resendSeconds = 60;
   bool _canResend = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
 
   @override
   void initState() {
@@ -44,6 +49,9 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
     for (final f in _focusNodes) {
       f.dispose();
     }
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _passwordFocusNode.dispose();
     _resendTimer?.cancel();
     super.dispose();
   }
@@ -67,8 +75,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
     });
   }
 
-  String get _otpCode =>
-      _otpControllers.map((c) => c.text).join();
+  String get _otpCode => _otpControllers.map((c) => c.text).join();
 
   void _onOtpDigitChanged(int index, String value) {
     if (value.length == 1 && index < 5) {
@@ -78,15 +85,34 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
       _focusNodes[index - 1].requestFocus();
     }
     if (_otpCode.length == 6) {
-      _verifyOtp();
+      _passwordFocusNode.requestFocus();
     }
   }
 
-  void _verifyOtp() async {
+  void _verifyAndRegister() async {
     final code = _otpCode;
-    if (code.length != 6) return;
+    if (code.length != 6) {
+      AppSnackbar.error(context, 'Digite o código OTP de 6 dígitos');
+      return;
+    }
 
-    final ok = await ref.read(authProvider.notifier).verifyOtp(code);
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (password.length < 6) {
+      AppSnackbar.error(context, 'A senha deve ter no mínimo 6 caracteres');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      AppSnackbar.error(context, 'As senhas não coincidem');
+      return;
+    }
+
+    final ok = await ref.read(authProvider.notifier).verifyOtpAndRegister(
+          code: code,
+          password: password,
+        );
 
     if (!mounted) return;
     if (ok) {
@@ -126,139 +152,179 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
         top: 24,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.primarySurface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.sms_outlined,
-              size: 32,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Verificação OTP',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Enviámos um código para',
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                formattedPhone,
-                style: GoogleFonts.inter(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
-              if (operatorInfo.operator_ != MobileOperator.unknown) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    operatorInfo.shortName,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.primarySurface,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.sms_outlined,
+                size: 32,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Verificação e Senha',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Enviámos um código para',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  formattedPhone,
+                  style: GoogleFonts.inter(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 28),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(6, (i) {
-              return Container(
-                width: 48,
-                height: 56,
-                margin: EdgeInsets.only(right: i < 5 ? 8 : 0),
-                child: TextField(
-                  controller: _otpControllers[i],
-                  focusNode: _focusNodes[i],
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  maxLength: 1,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.border),
+                if (operatorInfo.operator_ != MobileOperator.unknown) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySurface,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
+                    child: Text(
+                      operatorInfo.shortName,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.primary,
-                        width: 2,
                       ),
                     ),
                   ),
-                  onChanged: (v) => _onOtpDigitChanged(i, v),
+                ],
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(6, (i) {
+                return Container(
+                  width: 46,
+                  height: 52,
+                  margin: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                  child: TextField(
+                    controller: _otpControllers[i],
+                    focusNode: _focusNodes[i],
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    maxLength: 1,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: AppColors.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    onChanged: (v) => _onOtpDigitChanged(i, v),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _passwordController,
+              focusNode: _passwordFocusNode,
+              obscureText: _obscurePassword,
+              decoration: InputDecoration(
+                hintText: 'Criar senha (mín. 6 caracteres)',
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                 ),
-              );
-            }),
-          ),
-          const SizedBox(height: 24),
-          if (authState.isLoading)
-            const CircularProgressIndicator()
-          else
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _otpCode.length == 6 ? _verifyOtp : null,
-                child: const Text('Verificar'),
               ),
             ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: _canResend ? _resendOtp : null,
-            child: Text(
-              _canResend
-                  ? 'Reenviar código'
-                  : 'Reenviar em $_resendSeconds s',
+            const SizedBox(height: 12),
+            TextField(
+              controller: _confirmPasswordController,
+              obscureText: _obscureConfirm,
+              decoration: InputDecoration(
+                hintText: 'Confirmar senha',
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscureConfirm
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscureConfirm = !_obscureConfirm),
+                ),
+              ),
+              onSubmitted: (_) => _verifyAndRegister(),
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+            if (authState.isLoading)
+              const CircularProgressIndicator()
+            else
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _verifyAndRegister,
+                  child: const Text('Criar Conta'),
+                ),
+              ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: _canResend ? _resendOtp : null,
+              child: Text(
+                _canResend
+                    ? 'Reenviar código'
+                    : 'Reenviar em $_resendSeconds s',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -104,15 +104,42 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> verifyOtp(String code) async {
+  Future<bool> login({
+    required String phone,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final repo = _ref.read(authRepositoryProvider);
+      final user = await repo.login(phone: phone, password: password);
+      state = AuthState(
+        user: user,
+        hasCompletedOnboarding: true,
+        authStep: AuthStep.authenticated,
+        activeMode: user.isAdmin
+            ? AppMode.admin
+            : (user.isSeller ? AppMode.seller : AppMode.buyer),
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> verifyOtpAndRegister({
+    required String code,
+    required String password,
+  }) async {
     final phone = state.pendingPhone;
     if (phone == null) return false;
     state = state.copyWith(isLoading: true, error: null);
     try {
       final repo = _ref.read(authRepositoryProvider);
-      final user = await repo.verifyOtpAndAuth(
+      final user = await repo.verifyOtpAndRegister(
         phone: phone,
         code: code,
+        password: password,
         name: state.pendingName,
         province: state.pendingProvince,
       );
