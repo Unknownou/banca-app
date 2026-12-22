@@ -108,8 +108,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _skip() {
-    ref.read(authProvider.notifier).completeOnboarding();
-    context.go('/login');
+    ref.read(authProvider.notifier).enterGuestMode();
+    context.go('/');
   }
 }
 

@@ -89,18 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/terms',
       ];
 
-      const guestAllowed = [
-        '/',
-        '/categories',
-        '/search',
-        '/terms',
-      ];
-
       const authRequired = [
         '/cart',
         '/checkout',
         '/wallet',
-        '/profile',
         '/orders',
         '/wishlist',
         '/addresses',
@@ -504,10 +496,6 @@ class MainShell extends ConsumerWidget {
         context.go('/cart');
         break;
       case 3:
-        if (isGuest) {
-          LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder ao perfil.');
-          return;
-        }
         context.go('/profile');
         break;
       default:

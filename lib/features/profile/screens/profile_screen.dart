@@ -133,6 +133,12 @@ class ProfileScreen extends ConsumerWidget {
     final authState = ref.watch(authProvider);
     final user = authState.user;
 
+    if (!authState.isAuthenticated) {
+      return _GuestProfileView(
+        onShowLanguagePicker: () => _showLanguagePicker(context, ref),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Perfil')),
       body: ListView(
@@ -573,6 +579,189 @@ class _SectionLabel extends StatelessWidget {
           color: AppColors.textSecondary,
           letterSpacing: 0.3,
         ),
+      ),
+    );
+  }
+}
+
+class _GuestProfileView extends ConsumerWidget {
+  final VoidCallback onShowLanguagePicker;
+
+  const _GuestProfileView({required this.onShowLanguagePicker});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Perfil')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryDark],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 36,
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  child: const Icon(
+                    Icons.person_outline,
+                    size: 40,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Visitante',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Entre ou crie uma conta para comprar,\ngerir pedidos e muito mais',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => context.go('/login'),
+              icon: const Icon(Icons.login),
+              label: const Text('Entrar'),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/register'),
+              icon: const Icon(Icons.person_add_outlined),
+              label: const Text('Criar conta'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/register-seller'),
+              icon: const Icon(Icons.storefront_outlined),
+              label: const Text('Abrir minha banca'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(label: 'Preferências'),
+          Builder(
+            builder: (context) {
+              final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  leading: Icon(
+                    isDark ? Icons.dark_mode : Icons.light_mode,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: const Text('Modo Escuro'),
+                  trailing: Switch(
+                    value: isDark,
+                    onChanged: (_) =>
+                        ref.read(themeProvider.notifier).toggleTheme(),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
+          Builder(
+            builder: (context) {
+              final currentLocale = ref.watch(localeProvider);
+              final currentAppLocale = supportedLocales.firstWhere(
+                (l) => l.code == currentLocale.languageCode,
+                orElse: () => supportedLocales.first,
+              );
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.language,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: const Text('Idioma'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${currentAppLocale.flag} ${currentAppLocale.name}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textHint,
+                      ),
+                    ],
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  onTap: onShowLanguagePicker,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          _SectionLabel(label: 'Suporte'),
+          _MenuItem(
+            icon: Icons.help_outline,
+            label: 'Ajuda / FAQ',
+            onTap: () {},
+          ),
+          _MenuItem(
+            icon: Icons.description_outlined,
+            label: 'Termos e Condições',
+            onTap: () => context.push('/terms'),
+          ),
+          _MenuItem(
+            icon: Icons.privacy_tip_outlined,
+            label: 'Política de Privacidade',
+            onTap: () => context.push('/terms'),
+          ),
+          const SizedBox(height: 20),
+          const Center(
+            child: Text(
+              'BANCA v2.0.0',
+              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+            ),
+          ),
+        ],
       ),
     );
   }

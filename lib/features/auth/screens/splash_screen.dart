@@ -74,7 +74,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (auth.isAuthenticated) {
         context.go('/');
       } else if (auth.hasCompletedOnboarding) {
-        context.go('/login');
+        ref.read(authProvider.notifier).enterGuestMode();
+        context.go('/');
       } else {
         context.go('/onboarding');
       }
