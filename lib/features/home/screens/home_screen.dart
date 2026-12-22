@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/login_required_dialog.dart';
 import '../../../core/widgets/category_chip.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/product_carousel.dart';
@@ -91,12 +93,26 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           const Spacer(),
                           IconButton(
-                            onPressed: () => context.push('/chats'),
+                            onPressed: () {
+                              final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                              if (isGuest) {
+                                LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder às mensagens.');
+                                return;
+                              }
+                              context.push('/chats');
+                            },
                             tooltip: 'Mensagens',
                             icon: const Icon(Icons.chat_outlined, size: 22),
                           ),
                           IconButton(
-                            onPressed: () => context.push('/notifications'),
+                            onPressed: () {
+                              final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                              if (isGuest) {
+                                LoginRequiredDialog.show(context, message: 'Crie uma conta para ver notificações.');
+                                return;
+                              }
+                              context.push('/notifications');
+                            },
                             tooltip: 'Notificações',
                             icon: Badge(
                               label: unreadCount.when(
@@ -355,6 +371,11 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => context.push('/product/${product.id}'),
                         onAddToCart: product.stock > 0
                             ? () {
+                                final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                                if (isGuest) {
+                                  LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                                  return;
+                                }
                                 ref
                                     .read(cartProvider.notifier)
                                     .addItem(product);
@@ -461,6 +482,11 @@ class HomeScreen extends ConsumerWidget {
                             onTap: () => context.push('/product/${product.id}'),
                             onAddToCart: product.stock > 0
                                 ? () {
+                                    final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                                    if (isGuest) {
+                                      LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                                      return;
+                                    }
                                     ref
                                         .read(cartProvider.notifier)
                                         .addItem(product);

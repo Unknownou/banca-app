@@ -12,6 +12,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/chat_provider.dart';
 import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/login_required_dialog.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/rating_stars.dart';
 import '../../../core/widgets/shimmer_loading.dart';
@@ -455,6 +456,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
+                          final authState = ref.read(authProvider);
+                          if (authState.isGuest && !authState.isAuthenticated) {
+                            LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                            return;
+                          }
                           ref
                               .read(cartProvider.notifier)
                               .addItem(product, quantity: _quantity);
@@ -484,6 +490,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () {
+                          final authState = ref.read(authProvider);
+                          if (authState.isGuest && !authState.isAuthenticated) {
+                            LoginRequiredDialog.show(context, message: 'Crie uma conta para comprar produtos.');
+                            return;
+                          }
                           ref
                               .read(cartProvider.notifier)
                               .addItem(product, quantity: _quantity);

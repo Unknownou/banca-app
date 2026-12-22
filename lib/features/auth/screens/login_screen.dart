@@ -267,7 +267,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label: const Text('Abrir minha banca'),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      ref.read(authProvider.notifier).enterGuestMode();
+                      context.go('/');
+                    },
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Explorar como visitante'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textHint,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 12),
                 Center(

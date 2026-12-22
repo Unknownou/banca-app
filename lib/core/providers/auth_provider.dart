@@ -15,6 +15,7 @@ class AuthState {
   final User? user;
   final bool isLoading;
   final bool hasCompletedOnboarding;
+  final bool isGuest;
   final AppMode activeMode;
   final AuthStep authStep;
   final String? pendingPhone;
@@ -24,6 +25,7 @@ class AuthState {
     this.user,
     this.isLoading = false,
     this.hasCompletedOnboarding = false,
+    this.isGuest = false,
     this.activeMode = AppMode.buyer,
     this.authStep = AuthStep.idle,
     this.pendingPhone,
@@ -31,11 +33,13 @@ class AuthState {
   });
 
   bool get isAuthenticated => user != null;
+  bool get canBrowse => isAuthenticated || isGuest;
 
   AuthState copyWith({
     User? user,
     bool? isLoading,
     bool? hasCompletedOnboarding,
+    bool? isGuest,
     AppMode? activeMode,
     AuthStep? authStep,
     String? pendingPhone,
@@ -46,6 +50,7 @@ class AuthState {
       isLoading: isLoading ?? this.isLoading,
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      isGuest: isGuest ?? this.isGuest,
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,
       pendingPhone: pendingPhone ?? this.pendingPhone,
@@ -58,6 +63,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final Ref _ref;
 
   AuthNotifier(this._ref) : super(const AuthState());
+
+  void enterGuestMode() {
+    state = state.copyWith(
+      hasCompletedOnboarding: true,
+      isGuest: true,
+    );
+  }
 
   void completeOnboarding() {
     state = state.copyWith(hasCompletedOnboarding: true);
@@ -221,7 +233,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> logout() async {
     final repo = _ref.read(authRepositoryProvider);
     await repo.logout();
-    state = const AuthState(hasCompletedOnboarding: true);
+    state = const AuthState(hasCompletedOnboarding: true, isGuest: false);
   }
 
   Future<void> requestPasswordResetOtp(String phone) async {

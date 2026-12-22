@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_colors.dart';
+import '../widgets/login_required_dialog.dart';
 import '../widgets/page_transitions.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
@@ -73,32 +74,58 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final isAuth = authState.isAuthenticated;
+      final isGuest = authState.isGuest;
+      final canBrowse = authState.canBrowse;
       final isOnboarded = authState.hasCompletedOnboarding;
       final user = authState.user;
       final path = state.matchedLocation;
 
+      const authPages = [
+        '/login',
+        '/register',
+        '/register-seller',
+        '/onboarding',
+        '/forgot-password',
+        '/terms',
+      ];
+
+      const guestAllowed = [
+        '/',
+        '/categories',
+        '/search',
+        '/terms',
+      ];
+
+      const authRequired = [
+        '/cart',
+        '/checkout',
+        '/wallet',
+        '/profile',
+        '/orders',
+        '/wishlist',
+        '/addresses',
+        '/notifications',
+        '/coupons',
+        '/loyalty',
+        '/chat',
+      ];
+
       if (path == '/splash') return null;
       if (!isOnboarded && path != '/onboarding') return '/onboarding';
-      if (!isAuth &&
-          ![
-            '/login',
-            '/register',
-            '/register-seller',
-            '/onboarding',
-            '/forgot-password',
-            '/terms',
-          ].contains(path)) {
+
+      if (!canBrowse && !authPages.contains(path)) {
         return '/login';
       }
-      if (isAuth &&
-          [
-            '/login',
-            '/register',
-            '/register-seller',
-            '/onboarding',
-            '/forgot-password',
-            '/terms',
-          ].contains(path)) {
+
+      if (isGuest && !isAuth) {
+        if (authRequired.any((r) => path.startsWith(r)) ||
+            path.startsWith('/seller') ||
+            path.startsWith('/admin')) {
+          return '/login';
+        }
+      }
+
+      if (isAuth && authPages.contains(path)) {
         return '/';
       }
       if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
@@ -410,7 +437,7 @@ class MainShell extends ConsumerWidget {
           ),
           child: NavigationBar(
             selectedIndex: _calculateSelectedIndex(context),
-            onDestinationSelected: (index) => _onItemTapped(index, context),
+            onDestinationSelected: (index) => _onItemTapped(index, context, ref),
             destinations: [
               const NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -458,7 +485,10 @@ class MainShell extends ConsumerWidget {
     return 0;
   }
 
-  void _onItemTapped(int index, BuildContext context) {
+  void _onItemTapped(int index, BuildContext context, WidgetRef ref) {
+    final authState = ref.read(authProvider);
+    final isGuest = authState.isGuest && !authState.isAuthenticated;
+
     switch (index) {
       case 0:
         context.go('/');
@@ -467,9 +497,17 @@ class MainShell extends ConsumerWidget {
         context.go('/categories');
         break;
       case 2:
+        if (isGuest) {
+          LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder ao carrinho.');
+          return;
+        }
         context.go('/cart');
         break;
       case 3:
+        if (isGuest) {
+          LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder ao perfil.');
+          return;
+        }
         context.go('/profile');
         break;
       default:
