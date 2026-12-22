@@ -6,8 +6,11 @@ class EnvConfig {
   final bool useMockData;
   final String supabaseUrl;
   final String supabaseAnonKey;
-  final String paysuiteApiUrl;
-  final String mozesmsApiUrl;
+
+  // Iguais nos três ambientes. Quando um deles precisar de apontar para outro
+  // sítio, voltam a ser parâmetros do construtor.
+  final String paysuiteApiUrl = 'https://api.paysuite.co.mz';
+  final String mozesmsApiUrl = 'https://api.mozesms.com';
 
   const EnvConfig._({
     required this.environment,
@@ -15,8 +18,6 @@ class EnvConfig {
     required this.useMockData,
     required this.supabaseUrl,
     required this.supabaseAnonKey,
-    this.paysuiteApiUrl = 'https://api.paysuite.co.mz',
-    this.mozesmsApiUrl = 'https://api.mozesms.com',
   });
 
   static const dev = EnvConfig._(

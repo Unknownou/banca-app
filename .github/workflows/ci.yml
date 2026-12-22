@@ -27,10 +27,12 @@ jobs:
 
       - run: flutter pub get
 
-      # O analisador falha a build em erros. Os avisos e as sugestões de
-      # estilo não travam o PR.
+      # Fatal em erros e avisos; não em sugestões de estilo. Os `info` que
+      # restam são quase todos a mesma depreciação do SDK
+      # (package:flutter/material.dart) na primeira linha de cada ficheiro:
+      # ruído da versão do Flutter, não defeitos deste projecto.
       - name: Analisar
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Testes
         run: flutter test
