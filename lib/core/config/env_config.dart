@@ -23,25 +23,25 @@ class EnvConfig {
     environment: Environment.dev,
     apiBaseUrl: 'http://localhost:3000/api/v1',
     useMockData: true,
-    supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
-    supabaseAnonKey: 'YOUR_ANON_KEY',
+    supabaseUrl: 'https://vriizaonpvwbhhhypcac.supabase.co',
+    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyaWl6YW9ucHZ3YmhoaHlwY2FjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjMwNzcsImV4cCI6MjExMTYzOTA3N30.fHHcftCWp3QGz4oECEvkPmhOV5u01qpDercvlWHXbk4',
   );
 
   static const staging = EnvConfig._(
     environment: Environment.staging,
     apiBaseUrl: 'https://staging-api.banca.co.mz/api/v1',
     useMockData: false,
-    supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
-    supabaseAnonKey: 'YOUR_ANON_KEY',
+    supabaseUrl: 'https://vriizaonpvwbhhhypcac.supabase.co',
+    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyaWl6YW9ucHZ3YmhoaHlwY2FjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjMwNzcsImV4cCI6MjExMTYzOTA3N30.fHHcftCWp3QGz4oECEvkPmhOV5u01qpDercvlWHXbk4',
   );
 
   static const prod = EnvConfig._(
     environment: Environment.prod,
     apiBaseUrl: 'https://api.banca.co.mz/api/v1',
     useMockData: false,
-    supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
-    supabaseAnonKey: 'YOUR_ANON_KEY',
+    supabaseUrl: 'https://vriizaonpvwbhhhypcac.supabase.co',
+    supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyaWl6YW9ucHZ3YmhoaHlwY2FjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjMwNzcsImV4cCI6MjExMTYzOTA3N30.fHHcftCWp3QGz4oECEvkPmhOV5u01qpDercvlWHXbk4',
   );
 
-  static EnvConfig current = dev;
+  static EnvConfig current = staging;
 }
