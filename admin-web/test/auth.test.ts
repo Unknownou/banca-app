@@ -139,7 +139,7 @@ describe('currentAdmin', () => {
 
   test('devolve null para quem tem sessão mas não é administrador', async () => {
     sessionUser = { id: 'u1', email: 'comprador@exemplo.mz' };
-    profileRow = { id: 'u1', full_name: 'Um Comprador', is_admin: false };
+    profileRow = { id: 'u1', full_name: 'Um Comprador', is_admin: false, status: 'active' };
 
     await expect(currentAdmin()).resolves.toBeNull();
     expect(redirect).not.toHaveBeenCalled();
@@ -147,7 +147,7 @@ describe('currentAdmin', () => {
 
   test('devolve o administrador quando é um', async () => {
     sessionUser = { id: 'adm', email: 'admin@banca.co.mz' };
-    profileRow = { id: 'adm', full_name: 'Administradora', is_admin: true };
+    profileRow = { id: 'adm', full_name: 'Administradora', is_admin: true, status: 'active' };
 
     await expect(currentAdmin()).resolves.toMatchObject({ id: 'adm' });
   });
