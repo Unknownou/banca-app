@@ -1,7 +1,7 @@
-import { Badge, Cell, Empty, Notice, Panel, Table } from '@/components/ui';
+import { Notice, Panel } from '@/components/ui';
 import { products } from '@/data/catalogue';
 import { requireAdmin } from '@/lib/auth';
-import { date, meticais } from '@/lib/format';
+import { ProductTable } from './product-table';
 
 export const metadata = { title: 'Produtos — BANCA Administração' };
 
@@ -26,35 +26,8 @@ export default async function ProdutosPage() {
         <code>002</code>, que cria a tabela do registo.
       </Notice>
 
-      <Panel title={`${rows.length} produto(s)`}>
-        {rows.length === 0 ? (
-          <Empty title="Nenhum produto publicado.">
-            Nenhuma loja publicou produtos até agora.
-          </Empty>
-        ) : (
-          <Table head={['Produto', 'Loja', 'Categoria', 'Preço', 'Stock', 'Fotos', 'Estado', 'Criado']}>
-            {rows.map((p) => (
-              <tr key={p.id} className="hover:bg-banca-bg">
-                <Cell>
-                  <span className="font-medium">{p.name}</span>
-                </Cell>
-                <Cell muted>{p.storeName ?? '—'}</Cell>
-                <Cell muted>{p.category}</Cell>
-                <Cell>{meticais(p.price)}</Cell>
-                <Cell muted>{p.stock}</Cell>
-                <Cell muted>{p.photoCount}</Cell>
-                <Cell>
-                  {p.active ? (
-                    <Badge tone="success">Activo</Badge>
-                  ) : (
-                    <Badge>Inactivo</Badge>
-                  )}
-                </Cell>
-                <Cell muted>{date(p.createdAt)}</Cell>
-              </tr>
-            ))}
-          </Table>
-        )}
+      <Panel title={`${rows.length} produto(s)`} description="Pesquisa e filtros aplicam-se aos 100 registos mais recentes carregados.">
+        <div className="p-5"><ProductTable rows={rows} /></div>
       </Panel>
     </div>
   );
