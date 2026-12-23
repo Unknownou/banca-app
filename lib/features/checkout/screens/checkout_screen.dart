@@ -6,10 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/address.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/providers/cart_provider.dart';
-import '../../../core/providers/coupon_provider.dart';
+import '../widgets/checkout_review.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/price_tag.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -20,15 +19,11 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   int _currentStep = 0;
-  String _selectedPayment = 'mpesa';
   String? _selectedAddressId;
   bool _isCreatingOrder = false;
-  final _couponController = TextEditingController();
-  String? _couponError;
 
   @override
   Widget build(BuildContext context) {
-    final total = ref.watch(cartTotalProvider);
     final cartItems = ref.watch(cartProvider);
     final addressesAsync = ref.watch(addressesProvider);
 
@@ -144,264 +139,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           Step(
-            title: const Text('Método de Pagamento'),
+            title: const Text('Pagamento'),
             isActive: _currentStep >= 1,
             state: _currentStep > 1 ? StepState.complete : StepState.indexed,
-            content: Column(
-              children: [
-                _PaymentOption(
-                  label: 'M-Pesa',
-                  icon: Icons.phone_android,
-                  value: 'mpesa',
-                  groupValue: _selectedPayment,
-                  onChanged: (v) => setState(() => _selectedPayment = v!),
-                ),
-                const SizedBox(height: 8),
-                _PaymentOption(
-                  label: 'e-Mola',
-                  icon: Icons.phone_iphone,
-                  value: 'emola',
-                  groupValue: _selectedPayment,
-                  onChanged: (v) => setState(() => _selectedPayment = v!),
-                ),
-                const SizedBox(height: 8),
-                _PaymentOption(
-                  label: 'Cartão de Crédito/Débito',
-                  icon: Icons.credit_card,
-                  value: 'card',
-                  groupValue: _selectedPayment,
-                  onChanged: (v) => setState(() => _selectedPayment = v!),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppColors.primary,
-                        size: 18,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Pagamento processado via Paysuite',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            content: const WalletPaymentCard(),
           ),
           Step(
             title: const Text('Revisão do Pedido'),
             isActive: _currentStep >= 2,
-            content: Builder(
-              builder: (context) {
-                final appliedCoupon = ref.watch(appliedCouponProvider);
-                final discount = ref
-                    .read(appliedCouponProvider.notifier)
-                    .getDiscount(total, 250);
-                final finalTotal = total + 250 - discount;
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Resumo',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ...cartItems.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${item.quantity}x ${item.product.name}',
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ),
-                            Text(
-                              formatMt(item.totalPrice),
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 20),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Cupão de Desconto',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          if (appliedCoupon != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.success.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: AppColors.success.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.local_offer,
-                                    color: AppColors.success,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          appliedCoupon.code,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 13,
-                                            color: AppColors.success,
-                                          ),
-                                        ),
-                                        Text(
-                                          '-${formatMt(discount)}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.success,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      ref
-                                          .read(appliedCouponProvider.notifier)
-                                          .removeCoupon();
-                                      _couponController.clear();
-                                      setState(() => _couponError = null);
-                                    },
-                                    child: const Icon(
-                                      Icons.close,
-                                      size: 18,
-                                      color: AppColors.textHint,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _couponController,
-                                    decoration: InputDecoration(
-                                      hintText: 'Código do cupão',
-                                      errorText: _couponError,
-                                      isDense: true,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 10,
-                                          ),
-                                    ),
-                                    textCapitalization:
-                                        TextCapitalization.characters,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                ElevatedButton(
-                                  onPressed: () async {
-                                    final error = await ref
-                                        .read(appliedCouponProvider.notifier)
-                                        .applyCoupon(
-                                          _couponController.text,
-                                          total,
-                                          250,
-                                        );
-                                    if (mounted)
-                                      setState(() => _couponError = error);
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 10,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Aplicar',
-                                    style: TextStyle(fontSize: 13),
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _SummaryRow(
-                      label: 'Subtotal',
-                      value: formatMt(total),
-                    ),
-                    const SizedBox(height: 8),
-                    _SummaryRow(
-                      label: 'Entrega',
-                      value: formatMt(250),
-                    ),
-                    if (discount > 0) ...[
-                      const SizedBox(height: 8),
-                      _SummaryRow(
-                        label: 'Desconto',
-                        value: '-${formatMt(discount)}',
-                        isDiscount: true,
-                      ),
-                    ],
-                    const Divider(height: 24),
-                    _SummaryRow(
-                      label: 'Total',
-                      value: formatMt(finalTotal),
-                      isBold: true,
-                    ),
-                  ],
-                );
-              },
-            ),
+            content: const CheckoutReview(),
           ),
         ],
       ),
@@ -420,20 +166,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (selectedAddr.fullAddress.trim().isEmpty ||
           selectedAddr.city.trim().isEmpty)
         throw StateError('O endereço seleccionado está incompleto.');
-      final subtotal = ref.read(cartTotalProvider);
-      const deliveryFee = 250.0;
-      final discountAmount = ref
-          .read(appliedCouponProvider.notifier)
-          .getDiscount(subtotal, deliveryFee);
-
-      final order = await ref
+      final quote = await ref.read(quoteProvider.future);
+      await ref
           .read(orderActionsProvider)
-          .createOrder(
+          .checkout(
             deliveryAddress:
                 '${selectedAddr.fullAddress}, ${selectedAddr.city}',
-            paymentMethod: _selectedPayment,
-            deliveryFee: deliveryFee,
-            discountAmount: discountAmount,
+            couponCode: ref.read(couponCodeProvider),
+            expectedTotal: quote.total,
           );
 
       if (mounted) {
@@ -459,14 +199,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '#${order.orderNumber}',
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -507,7 +239,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(serverMessage(e)),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     } finally {
@@ -713,115 +448,6 @@ class _AddressCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PaymentOption extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final String value;
-  final String groupValue;
-  final ValueChanged<String?> onChanged;
-
-  const _PaymentOption({
-    required this.label,
-    required this.icon,
-    required this.value,
-    required this.groupValue,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = value == groupValue;
-    return GestureDetector(
-      onTap: () => onChanged(value),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: selected ? AppColors.primary : AppColors.textSecondary,
-            ),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const Spacer(),
-            Radio<String>(
-              value: value,
-              groupValue: groupValue,
-              onChanged: onChanged,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool isBold;
-  final bool isDiscount;
-
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-    this.isBold = false,
-    this.isDiscount = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: isBold
-              ? GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                )
-              : GoogleFonts.inter(
-                  fontSize: 14,
-                  color: isDiscount
-                      ? AppColors.success
-                      : AppColors.textSecondary,
-                ),
-        ),
-        Text(
-          value,
-          style: isBold
-              ? GoogleFonts.plusJakartaSans(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.3,
-                )
-              : GoogleFonts.inter(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: isDiscount ? AppColors.success : AppColors.textPrimary,
-                ),
-        ),
-      ],
     );
   }
 }

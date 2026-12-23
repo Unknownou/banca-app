@@ -177,58 +177,36 @@ class _OrdersList extends StatelessWidget {
   Widget _buildActionButton(BuildContext context, Order order) {
     switch (order.status) {
       case OrderStatus.pending:
-        return ElevatedButton(
-          onPressed: () => _updateStatus(
-            context,
-            order.id,
-            OrderStatus.confirmed,
-            'Pedido aceite',
-          ),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            textStyle: const TextStyle(fontSize: 13),
-          ),
-          child: const Text('Aceitar'),
-        );
+        return const Text('Aguarda pagamento', style: TextStyle(fontSize: 12));
       case OrderStatus.confirmed:
-        return ElevatedButton(
-          onPressed: () => _updateStatus(
-            context,
-            order.id,
-            OrderStatus.preparing,
-            'Em preparação',
-          ),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            textStyle: const TextStyle(fontSize: 13),
-          ),
-          child: const Text('Preparar'),
-        );
       case OrderStatus.preparing:
-        return OutlinedButton(
-          onPressed: () => _updateStatus(
-            context,
-            order.id,
-            OrderStatus.inTransit,
-            'Enviado',
-          ),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
-          child: const Text('Marcar Enviado'),
+        return Wrap(
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed: () => _updateStatus(
+                context,
+                order.id,
+                OrderStatus.cancelled,
+                'Cancelado',
+              ),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () => _updateStatus(
+                context,
+                order.id,
+                OrderStatus.inTransit,
+                'Enviado',
+              ),
+              child: const Text('Marcar Enviado'),
+            ),
+          ],
         );
       case OrderStatus.inTransit:
-        return OutlinedButton(
-          onPressed: () => _updateStatus(
-            context,
-            order.id,
-            OrderStatus.delivered,
-            'Entregue ao cliente',
-          ),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
-          child: const Text('Confirmar Entrega'),
+        return const Text(
+          'Aguarda confirmação do comprador',
+          style: TextStyle(fontSize: 12),
         );
       case OrderStatus.delivered:
         return Container(

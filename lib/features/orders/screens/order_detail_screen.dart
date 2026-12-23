@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
+import '../../../core/models/order.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/order_timeline.dart';
 
@@ -107,32 +109,30 @@ class OrderDetailScreen extends ConsumerWidget {
                   statusHistory: order.statusHistory,
                   currentStatus: order.status,
                 ),
-                const SizedBox(height: 20),
-                Container(
-                  width: double.infinity,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.map_outlined,
-                          size: 48,
-                          color: AppColors.textHint,
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Mapa de rastreamento',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                      ],
+                if (order.status == OrderStatus.inTransit &&
+                    ref.watch(authProvider).user?.id == order.buyerId) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('Confirmar que recebi'),
+                      onPressed: () async {
+                        try {
+                          await ref
+                              .read(orderActionsProvider)
+                              .confirmDelivery(order.id);
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text('Erro: $e')));
+                          }
+                        }
+                      },
                     ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),

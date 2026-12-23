@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
+import '../../data/repositories/server_checkout.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 import 'cart_provider.dart';
@@ -103,6 +104,30 @@ class OrderActions {
       ref.invalidate(orderDetailProvider(order.id));
     }
     return createdOrders.first;
+  }
+
+  /// Prices and pays on the server; the client only says what it wants.
+  Future<void> checkout({
+    required String deliveryAddress,
+    required String? couponCode,
+    required double expectedTotal,
+  }) async {
+    final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
+    final lines = [
+      for (final i in ref.read(cartProvider))
+        (productId: i.product.id, quantity: i.quantity),
+    ];
+    await repo.placeOrder(lines, deliveryAddress, couponCode, expectedTotal);
+    ref.read(cartProvider.notifier).clear();
+    ref.invalidate(buyerOrdersProvider);
+    ref.invalidate(sellerOrdersProvider);
+  }
+
+  Future<void> confirmDelivery(String orderId) async {
+    final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
+    await repo.confirmDelivery(orderId);
+    ref.invalidate(buyerOrdersProvider);
+    ref.invalidate(orderDetailProvider(orderId));
   }
 
   Future<Order> updateOrderStatus(
