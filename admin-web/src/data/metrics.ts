@@ -25,7 +25,7 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
 
   const [
     buyers, sellers, verifiedSellers, pendingApplications, products,
-    activeProducts, purchases, paidPurchases, settled, financeSummary,
+    activeProducts, purchases, paidPurchases, settled, walletBalances, settledCommissions,
   ] = await Promise.all([
     db.from('profile').select('*', head).eq('role', 'buyer'),
     db.from('seller_profile').select('*', head),
@@ -36,12 +36,13 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     db.from('purchase').select('*', head),
     db.from('purchase').select('*', head).in('status', SETTLED),
     db.from('purchase').select('total, commission').in('status', SETTLED),
-    db.rpc('banca_finance_staff_summary'),
+    db.from('wallets').select('balance_cents'),
+    db.from('commission_ledger').select('commission_cents').eq('status', 'settled'),
   ]);
 
   const failed = [
     buyers, sellers, verifiedSellers, pendingApplications, products,
-    activeProducts, purchases, paidPurchases, settled, financeSummary,
+    activeProducts, purchases, paidPurchases, settled, walletBalances, settledCommissions,
   ].find((r) => r.error);
   if (failed?.error) {
     throw new Error(`Falha a ler as métricas da plataforma: ${failed.error.message}`);
@@ -51,10 +52,12 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     total: number | null;
     commission: number | null;
   }>;
-  const finance = financeSummary.data as {
-    wallets_total_cents?: number;
-    commissions_accumulated_cents?: number;
-  };
+  const walletsTotalCents = (walletBalances.data ?? []).reduce(
+    (sum, row) => sum + Number(row.balance_cents ?? 0), 0,
+  );
+  const commissionsTotalCents = (settledCommissions.data ?? []).reduce(
+    (sum, row) => sum + Number(row.commission_cents ?? 0), 0,
+  );
 
   return {
     buyers: buyers.count ?? 0,
@@ -67,7 +70,7 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     paidPurchases: paidPurchases.count ?? 0,
     revenue: rows.reduce((sum, r) => sum + Number(r.total ?? 0), 0),
     commission: rows.reduce((sum, r) => sum + Number(r.commission ?? 0), 0),
-    walletsTotal: Number(finance.wallets_total_cents ?? 0) / 100,
-    commissionsAccumulated: Number(finance.commissions_accumulated_cents ?? 0) / 100,
+    walletsTotal: walletsTotalCents / 100,
+    commissionsAccumulated: commissionsTotalCents / 100,
   };
 }
