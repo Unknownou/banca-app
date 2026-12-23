@@ -21,3 +21,8 @@ abstract class OrderRepository {
     String? description,
   });
 }
+
+/// Optional capability for repositories that can push live seller-order changes.
+abstract interface class SellerOrderStreamRepository {
+  Stream<List<Order>> watchBySeller(String sellerId);
+}
