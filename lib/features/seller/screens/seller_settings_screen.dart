@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/store_provider.dart';
 import '../../../core/theme/app_colors.dart';
 
