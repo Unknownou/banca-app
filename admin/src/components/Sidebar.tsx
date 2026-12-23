@@ -8,7 +8,7 @@ import {
   Store,
   Package,
   ShoppingCart,
-  Wallet,
+  Wallet, Landmark,
   MessageSquare,
   Star,
   Megaphone,
@@ -39,6 +39,7 @@ const navSections = [
       { href: "/products", label: "Produtos", icon: Package },
       { href: "/orders", label: "Encomendas", icon: ShoppingCart },
       { href: "/finances", label: "Finanças", icon: Wallet },
+      { href: "/treasury", label: "Tesouraria", icon: Landmark },
     ],
   },
   {
