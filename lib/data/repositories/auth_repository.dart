@@ -16,6 +16,11 @@ abstract class AuthRepository {
   Future<void> logout();
   Future<User?> getCurrentUser();
   Future<User> updateProfile(User user);
+  Future<String> uploadAvatar({
+    required String filePath,
+    required String contentType,
+    required String extension,
+  });
   Future<void> submitKyc({
     required String nuit,
     required String biNumber,
