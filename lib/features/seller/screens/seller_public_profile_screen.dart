@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/l10n/tr.dart';
 
 import 'package:flutter/material.dart';
@@ -232,7 +233,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 error: (e, _) => SliverToBoxAdapter(
-                  child: Center(child: TrText('Erro ao carregar produtos: $e')),
+                  child: Center(child: TrText(friendlyError(e))),
                 ),
                 data: (products) {
                   final visible = products.where((p) => p.isActive).toList();

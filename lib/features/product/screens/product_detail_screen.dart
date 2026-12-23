@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +74,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: TrText('Erro: $e')),
+        body: Center(child: TrText(friendlyError(e))),
       ),
       data: (product) {
         if (product == null) {

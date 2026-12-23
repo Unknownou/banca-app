@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/l10n/tr.dart';
 
 import 'package:flutter/material.dart';
@@ -46,7 +47,7 @@ class _SellerReturnRequestsScreenState
       if (!mounted) return;
       setState(() => _items = List<Map<String, dynamic>>.from(rows));
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -98,7 +99,7 @@ class _SellerReturnRequestsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: TrText('Não foi possível responder: $e'),
+          content: TrText('Não foi possível responder. ${friendlyError(e)}'),
           backgroundColor: AppColors.error,
         ),
       );

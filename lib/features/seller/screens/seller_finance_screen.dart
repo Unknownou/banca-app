@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +20,7 @@ class SellerFinanceScreen extends ConsumerWidget {
       appBar: AppBar(title: const TrText('Finanças')),
       body: ordersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText('Erro: $e')),
+        error: (e, _) => Center(child: TrText(friendlyError(e))),
         data: (orders) {
           final totalSales = orders.fold<double>(
             0,

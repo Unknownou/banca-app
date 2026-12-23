@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -482,7 +484,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = friendlyError(e);
         _sending = false;
       });
     }

@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +26,7 @@ class AddressesScreen extends ConsumerWidget {
       ),
       body: addressesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText('Erro: $e')),
+        error: (e, _) => Center(child: TrText(friendlyError(e))),
         data: (addresses) {
           if (addresses.isEmpty) {
             return Center(

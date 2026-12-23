@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../widgets/banner_slot.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -333,7 +334,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 error: (e, _) => SliverToBoxAdapter(
-                  child: Center(child: TrText('Erro: $e')),
+                  child: Center(child: TrText(friendlyError(e))),
                 ),
                 data: (products) => products.isEmpty
                     ? const SliverToBoxAdapter(

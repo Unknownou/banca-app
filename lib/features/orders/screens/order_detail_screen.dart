@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +25,7 @@ class OrderDetailScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: TrText('Erro: $e')),
+        body: Center(child: TrText(friendlyError(e))),
       ),
       data: (order) {
         if (order == null) {
@@ -332,7 +334,7 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: TrText('Não foi possível enviar: $e'),
+          content: TrText('Não foi possível enviar. ${friendlyError(e)}'),
           backgroundColor: AppColors.error,
         ),
       );

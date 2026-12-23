@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +33,7 @@ class WishlistScreen extends ConsumerWidget {
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText('Erro: $e')),
+        error: (e, _) => Center(child: TrText(friendlyError(e))),
         data: (allProducts) {
           final wishlistProducts = allProducts
               .where((p) => wishlistIds.contains(p.id))

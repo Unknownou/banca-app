@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -186,7 +188,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       }
     } catch (e) {
       if (mounted) {
-        AppSnackbar.error(context, 'Erro: $e');
+        AppSnackbar.error(context, friendlyError(e));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -204,7 +206,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
         ),
         error: (e, _) => Scaffold(
           appBar: AppBar(title: const TrText('Editar Produto')),
-          body: Center(child: TrText('Erro: $e')),
+          body: Center(child: TrText(friendlyError(e))),
         ),
         data: (product) {
           if (product == null) {

@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -80,8 +82,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       );
     } catch (e) {
       if (mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: TrText('Falha ao guardar: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: TrText('Falha ao guardar. ${friendlyError(e)}')),
+        );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

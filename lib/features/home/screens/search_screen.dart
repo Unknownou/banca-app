@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -341,7 +343,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
                   ),
                 ),
-                error: (e, _) => Center(child: TrText('Erro: $e')),
+                error: (e, _) => Center(child: TrText(friendlyError(e))),
                 data: (products) {
                   if (products.isEmpty) {
                     return EmptyState(

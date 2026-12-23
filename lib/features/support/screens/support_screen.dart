@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/widgets/account_tools.dart';
 
 import 'package:flutter/material.dart';
@@ -339,7 +340,7 @@ class _SupportConversationScreenState
         _error = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = friendlyError(e));
     }
   }
 
@@ -357,7 +358,7 @@ class _SupportConversationScreenState
       _message.clear();
       await _load();
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = friendlyError(e));
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -398,7 +399,7 @@ class _SupportConversationScreenState
       _message.clear();
       await _load();
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = friendlyError(e));
     }
     if (mounted) setState(() => _sending = false);
   }

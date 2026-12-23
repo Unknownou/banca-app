@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/l10n/tr.dart';
 
 import 'dart:typed_data';
@@ -214,7 +215,10 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       _logoUrl = row['store_photo_url']?.toString();
       _coverUrl = row['cover_photo_url']?.toString();
     } catch (e) {
-      _message('Não foi possível carregar as definições: $e', error: true);
+      _message(
+        'Não foi possível carregar as definições. ${friendlyError(e)}',
+        error: true,
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -336,7 +340,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       });
       _message('Perfil e loja guardados com sucesso.');
     } catch (e) {
-      _message('Não foi possível guardar: $e', error: true);
+      _message('Não foi possível guardar. ${friendlyError(e)}', error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

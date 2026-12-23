@@ -1320,4 +1320,13 @@ const englishStrings = <String, String>{
       'The customer is here to collect the order',
   'Abra a encomenda, entregue o produto e dê-lhe o código.':
       'Open the order, hand over the product and give them the code.',
+  'Não foi possível concluir': 'Could not complete',
+  'Sem ligação à internet. Verifique a rede e tente novamente.':
+      'No internet connection. Check your network and try again.',
+  'O servidor demorou a responder. Tente novamente.':
+      'The server took too long. Try again.',
+  'Muitas tentativas. Aguarde um minuto.': 'Too many attempts. Wait a minute.',
+  'Algo correu mal. Tente novamente.': 'Something went wrong. Try again.',
+  'Ligue os dados móveis ou o Wi-Fi. Este aviso fecha sozinho quando a rede voltar.': 'Turn on mobile data or Wi-Fi. This closes by itself when the network returns.',
+  'Continuar sem rede': 'Continue offline',
 };

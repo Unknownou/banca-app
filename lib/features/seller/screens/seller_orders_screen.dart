@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +24,7 @@ class SellerOrdersScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const TrText('Pedidos Recebidos')),
-        body: Center(child: TrText('Erro: $e')),
+        body: Center(child: TrText(friendlyError(e))),
       ),
       data: (orders) {
         final pending = orders
@@ -265,7 +267,7 @@ class _OrdersList extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: TrText('Erro: $e'),
+            content: TrText(friendlyError(e)),
             backgroundColor: AppColors.error,
           ),
         );

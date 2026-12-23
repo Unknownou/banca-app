@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +28,7 @@ class SellerProductsScreen extends ConsumerWidget {
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText('Erro: $e')),
+        error: (e, _) => Center(child: TrText(friendlyError(e))),
         data: (products) {
           if (products.isEmpty) {
             return EmptyState(

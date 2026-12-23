@@ -1,3 +1,4 @@
+import '../../../core/errors/friendly_error.dart';
 import '../../home/widgets/banner_slot.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -134,7 +135,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       : addressesAsync.when(
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
-                          error: (e, _) => TrText('Erro: $e'),
+                          error: (e, _) => TrText(friendlyError(e)),
                           data: (addresses) {
                             if (_selectedAddressId == null &&
                                 addresses.isNotEmpty) {

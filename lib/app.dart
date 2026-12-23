@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/errors/offline_notice.dart';
 import 'core/realtime/live_updates.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
@@ -53,8 +54,9 @@ class BancaApp extends ConsumerWidget {
       ],
       routerConfig: router,
       scaffoldMessengerKey: _messengerKey,
-      builder: (context, child) =>
-          LiveUpdates(messenger: _messengerKey, child: child!),
+      builder: (context, child) => OfflineNotice(
+        child: LiveUpdates(messenger: _messengerKey, child: child!),
+      ),
     );
   }
 }

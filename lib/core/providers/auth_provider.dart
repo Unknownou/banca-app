@@ -1,3 +1,5 @@
+import '../errors/friendly_error.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
@@ -98,7 +100,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         authStep: AuthStep.otpSent,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 
@@ -115,7 +117,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       return false;
     }
   }
@@ -144,7 +146,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       return false;
     }
   }
@@ -211,7 +213,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           );
       state = state.copyWith(user: saved, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       rethrow;
     }
   }
@@ -236,7 +238,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await repo.deleteAccount();
       state = const AuthState(hasCompletedOnboarding: true);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       rethrow;
     }
   }
