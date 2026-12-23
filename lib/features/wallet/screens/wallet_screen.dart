@@ -280,7 +280,7 @@ class _TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (statusLabel, statusColor) = switch (transaction.status) {
-      TransactionStatus.completed => ('Concluido', AppColors.success),
+      TransactionStatus.completed => ('Concluído', AppColors.success),
       TransactionStatus.pending => ('Pendente', Colors.orange),
       TransactionStatus.failed => ('Falhou', Colors.red),
       TransactionStatus.refunded => ('Devolvido', AppColors.textSecondary),
@@ -719,7 +719,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
           ),
           const SizedBox(height: 12),
           TrText(
-            'Saldo disponivel: ${Meticais(balance).formatted}',
+            'Saldo disponível: ${Meticais(balance).formatted}',
             style: GoogleFonts.inter(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -762,7 +762,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
                     label: 'Valor a levantar',
                     value: '${amount.toStringAsFixed(0)} MT',
                   ),
-                  _SummaryRow(label: 'Taxa', value: '0 MT (gratis!)'),
+                  _SummaryRow(label: 'Taxa', value: '0 MT (grátis!)'),
                   const Divider(),
                   _SummaryRow(
                     label: 'Receberá no telefone',

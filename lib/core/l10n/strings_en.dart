@@ -1052,8 +1052,8 @@ const englishStrings = <String, String>{
   'Receberá um pedido de confirmação no seu telemóvel.':
       'You will get a confirmation request on your phone.',
   'Levantar para Mobile Money': 'Withdraw to Mobile Money',
-  'Saldo disponivel: {}': 'Available balance: {}',
-  '0 MT (gratis!)': '0 MT (free!)',
+  'Saldo disponível: {}': 'Available balance: {}',
+  '0 MT (grátis!)': '0 MT (free!)',
   'Número da conta ({})': 'Account number ({})',
   'noite': 'night',
   'hora de ponta': 'rush hour',
@@ -1346,4 +1346,7 @@ const englishStrings = <String, String>{
   'Continuar sem rede': 'Continue offline',
   'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.':
       'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
+  'Página não encontrada': 'Page not found',
+  'Este endereço não existe na BANCA.': 'This address does not exist in BANCA.',
+  'Ir para o início': 'Go to home',
 };

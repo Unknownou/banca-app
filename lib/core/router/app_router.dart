@@ -73,6 +73,23 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
+    // an unknown address gets a plain page, never the technical error
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const TrText('Página não encontrada')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TrText('Este endereço não existe na BANCA.'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => context.go('/'),
+              child: const TrText('Ir para o início'),
+            ),
+          ],
+        ),
+      ),
+    ),
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final isAuth = authState.isAuthenticated;
