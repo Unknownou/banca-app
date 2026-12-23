@@ -37,7 +37,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   ProductSearchParams get _params => ProductSearchParams(
-    query: _searchController.text.isEmpty ? null : _searchController.text,
+    query: _searchController.text.trim().isEmpty ? null : _searchController.text.trim(),
     categoryId: _selectedCategoryId,
     minPrice: _minPrice,
     maxPrice: _maxPrice,
@@ -46,10 +46,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   );
 
   void _showFilters() {
+    final minController = TextEditingController(
+      text: _minPrice?.toStringAsFixed(0) ?? '',
+    );
+    final maxController = TextEditingController(
+      text: _maxPrice?.toStringAsFixed(0) ?? '',
+    );
     double? tempMin = _minPrice;
     double? tempMax = _maxPrice;
     double? tempRating = _minRating;
     String? tempCategory = _selectedCategoryId;
+    String? filterError;
 
     showModalBottomSheet(
       context: context,
@@ -67,7 +74,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 16,
                 MediaQuery.of(ctx).viewInsets.bottom + 20,
               ),
-              child: Column(
+              child: SingleChildScrollView(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -88,6 +96,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             tempMax = null;
                             tempRating = null;
                             tempCategory = null;
+                            filterError = null;
+                            minController.clear();
+                            maxController.clear();
                           });
                         },
                         child: const TrText('Limpar'),
@@ -145,10 +156,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               vertical: 10,
                             ),
                           ),
-                          controller: TextEditingController(
-                            text: tempMin?.toStringAsFixed(0) ?? '',
-                          ),
-                          onChanged: (v) => tempMin = double.tryParse(v),
+                          controller: minController,
+                          onChanged: (v) => setModalState(() {
+                            tempMin = double.tryParse(v);
+                            filterError = null;
+                          }),
                         ),
                       ),
                       const Padding(
@@ -166,10 +178,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               vertical: 10,
                             ),
                           ),
-                          controller: TextEditingController(
-                            text: tempMax?.toStringAsFixed(0) ?? '',
-                          ),
-                          onChanged: (v) => tempMax = double.tryParse(v),
+                          controller: maxController,
+                          onChanged: (v) => setModalState(() {
+                            tempMax = double.tryParse(v);
+                            filterError = null;
+                          }),
                         ),
                       ),
                     ],
@@ -205,14 +218,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ),
                   ),
+                  if (filterError != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      filterError!,
+                      style: const TextStyle(color: AppColors.error, fontSize: 12),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
+                        final minText = minController.text.trim();
+                        final maxText = maxController.text.trim();
+                        final parsedMin = minText.isEmpty ? null : double.tryParse(minText);
+                        final parsedMax = maxText.isEmpty ? null : double.tryParse(maxText);
+                        if ((minText.isNotEmpty && parsedMin == null) ||
+                            (maxText.isNotEmpty && parsedMax == null)) {
+                          setModalState(() => filterError = 'Introduza valores numéricos válidos.');
+                          return;
+                        }
+                        if ((parsedMin != null && parsedMin < 0) ||
+                            (parsedMax != null && parsedMax < 0)) {
+                          setModalState(() => filterError = 'Os preços não podem ser negativos.');
+                          return;
+                        }
+                        if (parsedMin != null && parsedMax != null && parsedMin > parsedMax) {
+                          setModalState(() => filterError = 'O preço mínimo não pode ser superior ao máximo.');
+                          return;
+                        }
                         setState(() {
-                          _minPrice = tempMin;
-                          _maxPrice = tempMax;
+                          _minPrice = parsedMin;
+                          _maxPrice = parsedMax;
                           _minRating = tempRating;
                           _selectedCategoryId = tempCategory;
                         });
@@ -222,12 +260,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   ),
                 ],
+                ),
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(() {
+      minController.dispose();
+      maxController.dispose();
+    });
   }
 
   @override
@@ -344,7 +386,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
                   ),
                 ),
-                error: (e, _) => Center(child: TrText('Erro: $e')),
+                error: (e, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.wifi_off_outlined, size: 40, color: AppColors.textHint),
+                      const SizedBox(height: 12),
+                      TrText('Não foi possível carregar os resultados: $e', textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => ref.invalidate(productSearchProvider(_params)),
+                        icon: const Icon(Icons.refresh),
+                        label: const TrText('Tentar novamente'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
                 data: (products) {
                   if (products.isEmpty) {
                     return EmptyState(
