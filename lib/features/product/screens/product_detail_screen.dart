@@ -1,7 +1,8 @@
-import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -74,7 +75,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: TrText(friendlyError(e))),
+        body: ErrorState(
+          error: e,
+          onRetry: () =>
+              ref.invalidate(productDetailProvider(widget.productId)),
+        ),
       ),
       data: (product) {
         if (product == null) {
@@ -102,7 +107,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       backgroundColor: AppColors.success,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.mdAll,
                       ),
                       action: SnackBarAction(
                         label: 'OK',
@@ -200,7 +205,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             Text(
                               product.name,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 22,
+                                fontSize: AppFontSize.headline,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
                                 letterSpacing: -0.3,
@@ -219,7 +224,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 PriceTag(
                                   price: product.price,
                                   originalPrice: product.originalPrice,
-                                  fontSize: 22,
+                                  fontSize: AppFontSize.display,
                                 ),
                                 if (product.discountPercent != null) ...[
                                   const SizedBox(width: 10),
@@ -249,7 +254,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: AppRadius.lgAll,
                                 border: Border.all(color: AppColors.border),
                               ),
                               child: Column(
@@ -382,7 +387,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: AppRadius.lgAll,
                                     border: Border.all(color: AppColors.border),
                                   ),
                                   child: Column(
@@ -410,7 +415,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                             ? 'Pedidos de devolução até $days dias após a entrega.'
                                             : 'Esta loja não aceita pedidos de devolução.',
                                         style: const TextStyle(
-                                          fontSize: 13,
+                                          fontSize: AppFontSize.body,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -449,7 +454,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(20),
+                    top: Radius.circular(AppRadius.xl),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -473,7 +478,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             onTap: _quantity > 1
                                 ? () => setState(() => _quantity--)
                                 : null,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.mdAll,
                             child: SizedBox(
                               width: 38,
                               height: 38,
@@ -500,7 +505,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           ),
                           InkWell(
                             onTap: () => setState(() => _quantity++),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.mdAll,
                             child: const SizedBox(
                               width: 38,
                               height: 38,
@@ -531,7 +536,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               backgroundColor: AppColors.success,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.mdAll,
                               ),
                               duration: const Duration(seconds: 1),
                             ),
@@ -545,7 +550,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: AppRadius.mdAll,
                           ),
                         ),
                       ),
@@ -572,7 +577,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: AppRadius.mdAll,
                           ),
                         ),
                       ),
@@ -612,7 +617,7 @@ class _ReviewsSection extends ConsumerWidget {
                 TrText(
                   'Avaliações (${reviews.length})',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 17,
+                    fontSize: AppFontSize.title,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                     letterSpacing: -0.2,
@@ -635,7 +640,7 @@ class _ReviewsSection extends ConsumerWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.mdAll,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -646,7 +651,7 @@ class _ReviewsSection extends ConsumerWidget {
                                 review.userName,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 13,
+                                  fontSize: AppFontSize.body,
                                 ),
                               ),
                               const Spacer(),
@@ -666,7 +671,7 @@ class _ReviewsSection extends ConsumerWidget {
                           TrText(
                             review.comment,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: AppFontSize.body,
                               color: AppColors.textSecondary,
                             ),
                           ),

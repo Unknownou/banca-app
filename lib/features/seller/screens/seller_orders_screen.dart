@@ -2,6 +2,7 @@ import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,7 +25,10 @@ class SellerOrdersScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const TrText('Pedidos Recebidos')),
-        body: Center(child: TrText(friendlyError(e))),
+        body: ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(sellerOrdersProvider),
+        ),
       ),
       data: (orders) {
         final pending = orders

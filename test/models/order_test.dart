@@ -21,9 +21,9 @@ void main() {
     test('total pago = subtotal + entrega - desconto', () {
       final order = _order(total: 1499, fee: 250, discount: 150);
       expect(order.grandTotal, 1599);
-      expect(order.formattedGrandTotal, '1599 MT');
-      expect(order.formattedTotal, '1499 MT');
-      expect(order.formattedDiscount, '150 MT');
+      expect(order.formattedGrandTotal, '1\u00A0599\u00A0MT');
+      expect(order.formattedTotal, '1\u00A0499\u00A0MT');
+      expect(order.formattedDiscount, '150\u00A0MT');
     });
 
     test('o total pago nunca é negativo', () {

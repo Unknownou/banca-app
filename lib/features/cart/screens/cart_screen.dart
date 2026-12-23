@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/animated_list_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -82,7 +82,7 @@ class CartScreen extends ConsumerWidget {
                           backgroundColor: AppColors.textPrimary,
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.mdAll,
                           ),
                           action: SnackBarAction(
                             label: 'Desfazer',
@@ -119,7 +119,7 @@ class CartScreen extends ConsumerWidget {
                           Hero(
                             tag: 'cart-${item.product.id}',
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: AppRadius.mdAll,
                               child: Container(
                                 width: 80,
                                 height: 80,
@@ -151,7 +151,7 @@ class CartScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,18 +160,12 @@ class CartScreen extends ConsumerWidget {
                                   item.product.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: AppText.label,
                                 ),
                                 const SizedBox(height: 4),
                                 TrText(
                                   item.product.sellerName,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textHint,
-                                  ),
+                                  style: AppText.small,
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
@@ -180,9 +174,7 @@ class CartScreen extends ConsumerWidget {
                                   children: [
                                     TrText(
                                       item.product.formattedPrice,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
+                                      style: AppText.price.copyWith(
                                         color: AppColors.primary,
                                       ),
                                     ),
@@ -191,7 +183,7 @@ class CartScreen extends ConsumerWidget {
                                         border: Border.all(
                                           color: AppColors.border,
                                         ),
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: AppRadius.smAll,
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -223,9 +215,7 @@ class CartScreen extends ConsumerWidget {
                                             ),
                                             child: TrText(
                                               '${item.quantity}',
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                              ),
+                                              style: AppText.label,
                                             ),
                                           ),
                                           InkWell(
@@ -267,23 +257,17 @@ class CartScreen extends ConsumerWidget {
           ),
           Container(
             padding: EdgeInsets.fromLTRB(
-              20,
-              16,
-              20,
-              16 + MediaQuery.of(context).padding.bottom,
+              AppSpacing.gutter,
+              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.lg + MediaQuery.of(context).padding.bottom,
             ),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.xl),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
+              boxShadow: AppShadows.bar,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -293,22 +277,12 @@ class CartScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TrText(
-                          'Total',
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
+                        TrText('Total', style: AppText.small),
                         const SizedBox(height: 2),
                         TrText(
                           formatMt(total),
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.3,
+                          style: AppText.price.copyWith(
+                            fontSize: AppFontSize.display,
                           ),
                         ),
                       ],
@@ -317,19 +291,7 @@ class CartScreen extends ConsumerWidget {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => context.push('/checkout'),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const TrText(
-                          'Finalizar Compra',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        child: const TrText('Finalizar Compra'),
                       ),
                     ),
                   ],

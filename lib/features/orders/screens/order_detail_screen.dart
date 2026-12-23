@@ -2,6 +2,7 @@ import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -25,7 +26,10 @@ class OrderDetailScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: TrText(friendlyError(e))),
+        body: ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(orderDetailProvider(orderId)),
+        ),
       ),
       data: (order) {
         if (order == null) {

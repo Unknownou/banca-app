@@ -1,8 +1,12 @@
-import '../../../core/errors/friendly_error.dart';
 import '../../home/widgets/banner_slot.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
+
+import '../../../core/widgets/empty_state.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../logistics/logistics_api.dart';
@@ -40,22 +44,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (cartItems.isEmpty && !_isCreatingOrder) {
       return Scaffold(
         appBar: AppBar(title: const TrText('Checkout')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.shopping_cart_outlined,
-                size: 64,
-                color: AppColors.textHint,
-              ),
-              SizedBox(height: 16),
-              TrText(
-                'O seu carrinho está vazio',
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+        body: EmptyState(
+          icon: Icons.shopping_cart_outlined,
+          title: 'O seu carrinho está vazio',
+          subtitle: 'Explore os nossos produtos e adicione\nos que mais gostar ao carrinho',
+          actionLabel: 'Explorar Produtos',
+          onAction: () => context.go('/'),
         ),
       );
     }
@@ -135,7 +129,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       : addressesAsync.when(
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
-                          error: (e, _) => TrText(friendlyError(e)),
+                          error: (e, _) => ErrorState(
+                            compact: true,
+                            error: e,
+                            onRetry: () => ref.invalidate(addressesProvider),
+                          ),
                           data: (addresses) {
                             if (_selectedAddressId == null &&
                                 addresses.isNotEmpty) {
@@ -243,7 +241,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 TrText(
                   'Pedido Confirmado!',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 22,
+                    fontSize: AppFontSize.display,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                   ),
@@ -307,7 +305,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -468,7 +466,7 @@ class _AddressCard extends StatelessWidget {
                         address.label,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: AppFontSize.large,
                         ),
                       ),
                       if (address.isDefault) ...[
@@ -485,7 +483,7 @@ class _AddressCard extends StatelessWidget {
                           child: const TrText(
                             'Padrão',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppFontSize.micro,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w600,
                             ),
@@ -506,7 +504,10 @@ class _AddressCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     TrText(
                       address.phone!,
-                      style: TextStyle(fontSize: 13, color: AppColors.textHint),
+                      style: TextStyle(
+                        fontSize: AppFontSize.small,
+                        color: AppColors.textHint,
+                      ),
                     ),
                   ],
                 ],

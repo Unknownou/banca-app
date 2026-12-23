@@ -1,7 +1,7 @@
-import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -31,7 +31,7 @@ class NotificationsScreen extends ConsumerWidget {
       ),
       body: notificationsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText(friendlyError(e))),
+        error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(notificationsProvider)),
         data: (notifications) {
           if (notifications.isEmpty) {
             return Center(

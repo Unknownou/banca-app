@@ -7,6 +7,7 @@ import '../../../core/data/categories.dart';
 import '../../../core/models/seller_application.dart';
 
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -101,7 +102,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           _biPhotoBack == null ||
           _selfie == null ||
           _establishmentPhoto == null) {
-        AppSnackbar.error(context, 'Carregue todas as fotos obrigatorias');
+        AppSnackbar.error(context, 'Carregue todas as fotos obrigatórias');
         return;
       }
     }
@@ -130,7 +131,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
 
     final phone = _phoneController.text.trim();
     if (!OperatorDetector.isValidMzPhone(phone)) {
-      AppSnackbar.error(context, 'Numero mocambicano invalido');
+      AppSnackbar.error(context, 'Número moçambicano inválido');
       return;
     }
 
@@ -295,7 +296,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TrText(
             'Dados Pessoais',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 22,
+              fontSize: AppFontSize.headline,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -323,7 +324,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             controller: _phoneController,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
-              hint: TrText('Numero de telefone'),
+              hint: TrText('Número de telefone'),
               prefixIcon: const Icon(Icons.phone_outlined),
               prefixText: '+258 ',
               suffixIcon:
@@ -349,7 +350,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           DropdownButtonFormField<String>(
             value: _selectedProvince,
             decoration: const InputDecoration(
-              hint: TrText('Provincia'),
+              hint: TrText('Província'),
               prefixIcon: Icon(Icons.location_on_outlined),
             ),
             items: _provinces
@@ -369,9 +370,9 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TrText(
-            'Verificacao KYC',
+            'Verificação KYC',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 22,
+              fontSize: AppFontSize.headline,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -397,9 +398,9 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TrText(
-                    'Comissao da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depositos.',
+                    'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppFontSize.body,
                       color: AppColors.primary.withValues(alpha: 0.85),
                     ),
                   ),
@@ -412,7 +413,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             controller: _nuitController,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              hint: TrText('NUIT (Numero Unico de Identificacao Tributaria)'),
+              hint: TrText('NUIT (Número Único de Identificação Tributária)'),
               prefixIcon: Icon(Icons.badge_outlined),
             ),
             validator: (v) => Validators.required(v, 'NUIT'),
@@ -422,15 +423,15 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TextFormField(
             controller: _biNumberController,
             decoration: const InputDecoration(
-              hint: TrText('Numero do Bilhete de Identidade'),
+              hint: TrText('Número do Bilhete de Identidade'),
               prefixIcon: Icon(Icons.credit_card_outlined),
             ),
-            validator: (v) => Validators.required(v, 'Numero do BI'),
+            validator: (v) => Validators.required(v, 'Número do BI'),
             autovalidateMode: AutovalidateMode.onUserInteraction,
           ),
           const SizedBox(height: 24),
           TrText(
-            'Fotos obrigatorias',
+            'Fotos obrigatórias',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -479,7 +480,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TrText(
             'Dados da Loja',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 22,
+              fontSize: AppFontSize.headline,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
@@ -532,7 +533,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                     Icon(Icons.verified_outlined, color: Colors.amber),
                     SizedBox(width: 8),
                     TrText(
-                      'Processo de Verificacao',
+                      'Processo de Verificação',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
@@ -542,9 +543,9 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 ),
                 SizedBox(height: 8),
                 TrText(
-                  'Apos submeter, a equipa BANCA ira verificar os seus documentos. Receberá uma notificação quando houver resposta.',
+                  'Após submeter, a equipa BANCA irá verificar os seus documentos. Receberá uma notificação quando houver resposta.',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSize.body,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -565,7 +566,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                   child: RichText(
                     text: TextSpan(
                       style: GoogleFonts.inter(
-                        fontSize: 13,
+                        fontSize: AppFontSize.body,
                         color: AppColors.textSecondary,
                       ),
                       children: const [
@@ -627,7 +628,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : TrText(_currentStep < 2 ? 'Proximo' : 'Submeter Registo'),
+                  : TrText(_currentStep < 2 ? 'Próximo' : 'Submeter Registo'),
             ),
           ),
         ],
@@ -747,7 +748,7 @@ class _PhotoUploadCard extends StatelessWidget {
                 color: isSelected
                     ? AppColors.success.withValues(alpha: 0.1)
                     : Colors.grey[100],
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.mdAll,
               ),
               child: Icon(
                 isSelected ? Icons.check_circle : icon,

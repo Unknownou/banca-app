@@ -3,17 +3,29 @@ import 'package:flutter/material.dart';
 
 import '../models/category.dart';
 import '../theme/app_colors.dart';
+import '../theme/design_tokens.dart';
 
 class CategoryChip extends StatelessWidget {
   final Category category;
   final bool isSelected;
   final VoidCallback? onTap;
 
+  /// O lado do azulejo com a ilustração. A tira de categorias calcula-o para
+  /// que as cinco caibam na largura do ecrã.
+  final double size;
+
+  /// A largura reservada ao rótulo. Por defeito, a do azulejo. Na fila com
+  /// rolagem sobra espaço, e "Computadores" (~70 px a 11 px) não tem de
+  /// encolher até ficar ilegível para caber em 62.
+  final double? labelWidth;
+
   const CategoryChip({
     super.key,
     required this.category,
     this.isSelected = false,
     this.onTap,
+    this.size = 62,
+    this.labelWidth,
   });
 
   @override
@@ -25,24 +37,27 @@ class CategoryChip extends StatelessWidget {
       selected: isSelected,
       label: category.name,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: 84,
+          width: labelWidth == null || labelWidth! < size ? size : labelWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 62,
-                height: 62,
+                duration: AppMotion.base,
+                curve: AppMotion.standard,
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
                   // A ilustração fica sempre sobre fundo claro. Antes, escolher
-                  // pintava o quadrado de azul sólido — com um ícone 3D também
-                  // azul, a figura desaparecia dentro do próprio destaque.
+                  // pintava o quadrado de azul sólido — com uma figura azul por
+                  // cima, ela desaparecia dentro do próprio destaque.
                   color: isSelected
                       ? Colors.white
                       : chipColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.lgAll,
                   border: Border.all(
                     color: chipColor.withValues(alpha: isSelected ? 1 : 0.18),
                     width: isSelected ? 2 : 1.5,
@@ -57,21 +72,25 @@ class CategoryChip extends StatelessWidget {
                         ]
                       : null,
                 ),
-                padding: const EdgeInsets.all(4),
                 child: _Ilustracao(category: category, cor: chipColor),
               ),
-              const SizedBox(height: 8),
-              TrText(
-                category.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  height: 1.15,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? chipColor : AppColors.textPrimary,
+              const SizedBox(height: AppSpacing.sm),
+              // O rótulo encolhe se não couber, em vez de quebrar ou cortar:
+              // "Eletrónicos" mede ~62 px a 11 px e o azulejo de cinco-em-fila
+              // tem ~65. (Um OverflowBox aqui rebentava o layout: dentro de
+              // uma Column sem altura limite tenta ocupar altura infinita.)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: TrText(
+                  category.name,
+                  maxLines: 1,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  style: AppText.micro.copyWith(
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    color: isSelected ? chipColor : AppColors.textPrimary,
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -105,5 +124,5 @@ class _Ilustracao extends StatelessWidget {
     );
   }
 
-  Widget _icone() => Icon(category.icon, color: cor, size: 26);
+  Widget _icone() => Icon(category.icon, color: cor, size: AppSizes.iconLg);
 }

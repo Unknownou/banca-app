@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -206,7 +207,11 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
         ),
         error: (e, _) => Scaffold(
           appBar: AppBar(title: const TrText('Editar Produto')),
-          body: Center(child: TrText(friendlyError(e))),
+          body: ErrorState(
+            error: e,
+            onRetry: () =>
+                ref.invalidate(productDetailProvider(widget.productId!)),
+          ),
         ),
         data: (product) {
           if (product == null) {

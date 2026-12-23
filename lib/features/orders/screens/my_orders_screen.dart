@@ -1,14 +1,15 @@
-import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/design_tokens.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 
 class MyOrdersScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class MyOrdersScreen extends ConsumerWidget {
         ),
         body: ordersAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: TrText(friendlyError(e))),
+          error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(buyerOrdersProvider)),
           data: (orders) => TabBarView(
             children: [
               _OrderList(
@@ -124,44 +125,20 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TrText(
-                      '#${order.orderNumber}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _statusColor(order.status)
-                            .withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: TrText(
-                        order.status.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _statusColor(order.status),
-                        ),
-                      ),
+                    TrText('#${order.orderNumber}', style: AppText.subtitle),
+                    StatusChip(
+                      label: order.status.label,
+                      tone: _tone(order.status),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ...order.items.map(
                   (item) => Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: TrText(
                       '${item.quantity}x ${item.productName}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: AppText.bodyMuted,
                     ),
                   ),
                 ),
@@ -169,14 +146,7 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TrText(
-                      order.formattedGrandTotal,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    TrText(order.formattedGrandTotal, style: AppText.price),
                     Icon(Icons.chevron_right, color: AppColors.textHint),
                   ],
                 ),
@@ -188,20 +158,18 @@ class _OrderList extends StatelessWidget {
     );
   }
 
-  Color _statusColor(OrderStatus status) {
+  StatusTone _tone(OrderStatus status) {
     switch (status) {
       case OrderStatus.pending:
-        return AppColors.warning;
+        return StatusTone.warning;
       case OrderStatus.confirmed:
-        return AppColors.info;
       case OrderStatus.preparing:
-        return AppColors.info;
       case OrderStatus.inTransit:
-        return AppColors.primary;
+        return StatusTone.info;
       case OrderStatus.delivered:
-        return AppColors.success;
+        return StatusTone.success;
       case OrderStatus.cancelled:
-        return AppColors.error;
+        return StatusTone.error;
     }
   }
 }

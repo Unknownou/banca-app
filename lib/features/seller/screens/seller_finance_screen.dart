@@ -1,7 +1,7 @@
-import '../../../core/errors/friendly_error.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -20,7 +20,10 @@ class SellerFinanceScreen extends ConsumerWidget {
       appBar: AppBar(title: const TrText('Finanças')),
       body: ordersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText(friendlyError(e))),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(sellerOrdersProvider),
+        ),
         data: (orders) {
           final totalSales = orders.fold<double>(
             0,

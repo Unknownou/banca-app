@@ -1,8 +1,8 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/design_tokens.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -13,49 +13,53 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: AppSpacing.screen,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
         children: [
           Expanded(
             child: TrText(
               title,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.3,
-              ),
+              style: AppText.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           if (onSeeAll != null)
-            TextButton(
-              onPressed: onSeeAll,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(48, 48),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TrText(
-                    'Ver tudo',
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+            // A linha mede 48 px: é o mínimo para um toque com o dedo, e o título
+            // fica centrado nela. O vazio que isto abria entre o título e o
+            // conteúdo não vinha do botão em si, mas do espaço que os ecrãs
+            // acrescentavam por baixo (16 px por cima dos 14 de folga do
+            // próprio título). Depois de um SectionHeader, no máximo
+            // `AppSpacing.xs`.
+            Semantics(
+              button: true,
+              label: 'Ver tudo em $title',
+              child: InkWell(
+                onTap: onSeeAll,
+                borderRadius: AppRadius.smAll,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSizes.touch),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.md),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TrText(
+                          'Ver tudo',
+                          style: AppText.label.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        const Icon(
+                          Icons.arrow_forward_ios,
+                          size: AppFontSize.micro,
+                          color: AppColors.primary,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 11,
-                    color: AppColors.primary,
-                  ),
-                ],
+                ),
               ),
             ),
         ],

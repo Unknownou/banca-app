@@ -22,7 +22,11 @@ class AppColors {
 
   static Color get textPrimary => _pick(0xFF172B4D, 0xFFF3F4F6);
   static Color get textSecondary => _pick(0xFF64748B, 0xFFB6C2D2);
-  static Color get textHint => _pick(0xFF9CA3AF, 0xFF8B93A1);
+  /// Marcadores de posição, ícones e estados desactivados. No tema claro tem
+  /// 3,9:1 sobre branco (o valor anterior, 0xFF9CA3AF, tinha 2,5:1 e falhava até
+  /// o mínimo para ícones). Não serve para texto de leitura: para isso,
+  /// [textSecondary].
+  static Color get textHint => _pick(0xFF758195, 0xFF8B93A1);
 
   static const Color error = Color(0xFFDC2626);
   static const Color success = Color(0xFF16A34A);
