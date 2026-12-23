@@ -1,3 +1,4 @@
+import '../../core/models/seller_application.dart';
 import '../../core/models/user.dart';
 
 abstract class AuthRepository {
@@ -13,15 +14,6 @@ abstract class AuthRepository {
   Future<void> logout();
   Future<User?> getCurrentUser();
   Future<User> updateProfile(User user);
-  Future<void> submitKyc({
-    required String nuit,
-    required String biNumber,
-    required String biPhotoFrontUrl,
-    required String biPhotoBackUrl,
-    required String selfieUrl,
-    required String establishmentPhotoUrl,
-    required String storeName,
-    required String storeCategory,
-  });
+  Future<void> submitKyc(SellerApplication application);
   Future<void> deleteAccount();
 }

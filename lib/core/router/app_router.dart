@@ -110,18 +110,41 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (isAuth && user != null) {
-        final kyc = user.kycStatus;
-        if (kyc == KycStatus.pending || kyc == KycStatus.rejected) {
-          if (path != '/kyc-pending') return '/kyc-pending';
-          return null;
+        if (user.isSeller) {
+          // a stall account only ever sees the seller area
+          const shared = [
+            '/wallet',
+            '/notifications',
+            '/terms',
+            '/edit-profile',
+            '/product/',
+            '/reviews/',
+            '/orders/',
+          ];
+          final allowed =
+              path == '/seller' ||
+              path.startsWith('/seller/') ||
+              shared.any((s) => path == s || path.startsWith(s));
+          return allowed ? null : '/seller';
         }
-      }
-
-      if (isAuth && authPages.contains(path)) {
-        return '/';
-      }
-      if (isAuth && path.startsWith('/seller') && user?.isSeller != true) {
-        return '/';
+        final kyc = user.kycStatus;
+        if (kyc == KycStatus.pending) {
+          return path == '/kyc-pending' || path == '/terms'
+              ? null
+              : '/kyc-pending';
+        }
+        if (kyc == KycStatus.rejected) {
+          return const [
+                '/kyc-pending',
+                '/register-seller',
+                '/terms',
+              ].contains(path)
+              ? null
+              : '/kyc-pending';
+        }
+        if (path == '/register-seller') return null;
+        if (authPages.contains(path)) return '/';
+        if (path == '/seller' || path.startsWith('/seller/')) return '/';
       }
       return null;
     },

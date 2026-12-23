@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
 import '../../../core/models/review.dart';
 import '../../../core/extensions/string_extensions.dart';
@@ -138,19 +139,30 @@ class ReviewsScreen extends ConsumerWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () async {
-                    if (commentController.text.trim().isEmpty) return;
-                    await ref
-                        .read(reviewActionsProvider)
-                        .addReview(
-                          productId: productId,
-                          rating: rating,
-                          comment: commentController.text.trim(),
-                        );
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
+                    final messenger = ScaffoldMessenger.of(context);
+                    final navigator = Navigator.of(context);
+                    try {
+                      await ref
+                          .read(reviewActionsProvider)
+                          .addReview(
+                            productId: productId,
+                            rating: rating,
+                            comment: commentController.text.trim(),
+                          );
+                      ref.invalidate(productsProvider);
+                      navigator.pop();
+                      messenger.showSnackBar(
                         const SnackBar(
                           content: TrText('Avaliação enviada com sucesso!'),
+                        ),
+                      );
+                    } catch (e) {
+                      navigator.pop();
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: TrText(
+                            'Entre na sua conta para avaliar. Não pode avaliar os seus próprios produtos.',
+                          ),
                         ),
                       );
                     }

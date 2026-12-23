@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
+import '../models/seller_application.dart';
 import '../models/user.dart';
 
 enum AppMode { buyer, seller }
@@ -148,38 +149,53 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> submitKyc({
-    required String nuit,
-    required String biNumber,
-    required String biPhotoFrontUrl,
-    required String biPhotoBackUrl,
-    required String selfieUrl,
-    required String establishmentPhotoUrl,
-    required String storeName,
-    required String storeCategory,
-  }) async {
-    state = state.copyWith(isLoading: true, error: null);
+  /// Reloads the account: on start-up, and to see a review decision.
+  Future<void> restore() async {
     try {
-      final repo = _ref.read(authRepositoryProvider);
-      await repo.submitKyc(
-        nuit: nuit,
-        biNumber: biNumber,
-        biPhotoFrontUrl: biPhotoFrontUrl,
-        biPhotoBackUrl: biPhotoBackUrl,
-        selfieUrl: selfieUrl,
-        establishmentPhotoUrl: establishmentPhotoUrl,
-        storeName: storeName,
-        storeCategory: storeCategory,
+      final user = await _ref.read(authRepositoryProvider).getCurrentUser();
+      if (user == null || !mounted) return;
+      state = AuthState(
+        user: user,
+        hasCompletedOnboarding: true,
+        authStep: AuthStep.authenticated,
+        activeMode: user.isSeller ? AppMode.seller : AppMode.buyer,
       );
-      final user = await repo.getCurrentUser();
-      if (user != null) {
-        state = state.copyWith(isLoading: false, user: user);
-      } else {
-        state = state.copyWith(isLoading: false);
-      }
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } catch (_) {
+      // no network or no session: stay signed out
     }
+  }
+
+  /// Creates the account (when a code is given) and sends the application.
+  /// The state changes only at the end, so the router does not move away
+  /// while documents are still uploading.
+  Future<String?> applyAsSeller(
+    SellerApplication application, {
+    String? code,
+    String? password,
+  }) async {
+    final repo = _ref.read(authRepositoryProvider);
+    final phone = state.pendingPhone;
+    final name = state.pendingName;
+    final province = state.pendingProvince;
+    state = state.copyWith(isLoading: true, error: null);
+    String? failure;
+    try {
+      if (code != null) {
+        await repo.verifyOtpAndRegister(
+          phone: phone!,
+          code: code,
+          password: password!,
+          name: name,
+          province: province,
+        );
+      }
+      await repo.submitKyc(application);
+    } catch (e) {
+      failure = e.toString().replaceFirst('Exception: ', '');
+    }
+    state = state.copyWith(isLoading: false);
+    await restore();
+    return failure;
   }
 
   void switchMode(AppMode mode) {

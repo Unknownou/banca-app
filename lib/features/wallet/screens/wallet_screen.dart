@@ -8,6 +8,7 @@ import '../../../core/extensions/meticais.dart';
 import '../../../core/models/wallet.dart';
 import '../../../core/providers/wallet_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -56,7 +57,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               _buildActionButtons(walletAsync.hasValue),
               const SizedBox(height: 28),
               TrText(
-                'Historico de Transaccoes',
+                'Histórico de Transacções',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -95,7 +96,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TrText(
-            'Saldo Disponivel',
+            'Saldo Disponível',
             style: GoogleFonts.inter(fontSize: 14, color: Colors.white70),
           ),
           const SizedBox(height: 8),
@@ -208,15 +209,15 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       ),
       error: (e, _) => _emptyBox(
         icon: Icons.error_outline,
-        title: 'Nao foi possivel carregar',
+        title: 'Não foi possível carregar',
         subtitle: e.toString().replaceFirst('Exception: ', ''),
       ),
       data: (transactions) {
         if (transactions.isEmpty) {
           return _emptyBox(
             icon: Icons.receipt_long_outlined,
-            title: 'Sem transaccoes ainda',
-            subtitle: 'Faca um deposito para comecar',
+            title: 'Sem transacções ainda',
+            subtitle: 'Faça um depósito para começar',
           );
         }
         return Column(
@@ -445,16 +446,33 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
 
       if (!mounted) return;
 
-      // Card payments finish on Paysuite's hosted checkout page.
-      final url = result.checkoutUrl;
-      if (url != null && url.isNotEmpty) {
-        final uri = Uri.tryParse(url);
-        if (uri != null) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
+      final uri = Uri.tryParse(result.checkoutUrl ?? '');
+      if (uri != null && uri.hasScheme) {
+        // opened from a button: browsers block pages opened after a wait
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const TrText('Concluir pagamento'),
+            content: const TrText(
+              'Abra a página da Paysuite, confirme o pagamento e volte à BANCA. O saldo actualiza automaticamente.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const TrText('Mais tarde'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  launchUrl(uri, mode: LaunchMode.externalApplication);
+                  Navigator.of(ctx).pop();
+                },
+                child: const TrText('Pagar agora'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
       }
-
-      if (!mounted) return;
       Navigator.of(context).pop(true);
       AppSnackbar.success(context, result.message);
     } catch (e) {
@@ -469,7 +487,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
   @override
   Widget build(BuildContext context) {
     final amount = double.tryParse(_amountController.text) ?? 0;
-    final fee = (amount * 0.03).ceil();
+    final fee = double.parse((amount * 0.03).toStringAsFixed(2));
 
     return Container(
       decoration: const BoxDecoration(
@@ -512,14 +530,29 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             keyboardType: TextInputType.number,
             enabled: !_submitting,
             decoration: const InputDecoration(
-              hint: TrText('Valor (minimo 100 MT)'),
+              hint: TrText('Valor (mínimo 10 MT)'),
               prefixIcon: Icon(Icons.payments_outlined),
               suffixText: 'MT',
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          if (amount >= 100) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: TrText(
+              amount > 0 && amount < 10
+                  ? 'Falta pouco: o depósito mínimo é de 10 MT.'
+                  : 'Deposite a partir de 10 MT. A Paysuite cobra 3% de taxa e o saldo entra na carteira assim que o pagamento for aprovado.',
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          if (amount >= 10) ...[
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -528,19 +561,16 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
               ),
               child: Column(
                 children: [
-                  _SummaryRow(
-                    label: 'Valor',
-                    value: '${amount.toStringAsFixed(0)} MT',
-                  ),
+                  _SummaryRow(label: 'Valor', value: formatMt(amount)),
                   _SummaryRow(
                     label: 'Taxa Paysuite (3%)',
-                    value: '$fee MT',
+                    value: Meticais(fee).formattedWithDecimals,
                     isNegative: true,
                   ),
                   const Divider(),
                   _SummaryRow(
-                    label: 'Recebera na carteira',
-                    value: '${(amount - fee).toStringAsFixed(0)} MT',
+                    label: 'Receberá na carteira',
+                    value: Meticais(amount - fee).formattedWithDecimals,
                     isBold: true,
                   ),
                 ],
@@ -555,7 +585,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: amount >= 100 && !_submitting
+              onPressed: amount >= 10 && !_submitting
                   ? () => _submit(amount)
                   : null,
               child: _submitting
@@ -572,7 +602,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           ),
           const SizedBox(height: 8),
           TrText(
-            'Recebera um pedido de confirmacao no seu telemovel.',
+            'Receberá um pedido de confirmação no seu telemóvel.',
             style: GoogleFonts.inter(fontSize: 12, color: AppColors.textHint),
           ),
         ],
@@ -722,7 +752,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
                   _SummaryRow(label: 'Taxa', value: '0 MT (gratis!)'),
                   const Divider(),
                   _SummaryRow(
-                    label: 'Recebera no telefone',
+                    label: 'Receberá no telefone',
                     value: '${amount.toStringAsFixed(0)} MT',
                     isBold: true,
                   ),
@@ -806,7 +836,7 @@ class _AccountNumber extends ConsumerWidget {
     final operator = OperatorDetector.detect(phone);
     return InputDecorator(
       decoration: InputDecoration(
-        label: TrText('Numero da conta (${operator.shortName})'),
+        label: TrText('Número da conta (${operator.shortName})'),
         prefixIcon: const Icon(Icons.phone_outlined),
       ),
       child: TrText(OperatorDetector.formatDisplay(phone)),

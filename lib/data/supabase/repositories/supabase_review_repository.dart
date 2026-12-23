@@ -11,7 +11,7 @@ class SupabaseReviewRepository implements ReviewRepository {
   Future<List<Review>> getByProduct(String productId) async {
     final data = await _client
         .from('reviews')
-        .select('*, profile:user_id(full_name, avatar_url)')
+        .select('*')
         .eq('target_type', 'product')
         .eq('target_id', productId)
         .eq('status', 'active')
@@ -60,15 +60,15 @@ class SupabaseReviewRepository implements ReviewRepository {
 
     final data = await _client
         .from('reviews')
-        .insert({
+        .upsert({
           'user_id': userId,
           'target_type': 'product',
           'target_id': review.productId,
           'rating': review.rating.toInt(),
           'comment': review.comment,
           'status': 'active',
-        })
-        .select('*, profile:user_id(full_name, avatar_url)')
+        }, onConflict: 'user_id,target_type,target_id')
+        .select('*')
         .single();
 
     return _mapRow(data, review.productId);
@@ -85,14 +85,12 @@ class SupabaseReviewRepository implements ReviewRepository {
   }
 
   Review _mapRow(Map<String, dynamic> row, String productId) {
-    final profile = row['profile'] as Map<String, dynamic>?;
-
     return Review(
       id: row['id'] as String,
       productId: productId,
       userId: row['user_id'] as String,
-      userName: profile?['full_name'] as String? ?? 'Utilizador',
-      userAvatarUrl: profile?['avatar_url'] as String?,
+      userName: row['author_name'] as String? ?? 'Utilizador',
+      isVerifiedPurchase: row['verified'] as bool? ?? false,
       rating: (row['rating'] as num).toDouble(),
       comment: row['comment'] as String? ?? '',
       createdAt: DateTime.parse(row['created_at'] as String),

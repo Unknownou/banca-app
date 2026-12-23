@@ -1,7 +1,8 @@
-import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
+import '../../../core/models/seller_application.dart';
 import '../../../core/models/user.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/notifications/push_service.dart';
@@ -47,26 +48,8 @@ class SupabaseAuthRepository implements AuthRepository {
       throw Exception(data?['error'] ?? 'Falha na autenticação');
     }
 
-    final data = response.data as Map<String, dynamic>;
-    final accessToken = data['access_token'] as String;
-    final refreshToken = data['refresh_token'] as String;
-    final expiresIn = data['expires_in'] as int? ?? 3600;
-
-    // Set session in Supabase client
-    final sessionJson = jsonEncode({
-      'access_token': accessToken,
-      'refresh_token': refreshToken,
-      'token_type': 'bearer',
-      'expires_in': expiresIn,
-    });
-    await _auth.recoverSession(sessionJson);
-
-    final userId = data['user']?['id'] as String?;
-    if (userId == null) {
-      throw Exception('Falha ao obter dados do utilizador');
-    }
-
-    return _fetchProfile(userId);
+    // the account exists now; sign in the normal way to open the session
+    return login(phone: phone, password: password);
   }
 
   @override
@@ -115,34 +98,45 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> submitKyc({
-    required String nuit,
-    required String biNumber,
-    required String biPhotoFrontUrl,
-    required String biPhotoBackUrl,
-    required String selfieUrl,
-    required String establishmentPhotoUrl,
-    required String storeName,
-    required String storeCategory,
-  }) async {
+  Future<void> submitKyc(SellerApplication a) async {
     final userId = _auth.currentUser?.id;
     if (userId == null) throw Exception('Utilizador não autenticado');
 
-    await _client.from('seller_kyc').upsert({
+    // private bucket: only the owner and administrators can read these
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    Future<String> upload(String name, Uint8List bytes) async {
+      final type = _imageType(bytes);
+      final path = '$userId/$stamp-$name.${type.split('/').last}';
+      await _client.storage
+          .from('kyc-documents')
+          .uploadBinary(
+            path,
+            bytes,
+            fileOptions: supa.FileOptions(contentType: type),
+          );
+      return path;
+    }
+
+    final row = {
       'user_id': userId,
-      'nuit': nuit,
-      'bi_number': biNumber,
-      'bi_photo_front_url': biPhotoFrontUrl,
-      'bi_photo_back_url': biPhotoBackUrl,
-      'selfie_url': selfieUrl,
-      'establishment_photo_url': establishmentPhotoUrl,
-      'store_name': storeName,
-      'store_category': storeCategory,
+      'nuit': a.nuit,
+      'bi_number': a.biNumber,
+      'bi_photo_front_url': await upload('bi-frente', a.biFront),
+      'bi_photo_back_url': await upload('bi-verso', a.biBack),
+      'selfie_url': await upload('selfie', a.selfie),
+      'establishment_photo_url': await upload('loja', a.establishment),
+      'store_name': a.storeName,
+      'store_category': a.storeCategory,
       'status': 'pending',
-      'rejection_reason': null,
-      'reviewed_by': null,
-      'reviewed_at': null,
-    });
+    };
+    await _client.from('seller_kyc').upsert(row, onConflict: 'user_id');
+  }
+
+  static String _imageType(Uint8List b) {
+    if (b.length > 3 && b[0] == 0x89 && b[1] == 0x50) return 'image/png';
+    if (b.length > 11 && b[0] == 0x52 && b[8] == 0x57) return 'image/webp';
+    if (b.length > 2 && b[0] == 0xFF && b[1] == 0xD8) return 'image/jpeg';
+    throw Exception('Use uma fotografia em JPG, PNG ou WebP.');
   }
 
   Future<User> _fetchProfile(String userId) async {
@@ -158,7 +152,8 @@ class SupabaseAuthRepository implements AuthRepository {
 
     Map<String, dynamic>? sellerKyc;
 
-    if (isSeller) {
+    // applicants are still buyers, so their application is always read
+    {
       try {
         sellerKyc = await _client
             .from('seller_kyc')

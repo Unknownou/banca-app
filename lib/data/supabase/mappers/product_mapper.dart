@@ -34,10 +34,9 @@ class ProductMapper {
       // a linha do produto). Nesse caso fica vazio em vez de rebentar.
       sellerName: (seller?['store_name'] as String?) ?? '',
       sellerVerified: (seller?['verified'] as bool?) ?? false,
-      // Avaliações ainda não existem na base de dados: ficam a zero até o
-      // repositório de avaliações ser real, e não se inventa um número.
-      rating: 0,
-      reviewCount: 0,
+      // Calculados pela base de dados a partir das avaliações.
+      rating: _toDouble(row['rating']) ?? 0,
+      reviewCount: (row['review_count'] as int?) ?? 0,
       stock: (row['stock'] as int?) ?? 0,
       // Prazos, cidade e variantes não têm coluna. Ficam com o valor por
       // omissão do modelo, para não aparecerem como dados verdadeiros.

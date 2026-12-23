@@ -1,4 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:banca_app/core/l10n/tr.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../core/data/categories.dart';
+import '../../../core/models/seller_application.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,14 +40,17 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
   // Step 2: KYC documents
   final _nuitController = TextEditingController();
   final _biNumberController = TextEditingController();
-  String? _biPhotoFrontPath;
-  String? _biPhotoBackPath;
-  String? _selfiePath;
-  String? _establishmentPhotoPath;
+  Uint8List? _biPhotoFront;
+  Uint8List? _biPhotoBack;
+  Uint8List? _selfie;
+  Uint8List? _establishmentPhoto;
 
   // Step 3: Store data
   final _storeNameController = TextEditingController();
-  String _selectedCategory = 'Moda';
+  String _selectedCategory = 'moda';
+
+  /// Someone already signed in only sends documents and store data.
+  late final bool _signedIn = ref.read(authProvider).isAuthenticated;
 
   static const _provinces = [
     'Maputo',
@@ -55,20 +65,10 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     'Niassa',
   ];
 
-  static const _categories = [
-    'Moda',
-    'Electronicos',
-    'Casa',
-    'Beleza',
-    'Desporto',
-    'Alimentacao',
-    'Servicos',
-    'Outros',
-  ];
-
   @override
   void initState() {
     super.initState();
+    if (_signedIn) _currentStep = 1;
     _phoneController.addListener(_onPhoneChanged);
   }
 
@@ -97,10 +97,10 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     if (!_formKeys[_currentStep].currentState!.validate()) return;
 
     if (_currentStep == 1) {
-      if (_biPhotoFrontPath == null ||
-          _biPhotoBackPath == null ||
-          _selfiePath == null ||
-          _establishmentPhotoPath == null) {
+      if (_biPhotoFront == null ||
+          _biPhotoBack == null ||
+          _selfie == null ||
+          _establishmentPhoto == null) {
         AppSnackbar.error(context, 'Carregue todas as fotos obrigatorias');
         return;
       }
@@ -110,7 +110,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
   }
 
   void _prevStep() {
-    if (_currentStep > 0) {
+    if (_currentStep > (_signedIn ? 1 : 0)) {
       setState(() => _currentStep--);
     }
   }
@@ -120,6 +120,11 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
 
     if (!_acceptedTerms) {
       AppSnackbar.error(context, 'Deve aceitar os Termos e Condições');
+      return;
+    }
+
+    if (_signedIn) {
+      await _send();
       return;
     }
 
@@ -154,36 +159,82 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => OtpVerificationSheet(
+      builder: (sheet) => OtpVerificationSheet(
         phone: _phoneController.text.trim(),
-        onVerified: () async {
-          Navigator.of(context).pop();
-
-          await ref
-              .read(authProvider.notifier)
-              .submitKyc(
-                nuit: _nuitController.text.trim(),
-                biNumber: _biNumberController.text.trim(),
-                biPhotoFrontUrl: _biPhotoFrontPath ?? '',
-                biPhotoBackUrl: _biPhotoBackPath ?? '',
-                selfieUrl: _selfiePath ?? '',
-                establishmentPhotoUrl: _establishmentPhotoPath ?? '',
-                storeName: _storeNameController.text.trim(),
-                storeCategory: _selectedCategory,
-              );
-
-          if (mounted) {
-            context.go('/kyc-pending');
-          }
+        onVerified: () {},
+        onSubmit: (code, password) {
+          Navigator.of(sheet).pop();
+          _send(code: code, password: password);
         },
       ),
     );
   }
 
-  Future<void> _pickImage(String label, void Function(String) onPicked) async {
-    onPicked('mock_path_$label');
-    setState(() {});
-    AppSnackbar.info(context, 'Foto "$label" seleccionada (demo)');
+  Future<void> _send({String? code, String? password}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final failure = await ref
+        .read(authProvider.notifier)
+        .applyAsSeller(
+          SellerApplication(
+            nuit: _nuitController.text.trim(),
+            biNumber: _biNumberController.text.trim(),
+            storeName: _storeNameController.text.trim(),
+            storeCategory: _selectedCategory,
+            biFront: _biPhotoFront!,
+            biBack: _biPhotoBack!,
+            selfie: _selfie!,
+            establishment: _establishmentPhoto!,
+          ),
+          code: code,
+          password: password,
+        );
+    if (failure == null) {
+      router.go('/kyc-pending');
+    } else {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failure), backgroundColor: AppColors.error),
+      );
+    }
+  }
+
+  Future<void> _pickImage(void Function(Uint8List) onPicked) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const TrText('Escolher do telemóvel'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const TrText('Tirar fotografia'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    try {
+      // resized so uploads stay small on mobile data
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (mounted) setState(() => onPicked(bytes));
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.error(context, 'Não foi possível abrir a fotografia.');
+      }
+    }
   }
 
   @override
@@ -390,32 +441,29 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           _PhotoUploadCard(
             label: 'BI - Frente',
             icon: Icons.credit_card,
-            isSelected: _biPhotoFrontPath != null,
-            onTap: () => _pickImage('bi_frente', (p) => _biPhotoFrontPath = p),
+            isSelected: _biPhotoFront != null,
+            onTap: () => _pickImage((b) => _biPhotoFront = b),
           ),
           const SizedBox(height: 12),
           _PhotoUploadCard(
             label: 'BI - Verso',
             icon: Icons.credit_card,
-            isSelected: _biPhotoBackPath != null,
-            onTap: () => _pickImage('bi_verso', (p) => _biPhotoBackPath = p),
+            isSelected: _biPhotoBack != null,
+            onTap: () => _pickImage((b) => _biPhotoBack = b),
           ),
           const SizedBox(height: 12),
           _PhotoUploadCard(
             label: 'Selfie (foto do rosto)',
             icon: Icons.face,
-            isSelected: _selfiePath != null,
-            onTap: () => _pickImage('selfie', (p) => _selfiePath = p),
+            isSelected: _selfie != null,
+            onTap: () => _pickImage((b) => _selfie = b),
           ),
           const SizedBox(height: 12),
           _PhotoUploadCard(
             label: 'Foto do Estabelecimento',
             icon: Icons.storefront,
-            isSelected: _establishmentPhotoPath != null,
-            onTap: () => _pickImage(
-              'estabelecimento',
-              (p) => _establishmentPhotoPath = p,
-            ),
+            isSelected: _establishmentPhoto != null,
+            onTap: () => _pickImage((b) => _establishmentPhoto = b),
           ),
         ],
       ),
@@ -461,8 +509,10 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
               hint: TrText('Categoria principal'),
               prefixIcon: Icon(Icons.category_outlined),
             ),
-            items: _categories
-                .map((c) => DropdownMenuItem(value: c, child: TrText(c)))
+            items: appCategories
+                .map(
+                  (c) => DropdownMenuItem(value: c.id, child: TrText(c.name)),
+                )
                 .toList(),
             onChanged: (v) => setState(() => _selectedCategory = v!),
           ),
@@ -492,7 +542,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 ),
                 SizedBox(height: 8),
                 TrText(
-                  'Apos submeter, a equipa BANCA ira verificar os seus documentos. Sera notificado por SMS quando for aprovado.',
+                  'Apos submeter, a equipa BANCA ira verificar os seus documentos. Receberá uma notificação quando houver resposta.',
                   style: TextStyle(fontSize: 13, color: Colors.black87),
                 ),
               ],
@@ -552,14 +602,14 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       ),
       child: Row(
         children: [
-          if (_currentStep > 0)
+          if (_currentStep > (_signedIn ? 1 : 0))
             Expanded(
               child: OutlinedButton(
                 onPressed: _prevStep,
                 child: const TrText('Voltar'),
               ),
             ),
-          if (_currentStep > 0) const SizedBox(width: 16),
+          if (_currentStep > (_signedIn ? 1 : 0)) const SizedBox(width: 16),
           Expanded(
             child: ElevatedButton(
               onPressed: authState.isLoading
