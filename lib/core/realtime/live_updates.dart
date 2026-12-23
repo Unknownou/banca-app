@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../features/coupons/data/coupons_api.dart';
+import '../../features/seller/screens/seller_advertising_screen.dart';
+import '../config/env_config.dart';
+import '../network/api_client.dart';
+import '../providers/auth_provider.dart';
+import '../providers/notification_provider.dart';
+import '../providers/order_provider.dart';
+import '../providers/product_provider.dart';
+import '../providers/review_provider.dart';
+import '../providers/store_provider.dart';
+import '../providers/wallet_provider.dart';
+
+/// Keeps every screen current without pull-to-refresh: listens for database
+/// changes the signed-in user may see and reloads the affected data.
+class LiveUpdates extends ConsumerStatefulWidget {
+  final Widget child;
+  final GlobalKey<ScaffoldMessengerState> messenger;
+
+  const LiveUpdates({super.key, required this.child, required this.messenger});
+
+  @override
+  ConsumerState<LiveUpdates> createState() => _LiveUpdatesState();
+}
+
+class _LiveUpdatesState extends ConsumerState<LiveUpdates>
+    with WidgetsBindingObserver {
+  RealtimeChannel? _channel;
+  final _pending = <String>{};
+  Timer? _debounce;
+
+  static const _tables = [
+    'profile',
+    'seller_kyc',
+    'notifications',
+    'purchase',
+    'wallets',
+    'wallet_transactions',
+    'product',
+    'seller_profile',
+    'ad_requests',
+    'coupons',
+    'promotions',
+    'reviews',
+  ];
+
+  bool get _enabled => !EnvConfig.current.useMockData;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (_enabled) _subscribe();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _debounce?.cancel();
+    final channel = _channel;
+    if (channel != null) ApiClient.client.removeChannel(channel);
+    super.dispose();
+  }
+
+  // changes may have been missed while the app was in the background
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_enabled && state == AppLifecycleState.resumed) {
+      _pending.addAll(_tables);
+      _schedule();
+    }
+  }
+
+  void _subscribe() {
+    try {
+      _listen();
+    } catch (e) {
+      // no backend (tests, offline start): screens still work without it
+      debugPrint('Tempo real indisponível: $e');
+    }
+  }
+
+  void _listen() {
+    final old = _channel;
+    if (old != null) ApiClient.client.removeChannel(old);
+    final channel = ApiClient.client.channel(
+      'live-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    for (final table in _tables) {
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        callback: (change) {
+          if (table == 'notifications' &&
+              change.eventType == PostgresChangeEvent.insert) {
+            _announce(change.newRecord);
+          }
+          _pending.add(table);
+          _schedule();
+        },
+      );
+    }
+    channel.subscribe();
+    _channel = channel;
+  }
+
+  void _announce(Map<String, dynamic> row) {
+    widget.messenger.currentState?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('${row['title']}\n${row['body']}'),
+      ),
+    );
+  }
+
+  void _schedule() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), _apply);
+  }
+
+  void _apply() {
+    if (!mounted) return;
+    final changed = Set.of(_pending);
+    _pending.clear();
+    bool has(List<String> tables) => tables.any(changed.contains);
+
+    if (has(['profile', 'seller_kyc', 'seller_profile'])) {
+      // the router moves the user when an application is decided
+      ref.read(authProvider.notifier).restore();
+      ref.invalidate(storesProvider);
+    }
+    if (has(['notifications'])) {
+      ref.invalidate(notificationsProvider);
+      ref.invalidate(unreadCountProvider);
+    }
+    if (has(['purchase'])) {
+      ref.invalidate(buyerOrdersProvider);
+      ref.invalidate(sellerOrdersProvider);
+      ref.invalidate(orderDetailProvider);
+    }
+    if (has(['wallets', 'wallet_transactions'])) {
+      ref.invalidate(walletProvider);
+      ref.invalidate(walletTransactionsProvider);
+    }
+    if (has(['product', 'reviews'])) {
+      ref.invalidate(productsProvider);
+      ref.invalidate(productDetailProvider);
+      ref.invalidate(mySellerProductsProvider);
+    }
+    if (has(['reviews'])) {
+      ref.invalidate(productReviewsProvider);
+      ref.invalidate(reviewSummaryProvider);
+    }
+    if (has(['ad_requests'])) ref.invalidate(myAdRequestsProvider);
+    if (has(['coupons', 'promotions'])) {
+      ref.invalidate(openCouponsProvider);
+      ref.invalidate(myStoreCouponsProvider);
+      ref.invalidate(myPromotionsProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // a different account needs a subscription with its own permissions
+    ref.listen(authProvider.select((a) => a.user?.id), (_, _) {
+      if (_enabled) _subscribe();
+    });
+    return widget.child;
+  }
+}

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/product.dart';
@@ -115,6 +117,26 @@ class SupabaseProductRepository implements ProductRepository {
     }
 
     return produtos;
+  }
+
+  @override
+  Future<String> uploadPhoto(Uint8List bytes) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw Exception('Inicie sessão para continuar.');
+    final png = bytes.length > 3 && bytes[0] == 0x89 && bytes[1] == 0x50;
+    final webp = bytes.length > 11 && bytes[8] == 0x57 && bytes[9] == 0x45;
+    final ext = png ? 'png' : (webp ? 'webp' : 'jpg');
+    // the storage policy only accepts files inside the seller's own folder
+    final path = '$uid/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    final bucket = _client.storage.from('product-photos');
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: FileOptions(
+        contentType: 'image/${png || webp ? ext : 'jpeg'}',
+      ),
+    );
+    return bucket.getPublicUrl(path);
   }
 
   @override

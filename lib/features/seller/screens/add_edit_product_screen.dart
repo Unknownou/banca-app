@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/models/product.dart';
 import '../../../core/providers/product_provider.dart';
@@ -33,6 +36,52 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   bool _isLoading = false;
   bool _initialized = false;
 
+  // the three slots: an address already saved, or a photo just picked
+  final List<String?> _savedPhotos = List.filled(3, null);
+  final List<Uint8List?> _newPhotos = List.filled(3, null);
+
+  bool get _hasPhoto =>
+      _savedPhotos.any((p) => p != null) || _newPhotos.any((p) => p != null);
+
+  Future<void> _pickPhoto(int slot) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const TrText('Escolher do telemóvel'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const TrText('Tirar fotografia'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    try {
+      // resized so uploads stay small on mobile data
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1200,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (mounted) setState(() => _newPhotos[slot] = bytes);
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.error(context, 'Não foi possível abrir a fotografia.');
+      }
+    }
+  }
+
   bool get isEditing => widget.productId != null;
 
   @override
@@ -56,10 +105,17 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
     }
     _stockController.text = product.stock.toString();
     _selectedCategoryId = product.categoryId;
+    for (var i = 0; i < 3 && i < product.imageUrls.length; i++) {
+      _savedPhotos[i] = product.imageUrls[i];
+    }
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_hasPhoto) {
+      AppSnackbar.error(context, 'Adicione pelo menos uma foto do produto.');
+      return;
+    }
 
     setState(() => _isLoading = true);
 
@@ -70,6 +126,15 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
           ? double.parse(_originalPriceController.text)
           : null;
       final stock = int.tryParse(_stockController.text) ?? 0;
+
+      final repo = ref.read(productRepositoryProvider);
+      for (var i = 0; i < 3; i++) {
+        final bytes = _newPhotos[i];
+        if (bytes == null) continue;
+        _savedPhotos[i] = await repo.uploadPhoto(bytes);
+        _newPhotos[i] = null; // not uploaded again if saving has to be retried
+      }
+      final photos = _savedPhotos.whereType<String>().toList();
 
       if (isEditing) {
         final existing = await ref
@@ -85,6 +150,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             originalPrice: originalPrice,
             categoryId: _selectedCategoryId,
             stock: stock,
+            imageUrls: [...photos, ...existing.imageUrls.skip(3)],
           ),
         );
       } else {
@@ -95,9 +161,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             description: _descriptionController.text,
             price: price,
             originalPrice: originalPrice,
-            imageUrls: [
-              'https://picsum.photos/seed/${DateTime.now().millisecondsSinceEpoch}/400/400',
-            ],
+            imageUrls: photos,
             categoryId: _selectedCategoryId,
             sellerId: '',
             sellerName: '',
@@ -176,11 +240,20 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    _AddPhotoBox(),
-                    const SizedBox(width: 10),
-                    _AddPhotoBox(),
-                    const SizedBox(width: 10),
-                    _AddPhotoBox(),
+                    for (var i = 0; i < 3; i++) ...[
+                      _PhotoBox(
+                        url: _savedPhotos[i],
+                        bytes: _newPhotos[i],
+                        onTap: _isLoading ? null : () => _pickPhoto(i),
+                        onRemove: _isLoading
+                            ? null
+                            : () => setState(() {
+                                _savedPhotos[i] = null;
+                                _newPhotos[i] = null;
+                              }),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
                   ],
                 ),
               ),
@@ -309,30 +382,66 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   }
 }
 
-class _AddPhotoBox extends StatelessWidget {
+class _PhotoBox extends StatelessWidget {
+  final String? url;
+  final Uint8List? bytes;
+  final VoidCallback? onTap;
+  final VoidCallback? onRemove;
+
+  const _PhotoBox({this.url, this.bytes, this.onTap, this.onRemove});
+
   @override
   Widget build(BuildContext context) {
+    final image = bytes != null
+        ? Image.memory(bytes!, fit: BoxFit.cover)
+        : url != null
+        ? Image.network(
+            url!,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+          )
+        : null;
     return GestureDetector(
-      onTap: () {},
+      onTap: onTap,
       child: Container(
         width: 100,
         height: 100,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.border, style: BorderStyle.solid),
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(12),
           color: AppColors.surfaceVariant,
         ),
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),
-            SizedBox(height: 4),
-            TrText(
-              'Adicionar',
-              style: TextStyle(fontSize: 10, color: AppColors.textHint),
-            ),
-          ],
-        ),
+        child: image == null
+            ? const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),
+                  SizedBox(height: 4),
+                  TrText(
+                    'Adicionar',
+                    style: TextStyle(fontSize: 10, color: AppColors.textHint),
+                  ),
+                ],
+              )
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  image,
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: IconButton.filled(
+                      iconSize: 14,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black54,
+                      ),
+                      onPressed: onRemove,
+                      icon: const Icon(Icons.close, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

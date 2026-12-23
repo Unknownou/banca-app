@@ -302,4 +302,5 @@ const englishStrings = <String, String>{
   'Escolher do telemóvel': 'Choose from phone',
   'Tirar fotografia': 'Take a photo',
   'Verificar estado': 'Check status',
+  'Adicione pelo menos uma foto do produto.': 'Add at least one product photo.',
 };
