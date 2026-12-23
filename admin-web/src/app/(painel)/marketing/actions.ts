@@ -43,7 +43,7 @@ export async function createCampaign(form: FormData) {
     seller_id:admin.id, created_by:admin.id, ad_type:'banner', title,
     image_url:publicUrl.publicUrl, media_type:file.type.startsWith('video/')?'video':'image',
     link_url:link || null, placement, priority:Number.isFinite(priority)?Math.max(-1000,Math.min(1000,Math.trunc(priority))):0,
-    target_type:targetType, target_value:targetType==='all'?null:targetValue,
+    target_type:'all', target_value:null,
     starts_at:start.toISOString(), ends_at:end?.toISOString() ?? null, status,
   });
   if (error) {
@@ -101,7 +101,7 @@ export async function createAdminCoupon(form: FormData) {
   if (code.length < 3 || !['percentage','fixed','free_delivery'].includes(type)) throw new Error('Código ou tipo de desconto inválido.');
   if (type !== 'free_delivery' && (!Number.isFinite(amount) || amount <= 0 || (type==='percentage' && amount>100))) throw new Error('Valor de desconto inválido.');
   const { error } = await supabaseAdmin().from('coupons').insert({
-    seller_id:admin.id, code, discount_type:type, discount_value:type==='free_delivery'?0:amount,
+    seller_id:admin.id, created_by:admin.id, code, discount_type:type, discount_value:type==='free_delivery'?0:amount,
     min_purchase:Math.max(0,minimum), max_uses:maxUses>0?Math.trunc(maxUses):null,
     valid_until:validUntil?new Date(validUntil).toISOString():null,
     approval_status:'approved', active:true,
