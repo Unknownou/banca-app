@@ -57,7 +57,7 @@ const navSections = [
       { href: "/coupons", label: "Cupões", icon: Ticket },
       { href: "/security", label: "Segurança", icon: ShieldAlert },
       { href: "/admins", label: "Administradores", icon: UserCog },
-      { href: "/audit", label: "Auditoria", icon: ClipboardList },
+      { href: "/audit", label: "Auditoria", icon: ClipboardList },\n      { href: "/settings", label: "Configurações", icon: Settings },
     ],
   },
 ];
