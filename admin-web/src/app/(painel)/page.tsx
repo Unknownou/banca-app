@@ -7,10 +7,10 @@ import { requireAdmin } from '@/lib/auth';
 export const metadata = { title: 'Painel — BANCA Administração' };
 
 export default async function PainelPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const [metrics, pending] = await Promise.all([
-    platformMetrics(),
+    platformMetrics(admin.id),
     applicationsByStatus('pending'),
   ]);
 
