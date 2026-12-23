@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { supabaseAnonKey, supabaseUrl } from '@/lib/env';
 
 const BUCKET = 'marketing-assets';
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -26,7 +27,7 @@ export async function createCampaignUpload(input: {
   const path = `${admin.id}/${randomUUID()}.${ext}`;
   const { data, error } = await supabaseAdmin().storage.from(BUCKET).createSignedUploadUrl(path);
   if (error || !data) throw new Error('Não foi possível preparar o upload: '+(error?.message ?? 'erro desconhecido'));
-  return { path: data.path, token: data.token };
+  return { path: data.path, token: data.token, supabaseUrl: supabaseUrl(), anonKey: supabaseAnonKey() };
 }
 
 export async function discardCampaignUpload(path: string) {
