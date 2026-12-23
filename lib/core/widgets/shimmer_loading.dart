@@ -54,7 +54,7 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
             gradient: LinearGradient(
               begin: Alignment(_animation.value - 1, 0),
               end: Alignment(_animation.value, 0),
-              colors: const [
+              colors: [
                 AppColors.surfaceVariant,
                 Color(0xFFE8EAED),
                 AppColors.surfaceVariant,

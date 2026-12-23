@@ -281,7 +281,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const TrText(
+                TrText(
                   'Ordenar: ',
                   style: TextStyle(
                     fontSize: 13,
@@ -292,7 +292,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 DropdownButton<String>(
                   value: _sortBy,
                   underline: const SizedBox(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textPrimary,
                   ),
@@ -406,7 +406,7 @@ class _SearchHistory extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: Column(
               children: [
                 Icon(Icons.search, size: 48, color: AppColors.textHint),
@@ -483,14 +483,14 @@ class _SearchHistory extends ConsumerWidget {
         ),
         ...history.map(
           (query) => ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.history,
               color: AppColors.textHint,
               size: 20,
             ),
             title: TrText(query, style: const TextStyle(fontSize: 14)),
             trailing: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.close,
                 size: 16,
                 color: AppColors.textHint,

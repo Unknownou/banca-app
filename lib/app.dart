@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/realtime/live_updates.dart';
 import 'core/router/app_router.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/locale_provider.dart';
@@ -19,11 +20,29 @@ class BancaApp extends ConsumerWidget {
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(localeProvider);
 
+    // each theme is built with its own neutral colours
+    AppColors.isDark = false;
+    final light = AppTheme.lightTheme;
+    AppColors.isDark = true;
+    final dark = AppTheme.darkTheme;
+    AppColors.isDark = themeMode == ThemeMode.dark;
+    // screens read AppColors directly, so a change must rebuild all of them
+    ref.listen(themeProvider, (_, _) {
+      void rebuild(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(rebuild);
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => (context as Element).visitChildren(rebuild),
+      );
+    });
+
     return MaterialApp.router(
       title: 'BANCA',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: light,
+      darkTheme: dark,
       themeMode: themeMode,
       locale: locale,
       supportedLocales: supportedLocales.map((l) => Locale(l.code)),

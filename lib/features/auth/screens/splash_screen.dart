@@ -116,7 +116,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         child: Stack(
           children: [
             const Positioned.fill(child: LiquidWaves()),
-            const Align(
+            Align(
               alignment: Alignment.bottomCenter,
               child: SafeArea(child: CompanyCredits(color: Colors.white70)),
             ),

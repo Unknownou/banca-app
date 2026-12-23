@@ -238,7 +238,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -288,9 +288,9 @@ class _TransactionTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -490,8 +490,8 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     final fee = double.parse((amount * 0.03).toStringAsFixed(2));
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
@@ -556,7 +556,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -659,8 +659,8 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
     final overBalance = amount > balance;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
@@ -740,7 +740,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(

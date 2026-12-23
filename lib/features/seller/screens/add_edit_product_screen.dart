@@ -435,7 +435,7 @@ class _PhotoBox extends StatelessWidget {
           color: AppColors.surfaceVariant,
         ),
         child: image == null
-            ? const Column(
+            ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),

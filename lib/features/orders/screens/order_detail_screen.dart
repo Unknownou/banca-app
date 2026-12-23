@@ -43,7 +43,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
@@ -63,7 +63,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           child: Image.network(
                             order.items.first.productImageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, __, ___) => Icon(
                               Icons.image,
                               color: AppColors.textHint,
                             ),
@@ -131,7 +131,7 @@ class OrderDetailScreen extends ConsumerWidget {
                             child: Image.network(
                               item.productImageUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, __, ___) => Icon(
                                 Icons.image,
                                 size: 20,
                                 color: AppColors.textHint,
@@ -152,7 +152,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               ),
                               TrText(
                                 '${item.quantity}x ${item.formattedPrice}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
                                 ),
@@ -172,7 +172,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const TrText(
+                    TrText(
                       'Subtotal',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
@@ -183,7 +183,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const TrText(
+                    TrText(
                       'Entrega',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
@@ -195,7 +195,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const TrText(
+                      TrText(
                         'Desconto',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
@@ -408,12 +408,12 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
         Text(accepted ? 'Prazo definido pela loja: $days dias após a entrega.' : 'A loja não aceita pedidos de devolução nesta encomenda.',
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
-        Text(policy, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.45)),
+        Text(policy, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.45)),
         if (status != null) ...[
           const Divider(height: 20),
           Text('Pedido submetido · Estado: $status', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
           if ((_request?['seller_response']?.toString() ?? '').isNotEmpty)
-            Text(_request!['seller_response'].toString(), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(_request!['seller_response'].toString(), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ] else if (widget.isDelivered && accepted && days > 0) ...[
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -423,7 +423,7 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
           ),
         ] else if (!widget.isDelivered) ...[
           const SizedBox(height: 6),
-          const Text('A opção de devolução fica disponível após a encomenda ser entregue.', style: TextStyle(fontSize: 11, color: AppColors.textHint)),
+          Text('A opção de devolução fica disponível após a encomenda ser entregue.', style: TextStyle(fontSize: 11, color: AppColors.textHint)),
         ],
       ]),
     );

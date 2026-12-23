@@ -30,7 +30,7 @@ class AddressesScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_off_outlined,
                     size: 64,
                     color: AppColors.textHint,
@@ -44,7 +44,7 @@ class AddressesScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const TrText(
+                  TrText(
                     'Adicione um endereço de entrega',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
@@ -287,7 +287,7 @@ class _AddressCard extends ConsumerWidget {
           TrText(address.fullAddress, style: const TextStyle(fontSize: 13)),
           TrText(
             '${address.city}, ${address.province}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
             ),
@@ -295,12 +295,12 @@ class _AddressCard extends ConsumerWidget {
           if (address.reference != null)
             TrText(
               'Ref: ${address.reference}',
-              style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+              style: TextStyle(fontSize: 11, color: AppColors.textHint),
             ),
           if (address.phone != null)
             TrText(
               address.phone!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),

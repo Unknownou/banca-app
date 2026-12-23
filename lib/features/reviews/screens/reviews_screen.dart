@@ -249,7 +249,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                         width: 24,
                         child: TrText(
                           '$count',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                           ),
@@ -342,7 +342,7 @@ class _ReviewCard extends ConsumerWidget {
                         const SizedBox(width: 8),
                         TrText(
                           _timeAgo(review.createdAt),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textHint,
                           ),
@@ -387,7 +387,7 @@ class _ReviewCard extends ConsumerWidget {
                   const SizedBox(height: 4),
                   TrText(
                     review.sellerReply!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -407,7 +407,7 @@ class _ReviewCard extends ConsumerWidget {
                 },
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.thumb_up_outlined,
                       size: 14,
                       color: AppColors.textHint,
@@ -415,7 +415,7 @@ class _ReviewCard extends ConsumerWidget {
                     const SizedBox(width: 4),
                     TrText(
                       'Útil (${review.helpfulCount})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textHint,
                       ),

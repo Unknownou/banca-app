@@ -156,7 +156,7 @@ class _OrderList extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: TrText(
                       '${item.quantity}x ${item.productName}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
@@ -175,7 +175,7 @@ class _OrderList extends StatelessWidget {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.textHint),
+                    Icon(Icons.chevron_right, color: AppColors.textHint),
                   ],
                 ),
               ],

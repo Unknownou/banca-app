@@ -1,3 +1,5 @@
+import '../../../core/l10n/tr.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -108,15 +110,15 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       TextFormField(
         controller: _ownName,
         maxLength: 120,
-        decoration: const InputDecoration(labelText: 'O seu nome'),
+        decoration: InputDecoration(labelText: tr(context, 'O seu nome')),
         validator: (v) => (v == null || v.trim().length < 2)
-            ? 'Introduza um nome válido.'
+            ? tr(context, 'Introduza um nome válido.')
             : null,
       ),
       const SizedBox(height: 8),
       DropdownButtonFormField<String>(
         initialValue: _ownProvince,
-        decoration: const InputDecoration(labelText: 'Província'),
+        decoration: InputDecoration(labelText: tr(context, 'Província')),
         items: [
           // keeps a province typed before the list existed
           for (final p in {..._provinces, _ownProvince})
@@ -127,7 +129,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       const SizedBox(height: 8),
       Text(
         'Número da conta: +258 ${user?.phone ?? ''} (não pode ser alterado)',
-        style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+        style: TextStyle(fontSize: 12, color: AppColors.textHint),
       ),
       const SizedBox(height: 24),
     ];
@@ -337,7 +339,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(value),
+        content: TrText(value),
         backgroundColor: error ? AppColors.error : AppColors.success,
       ),
     );
@@ -347,11 +349,11 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Editar Perfil'),
+        title: const TrText('Editar Perfil'),
         actions: [
           // shows what is already saved, exactly as buyers see it
           IconButton(
-            tooltip: 'Pré-visualizar loja',
+            tooltip: tr(context, 'Pré-visualizar loja'),
             icon: const Icon(Icons.visibility_outlined),
             onPressed: () {
               final id = ref.read(authProvider).user?.id;
@@ -388,11 +390,11 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                   TextFormField(
                     controller: _name,
                     maxLength: 80,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome da loja',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Nome da loja'),
                     ),
                     validator: (v) => (v == null || v.trim().length < 2)
-                        ? 'Introduza pelo menos 2 caracteres.'
+                        ? tr(context, 'Introduza pelo menos 2 caracteres.')
                         : null,
                   ),
                   const SizedBox(height: 12),
@@ -400,15 +402,15 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     controller: _description,
                     maxLength: 1500,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Descrição da loja',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Descrição da loja'),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _category,
-                    decoration: const InputDecoration(
-                      labelText: 'Categoria da loja',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Categoria da loja'),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -417,46 +419,52 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     controller: _phone,
                     keyboardType: TextInputType.phone,
                     maxLength: 9,
-                    decoration: const InputDecoration(
-                      labelText: 'Telefone comercial',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Telefone comercial'),
                       prefixText: '+258 ',
-                      helperText: 'Contacto da loja, independente do número de registo.',
+                      helperText: tr(
+                        context,
+                        'Contacto da loja, independente do número de registo.',
+                      ),
                     ),
                     validator: (v) =>
                         v != null &&
                             v.isNotEmpty &&
                             !RegExp(r'^8[2-7][0-9]{7}$').hasMatch(v)
-                        ? 'Use 9 dígitos, começando por 82–87.'
+                        ? tr(context, 'Use 9 dígitos, começando por 82–87.')
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _whatsapp,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'WhatsApp comercial (+258 opcional)',
+                    decoration: InputDecoration(
+                      labelText: tr(
+                        context,
+                        'WhatsApp comercial (+258 opcional)',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email comercial',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Email comercial'),
                     ),
                     validator: (v) =>
                         v != null &&
                             v.isNotEmpty &&
                             !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)
-                        ? 'Email inválido.'
+                        ? tr(context, 'Email inválido.')
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _address,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Endereço / localização',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Endereço / localização'),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -465,8 +473,8 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: _isOpen,
                     onChanged: (v) => setState(() => _isOpen = v),
-                    title: const Text('Loja aberta'),
-                    subtitle: Text(
+                    title: const TrText('Loja aberta'),
+                    subtitle: TrText(
                       _isOpen
                           ? 'A loja apresenta-se como aberta'
                           : 'A loja apresenta-se temporariamente fechada',
@@ -490,8 +498,8 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     maxLength: 150,
                     controller: _hours,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Horário de funcionamento',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Horário de funcionamento'),
                       hintText: 'Seg–Sex: 08:00–17:00; Sáb: 08:00–13:00',
                     ),
                   ),
@@ -500,8 +508,11 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     controller: _note,
                     maxLength: 250,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Informação adicional para clientes',
+                    decoration: InputDecoration(
+                      labelText: tr(
+                        context,
+                        'Informação adicional para clientes',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -510,22 +521,22 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: _returnsAccepted,
                     onChanged: (v) => setState(() => _returnsAccepted = v),
-                    title: const Text('Aceitar pedidos de devolução'),
-                    subtitle: const Text(
+                    title: const TrText('Aceitar pedidos de devolução'),
+                    subtitle: const TrText(
                       'Quando desligado, não serão aceites novos pedidos pela plataforma.',
                     ),
                   ),
                   TextFormField(
                     controller: _returnDays,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Prazo para solicitar devolução',
-                      suffixText: 'dias após entrega',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Prazo para solicitar devolução'),
+                      suffixText: tr(context, 'dias após entrega'),
                     ),
                     validator: (v) {
                       final n = int.tryParse(v ?? '');
                       return n == null || n < 0 || n > 30
-                          ? 'Indique um prazo entre 0 e 30 dias.'
+                          ? tr(context, 'Indique um prazo entre 0 e 30 dias.')
                           : null;
                     },
                   ),
@@ -535,17 +546,23 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     minLines: 4,
                     maxLines: 7,
                     maxLength: 3000,
-                    decoration: const InputDecoration(
-                      labelText: 'Condições de devolução',
-                      hintText: 'Explique as condições, artigos elegíveis, estado do produto e processo de contacto.',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Condições de devolução'),
+                      hintText: tr(
+                        context,
+                        'Explique as condições, artigos elegíveis, estado do produto e processo de contacto.',
+                      ),
                       alignLabelWithHint: true,
                     ),
                     validator: (v) => (v == null || v.trim().length < 10)
-                        ? 'Explique a política com pelo menos 10 caracteres.'
+                        ? tr(
+                            context,
+                            'Explique a política com pelo menos 10 caracteres.',
+                          )
                         : null,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  TrText(
                     'A política em vigor no momento da compra fica registada na encomenda para evitar alterações retroactivas.',
                     style: TextStyle(fontSize: 12, color: AppColors.textHint),
                   ),
@@ -563,7 +580,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Guardar'),
+                          : const TrText('Guardar'),
                     ),
                   ),
                 ],
@@ -574,9 +591,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
 
   Widget _section(String title) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(
+    child: TrText(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w800,
         color: AppColors.textPrimary,
@@ -594,7 +611,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        TrText(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         InkWell(
           onTap: onTap,
@@ -622,7 +639,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                       children: [
                         Icon(Icons.add_photo_alternate_outlined, size: 30),
                         SizedBox(height: 4),
-                        Text('Escolher imagem'),
+                        TrText('Escolher imagem'),
                       ],
                     ),
                   )

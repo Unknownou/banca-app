@@ -408,10 +408,7 @@ class MainShell extends ConsumerWidget {
             if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: AppColors.primary, size: 24);
             }
-            return const IconThemeData(
-              color: AppColors.textSecondary,
-              size: 24,
-            );
+            return IconThemeData(color: AppColors.textSecondary, size: 24);
           }),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
@@ -421,7 +418,7 @@ class MainShell extends ConsumerWidget {
                 color: AppColors.primary,
               );
             }
-            return const TextStyle(
+            return TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.textSecondary,

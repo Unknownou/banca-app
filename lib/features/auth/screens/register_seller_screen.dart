@@ -524,7 +524,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -543,7 +543,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 SizedBox(height: 8),
                 TrText(
                   'Apos submeter, a equipa BANCA ira verificar os seus documentos. Receberá uma notificação quando houver resposta.',
-                  style: TextStyle(fontSize: 13, color: Colors.black87),
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -591,7 +591,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),

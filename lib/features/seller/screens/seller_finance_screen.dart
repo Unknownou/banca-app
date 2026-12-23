@@ -206,10 +206,7 @@ class _InfoCard extends StatelessWidget {
           const SizedBox(height: 2),
           TrText(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -275,10 +272,7 @@ class _TransactionItem extends StatelessWidget {
                   ),
                   TrText(
                     subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textHint),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -297,10 +291,7 @@ class _TransactionItem extends StatelessWidget {
                 ),
                 TrText(
                   date,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textHint,
-                  ),
+                  style: TextStyle(fontSize: 11, color: AppColors.textHint),
                 ),
               ],
             ),

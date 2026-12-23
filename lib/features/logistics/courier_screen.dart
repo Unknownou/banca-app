@@ -1,3 +1,5 @@
+import '../../core/widgets/preferences_tiles.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -22,6 +24,16 @@ Widget? _home(BuildContext context) => context.canPop()
         onPressed: () => context.go('/'),
       );
 
+/// Theme and language for couriers.
+Widget _preferences(BuildContext context) => IconButton(
+  tooltip: 'Tema e idioma',
+  icon: const Icon(Icons.tune),
+  onPressed: () => showModalBottomSheet<void>(
+    context: context,
+    builder: (_) => const SafeArea(child: PreferencesTiles()),
+  ),
+);
+
 class CourierScreen extends ConsumerWidget {
   const CourierScreen({super.key});
 
@@ -36,6 +48,7 @@ class CourierScreen extends ConsumerWidget {
         appBar: AppBar(
           leading: _home(context),
           title: const TrText('Fazer entregas'),
+          actions: [_preferences(context)],
         ),
         body: Center(
           child: TextButton(
@@ -54,6 +67,7 @@ class CourierScreen extends ConsumerWidget {
           appBar: AppBar(
             leading: _home(context),
             title: const TrText('Fazer entregas'),
+            actions: [_preferences(context)],
           ),
           body: Center(
             child: Padding(
@@ -219,6 +233,7 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
       appBar: AppBar(
         leading: _home(context),
         title: const TrText('Fazer entregas'),
+        actions: [_preferences(context)],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -414,6 +429,7 @@ class _JobsState extends ConsumerState<_Jobs> {
           leading: _home(context),
           title: const TrText('Entregas'),
           actions: [
+            _preferences(context),
             IconButton(
               tooltip: 'Ajuda e reclamações',
               icon: const Icon(Icons.support_agent),

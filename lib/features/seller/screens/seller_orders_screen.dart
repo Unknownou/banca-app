@@ -89,7 +89,7 @@ class _OrdersList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return const Center(
+      return Center(
         child: TrText(
           'Nenhum pedido',
           style: TextStyle(color: AppColors.textHint),
@@ -130,10 +130,7 @@ class _OrdersList extends StatelessWidget {
                   ),
                   TrText(
                     _timeAgo(order.createdAt),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textHint),
                   ),
                 ],
               ),
@@ -148,7 +145,7 @@ class _OrdersList extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 2),
                   child: TrText(
                     '${item.productName} × ${item.quantity}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),

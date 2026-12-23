@@ -104,7 +104,7 @@ class CouponsScreen extends ConsumerWidget {
                           const SizedBox(height: 4),
                           TrText(
                             couponTerms(c),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),

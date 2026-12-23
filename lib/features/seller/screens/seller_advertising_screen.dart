@@ -75,7 +75,7 @@ class SellerAdvertisingScreen extends ConsumerWidget {
                 text: e.toString().replaceFirst('Exception: ', ''),
               ),
               data: (list) => list.isEmpty
-                  ? const _InfoBox(
+                  ? _InfoBox(
                       icon: Icons.campaign_outlined,
                       colour: AppColors.textSecondary,
                       text: 'Ainda não fez nenhum pedido. Fale com a nossa equipa comercial para conhecer os planos.',
@@ -209,7 +209,7 @@ class _FormatCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
@@ -277,7 +277,7 @@ class _RequestCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
@@ -493,8 +493,8 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
     final products = ref.watch(_mySellerProductsProvider);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(

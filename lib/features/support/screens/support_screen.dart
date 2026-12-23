@@ -114,8 +114,8 @@ class _SupportScreenState extends State<SupportScreen> {
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
             ),
             child: SingleChildScrollView(child: Column(
@@ -240,7 +240,7 @@ class _SupportConversationScreenState extends State<_SupportConversationScreen> 
       Expanded(child:_loading?const Center(child:CircularProgressIndicator()):ListView(
         padding:const EdgeInsets.all(16),
         children:[
-          Text(widget.ticket['description']?.toString()??'',style:const TextStyle(color:AppColors.textSecondary)),
+          Text(widget.ticket['description']?.toString()??'',style:TextStyle(color:AppColors.textSecondary)),
           const Divider(height:28),
           ..._messages.map((m){
             final mine=m['sender_id']==_userId;

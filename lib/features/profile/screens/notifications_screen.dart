@@ -32,7 +32,7 @@ class NotificationsScreen extends ConsumerWidget {
         error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (notifications) {
           if (notifications.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -133,7 +133,7 @@ class _NotificationCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   TrText(
                     notification.body,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -141,7 +141,7 @@ class _NotificationCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   TrText(
                     notification.createdAt.timeAgo,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textHint,
                     ),

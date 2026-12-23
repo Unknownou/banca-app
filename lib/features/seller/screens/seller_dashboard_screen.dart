@@ -62,7 +62,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TrText(
+                            Text(
                               storeName,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
@@ -289,7 +289,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 color: AppColors.secondary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.trending_up, color: AppColors.secondary, size: 32),
                   SizedBox(width: 14),

@@ -362,7 +362,7 @@ class ProfileScreen extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.language,
                     color: AppColors.textSecondary,
                   ),
@@ -372,13 +372,13 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
                         color: AppColors.textHint,
                       ),
@@ -431,7 +431,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -600,7 +600,7 @@ class _GuestProfileView extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.language,
                     color: AppColors.textSecondary,
                   ),
@@ -610,13 +610,13 @@ class _GuestProfileView extends ConsumerWidget {
                     children: [
                       TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
                         color: AppColors.textHint,
                       ),
@@ -648,7 +648,7 @@ class _GuestProfileView extends ConsumerWidget {
             onTap: () => context.push('/terms'),
           ),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -680,7 +680,7 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: color ?? AppColors.textSecondary),
         title: TrText(label),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+        trailing: Icon(Icons.chevron_right, color: AppColors.textHint),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         onTap: onTap,
       ),

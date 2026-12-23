@@ -153,7 +153,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (_, __, ___) => const Center(
+                                  errorWidget: (_, __, ___) => Center(
                                     child: Icon(
                                       Icons.image,
                                       size: 64,
@@ -195,7 +195,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TrText(
+                            Text(
                               product.name,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 22,
@@ -324,7 +324,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                         Expanded(
                                           child: Row(
                                             children: [
-                                              TrText(
+                                              Text(
                                                 product.sellerName,
                                                 style: GoogleFonts.inter(
                                                   fontSize: 14,
@@ -350,9 +350,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            TrText(
+                            Text(
                               product.description,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.textSecondary,
                                 height: 1.6,
@@ -416,7 +416,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       Text(
                                         policy['return_policy']?.toString() ??
                                             '',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           height: 1.45,
                                           color: AppColors.textSecondary,
@@ -663,7 +663,7 @@ class _ReviewsSection extends ConsumerWidget {
                           const SizedBox(height: 6),
                           TrText(
                             review.comment,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
                             ),

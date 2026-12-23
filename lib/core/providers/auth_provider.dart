@@ -55,7 +55,8 @@ class AuthState {
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasCompletedOnboarding:
+          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       isGuest: isGuest ?? this.isGuest,
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,
@@ -199,12 +200,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> updateProfile(User updatedUser) async {
     final current = state.user;
-    if (current == null || current.id != updatedUser.id) throw StateError('Sessão inválida.');
+    if (current == null || current.id != updatedUser.id)
+      throw StateError('Sessão inválida.');
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final saved = await _ref.read(authRepositoryProvider).updateProfile(
-        updatedUser.copyWith(id: current.id, phone: current.phone),
-      );
+      final saved = await _ref
+          .read(authRepositoryProvider)
+          .updateProfile(
+            updatedUser.copyWith(id: current.id, phone: current.phone),
+          );
       state = state.copyWith(user: saved, isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());

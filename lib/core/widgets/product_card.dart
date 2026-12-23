@@ -83,13 +83,13 @@ class ProductCard extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (_, __, ___) => const Icon(
+                                  errorWidget: (_, __, ___) => Icon(
                                     Icons.image,
                                     size: 48,
                                     color: AppColors.textHint,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.image,
                                   size: 48,
                                   color: AppColors.textHint,

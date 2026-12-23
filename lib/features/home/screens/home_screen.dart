@@ -150,7 +150,7 @@ class HomeScreen extends ConsumerWidget {
                                   color: AppColors.surfaceVariant,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.tune,
                                   color: AppColors.textSecondary,
                                   size: 18,

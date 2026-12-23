@@ -37,7 +37,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (cartItems.isEmpty && !_isCreatingOrder) {
       return Scaffold(
         appBar: AppBar(title: const TrText('Checkout')),
-        body: const Center(
+        body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -493,7 +493,7 @@ class _AddressCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   TrText(
                     '${address.fullAddress}\n${address.city}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -502,7 +502,7 @@ class _AddressCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     TrText(
                       address.phone!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textHint,
                       ),

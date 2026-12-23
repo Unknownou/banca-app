@@ -86,7 +86,7 @@ class OrderTimeline extends StatelessWidget {
                       const SizedBox(height: 2),
                       TrText(
                         dateFormat.format(update.timestamp),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
@@ -96,7 +96,7 @@ class OrderTimeline extends StatelessWidget {
                       const SizedBox(height: 2),
                       TrText(
                         update!.description!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                           fontStyle: FontStyle.italic,
@@ -104,7 +104,7 @@ class OrderTimeline extends StatelessWidget {
                       ),
                     ],
                     if (!isCompleted && status == OrderStatus.delivered)
-                      const TrText(
+                      TrText(
                         'Em breve',
                         style: TextStyle(
                           fontSize: 13,

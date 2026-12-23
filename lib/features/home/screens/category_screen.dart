@@ -120,7 +120,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                         children: [
                           TrText(
                             _headerTitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -129,7 +129,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                           const SizedBox(width: 8),
                           TrText(
                             '(${filteredProducts.length})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               color: AppColors.textSecondary,
                             ),

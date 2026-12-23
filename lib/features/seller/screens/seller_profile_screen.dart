@@ -1,3 +1,5 @@
+import '../../../core/widgets/preferences_tiles.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,6 +140,7 @@ class SellerProfileScreen extends ConsumerWidget {
             label: 'Editar Perfil e Loja',
             onTap: () => context.push('/edit-profile'),
           ),
+          const PreferencesTiles(),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => context.push('/support'),
@@ -157,7 +160,7 @@ class SellerProfileScreen extends ConsumerWidget {
           ),
           const CompanyCredits(),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -208,7 +211,7 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondary),
         title: TrText(label),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right,
           size: 20,
           color: AppColors.textHint,
