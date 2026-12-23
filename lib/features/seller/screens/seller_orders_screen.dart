@@ -12,7 +12,7 @@ class SellerOrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ordersAsync = ref.watch(sellerOrdersProvider);
+    final ordersAsync = ref.watch(sellerOrdersRealtimeProvider);
 
     return ordersAsync.when(
       loading: () => Scaffold(
@@ -21,7 +21,25 @@ class SellerOrdersScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const TrText('Pedidos Recebidos')),
-        body: Center(child: TrText('Erro: $e')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.wifi_off, size: 36, color: AppColors.textHint),
+                const SizedBox(height: 12),
+                TrText('Não foi possível sincronizar os pedidos: $e', textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () => ref.invalidate(sellerOrdersRealtimeProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: const TrText('Tentar novamente'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       data: (orders) {
         final pending = orders
@@ -46,6 +64,13 @@ class SellerOrdersScreen extends ConsumerWidget {
           child: Scaffold(
             appBar: AppBar(
               title: const TrText('Pedidos Recebidos'),
+              actions: [
+                IconButton(
+                  tooltip: 'Actualizar pedidos',
+                  onPressed: () => ref.invalidate(sellerOrdersRealtimeProvider),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
               bottom: TabBar(
                 isScrollable: true,
                 tabs: [
