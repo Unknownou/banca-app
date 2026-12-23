@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +57,7 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           const BancaLogoTile(size: 44, animate: true),
                           const SizedBox(width: 10),
-                          Text(
+                          TrText(
                             'BANCA',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 24,
@@ -84,7 +85,7 @@ class HomeScreen extends ConsumerWidget {
                             tooltip: 'Notificações',
                             icon: Badge(
                               label: unreadCount.when(
-                                data: (c) => c > 0 ? Text('$c') : null,
+                                data: (c) => c > 0 ? TrText('$c') : null,
                                 loading: () => null,
                                 error: (_, __) => null,
                               ),
@@ -133,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              Text(
+                              TrText(
                                 'O que procuras hoje?',
                                 style: GoogleFonts.inter(
                                   color: AppColors.textHint,
@@ -238,7 +239,7 @@ class HomeScreen extends ConsumerWidget {
                                     color: AppColors.warmAccent,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: Text(
+                                  child: TrText(
                                     'NOVO',
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
@@ -249,7 +250,7 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 12),
-                                Text(
+                                TrText(
                                   'Abre a tua banca\nonline hoje',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 22,
@@ -260,7 +261,7 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
+                                TrText(
                                   'Vende para todo Moçambique',
                                   style: GoogleFonts.inter(
                                     fontSize: 14,
@@ -286,7 +287,7 @@ class HomeScreen extends ConsumerWidget {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text(
+                                      TrText(
                                         'Começar agora',
                                         style: GoogleFonts.inter(
                                           fontWeight: FontWeight.w700,
@@ -324,47 +325,68 @@ class HomeScreen extends ConsumerWidget {
                     child: ProductGridShimmer(count: crossAxisCount),
                   ),
                 ),
-                error: (e, _) =>
-                    SliverToBoxAdapter(child: Center(child: Text('Erro: $e'))),
-                data: (products) => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final product = products[index];
-                      return ProductCard(
-                        product: product,
-                        onTap: () => context.push('/product/${product.id}'),
-                        onAddToCart: product.stock > 0
-                            ? () {
-                                final isGuest =
-                                    ref.read(authProvider).isGuest &&
-                                    !ref.read(authProvider).isAuthenticated;
-                                if (isGuest) {
-                                  LoginRequiredDialog.show(
-                                    context,
-                                    message: 'Crie uma conta para adicionar produtos ao carrinho.',
-                                  );
-                                  return;
-                                }
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .addItem(product);
-                                AppSnackbar.success(
-                                  context,
-                                  '${product.name} adicionado ao carrinho',
-                                );
-                              }
-                            : null,
-                      );
-                    }, childCount: products.length > 4 ? 4 : products.length),
-                  ),
+                error: (e, _) => SliverToBoxAdapter(
+                  child: Center(child: TrText('Erro: $e')),
                 ),
+                data: (products) => products.isEmpty
+                    ? const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(
+                            child: TrText(
+                              'Ainda não há produtos. Volte em breve.',
+                            ),
+                          ),
+                        ),
+                      )
+                    : SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverGrid(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                childAspectRatio: 0.62,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                              ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final product = products[index];
+                              return ProductCard(
+                                product: product,
+                                onTap: () =>
+                                    context.push('/product/${product.id}'),
+                                onAddToCart: product.stock > 0
+                                    ? () {
+                                        final isGuest =
+                                            ref.read(authProvider).isGuest &&
+                                            !ref
+                                                .read(authProvider)
+                                                .isAuthenticated;
+                                        if (isGuest) {
+                                          LoginRequiredDialog.show(
+                                            context,
+                                            message: 'Crie uma conta para adicionar produtos ao carrinho.',
+                                          );
+                                          return;
+                                        }
+                                        ref
+                                            .read(cartProvider.notifier)
+                                            .addItem(product);
+                                        AppSnackbar.success(
+                                          context,
+                                          '${product.name} adicionado ao carrinho',
+                                        );
+                                      }
+                                    : null,
+                              );
+                            },
+                            childCount: products.length > 4
+                                ? 4
+                                : products.length,
+                          ),
+                        ),
+                      ),
               ),
 
               // === Lojas ===

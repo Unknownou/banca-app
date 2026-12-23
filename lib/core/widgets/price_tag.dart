@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -26,7 +27,7 @@ class PriceTag extends StatelessWidget {
       runSpacing: 2,
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
-        Text(
+        TrText(
           formatMt(price),
           style: GoogleFonts.plusJakartaSans(
             fontSize: fontSize,
@@ -36,7 +37,7 @@ class PriceTag extends StatelessWidget {
           ),
         ),
         if (hasDiscount)
-          Text(
+          TrText(
             formatMt(originalPrice!),
             style: TextStyle(
               fontSize: fontSize - 2,

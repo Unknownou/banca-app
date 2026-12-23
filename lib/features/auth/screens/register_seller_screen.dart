@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -190,7 +191,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     final authState = ref.watch(authProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Abrir Banca')),
+      appBar: AppBar(title: const TrText('Abrir Banca')),
       body: Column(
         children: [
           _buildStepIndicator(),
@@ -240,7 +241,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             'Dados Pessoais',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 22,
@@ -249,7 +250,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             'Informacoes basicas da sua conta',
             style: GoogleFonts.inter(
               fontSize: 14,
@@ -260,7 +261,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TextFormField(
             controller: _nameController,
             decoration: const InputDecoration(
-              hintText: 'Nome completo',
+              hint: TrText('Nome completo'),
               prefixIcon: Icon(Icons.person_outline),
             ),
             validator: (v) => Validators.minLength(v, 3, 'Nome'),
@@ -271,7 +272,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             controller: _phoneController,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
-              hintText: 'Numero de telefone',
+              hint: TrText('Numero de telefone'),
               prefixIcon: const Icon(Icons.phone_outlined),
               prefixText: '+258 ',
               suffixIcon:
@@ -280,7 +281,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                   ? Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: Chip(
-                        label: Text(
+                        label: TrText(
                           _detectedOperator!.shortName,
                           style: const TextStyle(fontSize: 11),
                         ),
@@ -297,11 +298,11 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           DropdownButtonFormField<String>(
             value: _selectedProvince,
             decoration: const InputDecoration(
-              hintText: 'Provincia',
+              hint: TrText('Provincia'),
               prefixIcon: Icon(Icons.location_on_outlined),
             ),
             items: _provinces
-                .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                .map((p) => DropdownMenuItem(value: p, child: TrText(p)))
                 .toList(),
             onChanged: (v) => setState(() => _selectedProvince = v!),
           ),
@@ -316,7 +317,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             'Verificacao KYC',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 22,
@@ -325,7 +326,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             'Documentos necessarios para vender no BANCA',
             style: GoogleFonts.inter(
               fontSize: 14,
@@ -344,7 +345,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 const Icon(Icons.info_outline, color: AppColors.primary),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: TrText(
                     'Comissao da plataforma: 15% sobre cada venda (12% BANCA + 3% Paysuite).',
                     style: TextStyle(
                       fontSize: 13,
@@ -360,7 +361,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             controller: _nuitController,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              hintText: 'NUIT (Numero Unico de Identificacao Tributaria)',
+              hint: TrText('NUIT (Numero Unico de Identificacao Tributaria)'),
               prefixIcon: Icon(Icons.badge_outlined),
             ),
             validator: (v) => Validators.required(v, 'NUIT'),
@@ -370,14 +371,14 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TextFormField(
             controller: _biNumberController,
             decoration: const InputDecoration(
-              hintText: 'Numero do Bilhete de Identidade',
+              hint: TrText('Numero do Bilhete de Identidade'),
               prefixIcon: Icon(Icons.credit_card_outlined),
             ),
             validator: (v) => Validators.required(v, 'Numero do BI'),
             autovalidateMode: AutovalidateMode.onUserInteraction,
           ),
           const SizedBox(height: 24),
-          Text(
+          TrText(
             'Fotos obrigatorias',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -427,7 +428,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             'Dados da Loja',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 22,
@@ -436,7 +437,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             'Informacoes da sua banca no marketplace',
             style: GoogleFonts.inter(
               fontSize: 14,
@@ -447,7 +448,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           TextFormField(
             controller: _storeNameController,
             decoration: const InputDecoration(
-              hintText: 'Nome da loja',
+              hint: TrText('Nome da loja'),
               prefixIcon: Icon(Icons.storefront_outlined),
             ),
             validator: (v) => Validators.minLength(v, 3, 'Nome da loja'),
@@ -457,11 +458,11 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           DropdownButtonFormField<String>(
             value: _selectedCategory,
             decoration: const InputDecoration(
-              hintText: 'Categoria principal',
+              hint: TrText('Categoria principal'),
               prefixIcon: Icon(Icons.category_outlined),
             ),
             items: _categories
-                .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                .map((c) => DropdownMenuItem(value: c, child: TrText(c)))
                 .toList(),
             onChanged: (v) => setState(() => _selectedCategory = v!),
           ),
@@ -480,7 +481,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                   children: [
                     Icon(Icons.verified_outlined, color: Colors.amber),
                     SizedBox(width: 8),
-                    Text(
+                    TrText(
                       'Processo de Verificacao',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -490,7 +491,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                   ],
                 ),
                 SizedBox(height: 8),
-                Text(
+                TrText(
                   'Apos submeter, a equipa BANCA ira verificar os seus documentos. Sera notificado por SMS quando for aprovado.',
                   style: TextStyle(fontSize: 13, color: Colors.black87),
                 ),
@@ -555,7 +556,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             Expanded(
               child: OutlinedButton(
                 onPressed: _prevStep,
-                child: const Text('Voltar'),
+                child: const TrText('Voltar'),
               ),
             ),
           if (_currentStep > 0) const SizedBox(width: 16),
@@ -573,7 +574,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : Text(_currentStep < 2 ? 'Proximo' : 'Submeter Registo'),
+                  : TrText(_currentStep < 2 ? 'Proximo' : 'Submeter Registo'),
             ),
           ),
         ],
@@ -616,7 +617,7 @@ class _StepDot extends StatelessWidget {
           child: Center(
             child: isActive && index < current
                 ? const Icon(Icons.check, color: Colors.white, size: 18)
-                : Text(
+                : TrText(
                     '${index + 1}',
                     style: TextStyle(
                       color: isActive ? Colors.white : Colors.grey,
@@ -627,7 +628,7 @@ class _StepDot extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        TrText(
           label,
           style: TextStyle(
             fontSize: 11,
@@ -705,7 +706,7 @@ class _PhotoUploadCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TrText(
                     label,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
@@ -713,7 +714,7 @@ class _PhotoUploadCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  TrText(
                     isSelected ? 'Foto seleccionada' : 'Toque para carregar',
                     style: TextStyle(
                       fontSize: 12,

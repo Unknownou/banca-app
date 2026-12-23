@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,13 +71,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text('Erro: $e')),
+        body: Center(child: TrText('Erro: $e')),
       ),
       data: (product) {
         if (product == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const Center(child: Text('Produto não encontrado')),
+            body: const Center(child: TrText('Produto não encontrado')),
           );
         }
 
@@ -92,7 +93,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
+                      content: TrText(
                         'Link copiado: banca.mz/produto/${product.id}',
                       ),
                       backgroundColor: AppColors.success,
@@ -193,7 +194,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               product.name,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 22,
@@ -228,7 +229,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       color: AppColors.primarySurface,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
-                                    child: Text(
+                                    child: TrText(
                                       '-${product.discountPercent}%',
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 14,
@@ -272,7 +273,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
+                                            TrText(
                                               'Entrega estimada',
                                               style: GoogleFonts.inter(
                                                 fontSize: 12,
@@ -280,7 +281,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 2),
-                                            Text(
+                                            TrText(
                                               '${product.deliveryDaysMin}–${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
                                               style: GoogleFonts.inter(
                                                 fontSize: 14,
@@ -319,7 +320,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       Expanded(
                                         child: Row(
                                           children: [
-                                            Text(
+                                            TrText(
                                               product.sellerName,
                                               style: GoogleFonts.inter(
                                                 fontSize: 14,
@@ -344,7 +345,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            Text(
+                            TrText(
                               product.description,
                               style: const TextStyle(
                                 fontSize: 14,
@@ -413,7 +414,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
+                            child: TrText(
                               '$_quantity',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 16,
@@ -450,7 +451,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               .addItem(product, quantity: _quantity);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: const Text('Adicionado ao carrinho!'),
+                              content: const TrText('Adicionado ao carrinho!'),
                               backgroundColor: AppColors.success,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
@@ -464,7 +465,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           Icons.shopping_cart_outlined,
                           size: 18,
                         ),
-                        label: const Text('Carrinho'),
+                        label: const TrText('Carrinho'),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -491,7 +492,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           context.push('/checkout');
                         },
                         icon: const Icon(Icons.flash_on_rounded, size: 18),
-                        label: const Text('Comprar'),
+                        label: const TrText('Comprar'),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -533,7 +534,7 @@ class _ReviewsSection extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                TrText(
                   'Avaliações (${reviews.length})',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
@@ -545,7 +546,7 @@ class _ReviewsSection extends ConsumerWidget {
                 TextButton(
                   onPressed: () =>
                       context.push('/reviews/$productId?name=Produto'),
-                  child: const Text('Ver todas'),
+                  child: const TrText('Ver todas'),
                 ),
               ],
             ),
@@ -566,7 +567,7 @@ class _ReviewsSection extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Text(
+                              TrText(
                                 review.userName,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
@@ -587,7 +588,7 @@ class _ReviewsSection extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          TrText(
                             review.comment,
                             style: const TextStyle(
                               fontSize: 13,

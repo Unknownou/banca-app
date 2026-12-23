@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,9 +77,9 @@ class _DefaultErrorWidget extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text('Algo correu mal', style: theme.textTheme.titleMedium),
+            TrText('Algo correu mal', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               message,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -90,7 +91,7 @@ class _DefaultErrorWidget extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Tentar novamente'),
+                label: const TrText('Tentar novamente'),
               ),
             ],
           ],

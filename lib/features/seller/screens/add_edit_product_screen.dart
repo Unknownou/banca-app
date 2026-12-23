@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -128,18 +129,18 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       final productAsync = ref.watch(productDetailProvider(widget.productId!));
       return productAsync.when(
         loading: () => Scaffold(
-          appBar: AppBar(title: const Text('Editar Produto')),
+          appBar: AppBar(title: const TrText('Editar Produto')),
           body: const Center(child: CircularProgressIndicator()),
         ),
         error: (e, _) => Scaffold(
-          appBar: AppBar(title: const Text('Editar Produto')),
-          body: Center(child: Text('Erro: $e')),
+          appBar: AppBar(title: const TrText('Editar Produto')),
+          body: Center(child: TrText('Erro: $e')),
         ),
         data: (product) {
           if (product == null) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Editar Produto')),
-              body: const Center(child: Text('Produto não encontrado')),
+              appBar: AppBar(title: const TrText('Editar Produto')),
+              body: const Center(child: TrText('Produto não encontrado')),
             );
           }
           _initFromProduct(product);
@@ -153,7 +154,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   Widget _buildForm() {
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar Produto' : 'Novo Produto'),
+        title: TrText(isEditing ? 'Editar Produto' : 'Novo Produto'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -162,7 +163,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TrText(
                 'Fotos do Produto',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
@@ -187,8 +188,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  labelText: 'Nome do Produto',
-                  hintText: 'Ex: Ténis Esportivos Nike',
+                  label: TrText('Nome do Produto'),
+                  hint: TrText('Ex: Ténis Esportivos Nike'),
                 ),
                 validator: (v) => Validators.minLength(v, 3, 'Nome'),
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -197,8 +198,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(
-                  labelText: 'Descrição',
-                  hintText: 'Descreva o seu produto...',
+                  label: TrText('Descrição'),
+                  hint: TrText('Descreva o seu produto...'),
                 ),
                 maxLines: 4,
                 validator: (v) => Validators.minLength(v, 10, 'Descrição'),
@@ -211,7 +212,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                     child: TextFormField(
                       controller: _priceController,
                       decoration: const InputDecoration(
-                        labelText: 'Preço (MT)',
+                        label: TrText('Preço (MT)'),
                         prefixText: 'MT ',
                       ),
                       keyboardType: TextInputType.number,
@@ -224,7 +225,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                     child: TextFormField(
                       controller: _originalPriceController,
                       decoration: const InputDecoration(
-                        labelText: 'Preço Original (MT)',
+                        label: TrText('Preço Original (MT)'),
                         prefixText: 'MT ',
                       ),
                       keyboardType: TextInputType.number,
@@ -236,7 +237,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
               TextFormField(
                 controller: _stockController,
                 decoration: const InputDecoration(
-                  labelText: 'Stock disponível',
+                  label: TrText('Stock disponível'),
                 ),
                 keyboardType: TextInputType.number,
                 validator: Validators.stock,
@@ -245,10 +246,11 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 value: _selectedCategoryId,
-                decoration: const InputDecoration(labelText: 'Categoria'),
+                decoration: const InputDecoration(label: TrText('Categoria')),
                 items: appCategories
                     .map(
-                      (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
+                      (c) =>
+                          DropdownMenuItem(value: c.id, child: TrText(c.name)),
                     )
                     .toList(),
                 onChanged: (v) => setState(() => _selectedCategoryId = v!),
@@ -269,7 +271,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: TrText(
                         'A BANCA cobra 15% de comissão sobre cada venda',
                         style: TextStyle(
                           fontSize: 12,
@@ -294,7 +296,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : Text(
+                      : TrText(
                           isEditing ? 'Guardar Alterações' : 'Publicar Produto',
                         ),
                 ),
@@ -325,7 +327,7 @@ class _AddPhotoBox extends StatelessWidget {
           children: [
             Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),
             SizedBox(height: 4),
-            Text(
+            TrText(
               'Adicionar',
               style: TextStyle(fontSize: 10, color: AppColors.textHint),
             ),

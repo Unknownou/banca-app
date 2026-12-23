@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -38,7 +39,7 @@ class BancaButton extends StatelessWidget {
                 Icon(icon, size: 20),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              TrText(label),
             ],
           );
 
@@ -86,7 +87,7 @@ class BancaBuyButton extends StatelessWidget {
               Icon(icon, size: 20),
               const SizedBox(width: 8),
             ],
-            Text(
+            TrText(
               label,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),

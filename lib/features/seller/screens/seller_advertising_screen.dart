@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -31,7 +32,7 @@ class SellerAdvertisingScreen extends ConsumerWidget {
     final requests = ref.watch(myAdRequestsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Marketing e publicidade')),
+      appBar: AppBar(title: const TrText('Marketing e publicidade')),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(myAdRequestsProvider);
@@ -43,7 +44,7 @@ class SellerAdvertisingScreen extends ConsumerWidget {
           children: [
             _PitchCard(onRequest: () => _openRequestSheet(context, ref)),
             const SizedBox(height: 24),
-            Text(
+            TrText(
               'Formatos disponíveis',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
@@ -54,7 +55,7 @@ class SellerAdvertisingScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             ...AdType.values.map((t) => _FormatCard(adType: t)),
             const SizedBox(height: 24),
-            Text(
+            TrText(
               'Os meus pedidos',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
@@ -130,7 +131,7 @@ class _PitchCard extends StatelessWidget {
               const Icon(Icons.campaign, color: Color(0xFFFACC15), size: 26),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: TrText(
                   'Promova os seus produtos',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
@@ -142,7 +143,7 @@ class _PitchCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          TrText(
             'Aumente a visibilidade dos seus produtos e da sua loja na BANCA e alcance mais clientes.',
             style: GoogleFonts.inter(
               fontSize: 14,
@@ -156,7 +157,7 @@ class _PitchCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onRequest,
               icon: const Icon(Icons.support_agent, size: 18),
-              label: const Text('Solicitar anúncio patrocinado'),
+              label: const TrText('Solicitar anúncio patrocinado'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFFACC15),
                 foregroundColor: AppColors.primaryDark,
@@ -174,7 +175,7 @@ class _PitchCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: TrText(
                   'O pedido segue para a nossa equipa pelo suporte. O anúncio só é publicado após aprovação e confirmação do pagamento.',
                   style: GoogleFonts.inter(
                     fontSize: 11.5,
@@ -228,7 +229,7 @@ class _FormatCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TrText(
                   adType.label,
                   style: GoogleFonts.inter(
                     fontSize: 14,
@@ -236,7 +237,7 @@ class _FormatCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                TrText(
                   adType.description,
                   style: GoogleFonts.inter(
                     fontSize: 12.5,
@@ -286,7 +287,7 @@ class _RequestCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: TrText(
                   request.productName ?? request.adType.label,
                   style: GoogleFonts.inter(
                     fontSize: 14.5,
@@ -300,7 +301,7 @@ class _RequestCard extends StatelessWidget {
                   color: bg,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: TrText(
                   request.status.label,
                   style: TextStyle(
                     fontSize: 11,
@@ -312,12 +313,12 @@ class _RequestCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             request.adType.label,
             style: GoogleFonts.inter(fontSize: 12, color: AppColors.textHint),
           ),
           const SizedBox(height: 10),
-          Text(
+          TrText(
             request.status.hint,
             style: GoogleFonts.inter(
               fontSize: 13,
@@ -342,7 +343,7 @@ class _RequestCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: TrText(
                       '${request.formattedQuote} por ${request.quotedDays} dia(s)'
                       '${request.quoteNote != null && request.quoteNote!.isNotEmpty ? '\n${request.quoteNote}' : ''}',
                       style: GoogleFonts.inter(
@@ -365,7 +366,7 @@ class _RequestCard extends StatelessWidget {
                 color: AppColors.error.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
+              child: TrText(
                 request.rejectionReason!,
                 style: GoogleFonts.inter(
                   fontSize: 13,
@@ -405,7 +406,7 @@ class _InfoBox extends StatelessWidget {
         children: [
           Icon(icon, size: 36, color: colour.withValues(alpha: 0.5)),
           const SizedBox(height: 10),
-          Text(
+          TrText(
             text,
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
@@ -518,7 +519,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               ),
             ),
             const SizedBox(height: 18),
-            Text(
+            TrText(
               'Solicitar anúncio patrocinado',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 19,
@@ -526,7 +527,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            TrText(
               'O pedido vai para a nossa equipa comercial. Depois informamos o preço, a duração e o posicionamento.',
               style: GoogleFonts.inter(
                 fontSize: 13,
@@ -535,7 +536,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            Text(
+            TrText(
               'Tipo de destaque',
               style: GoogleFonts.inter(
                 fontSize: 13,
@@ -550,7 +551,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                 onChanged: _sending
                     ? null
                     : (v) => setState(() => _adType = v!),
-                title: Text(t.label, style: GoogleFonts.inter(fontSize: 14)),
+                title: TrText(t.label, style: GoogleFonts.inter(fontSize: 14)),
                 contentPadding: EdgeInsets.zero,
                 dense: true,
               ),
@@ -559,7 +560,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               const SizedBox(height: 10),
               products.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (e, _) => Text(
+                error: (e, _) => TrText(
                   'Não foi possível carregar os seus produtos.',
                   style: GoogleFonts.inter(
                     fontSize: 13,
@@ -567,7 +568,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                   ),
                 ),
                 data: (list) => list.isEmpty
-                    ? Text(
+                    ? TrText(
                         'Ainda não tem produtos publicados para destacar.',
                         style: GoogleFonts.inter(
                           fontSize: 13,
@@ -578,14 +579,14 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                         initialValue: _productId,
                         isExpanded: true,
                         decoration: const InputDecoration(
-                          labelText: 'Produto a destacar',
+                          label: TrText('Produto a destacar'),
                           prefixIcon: Icon(Icons.inventory_2_outlined),
                         ),
                         items: list
                             .map(
                               (p) => DropdownMenuItem(
                                 value: p.id,
-                                child: Text(
+                                child: TrText(
                                   p.name,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -604,8 +605,8 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               enabled: !_sending,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Objectivo da campanha',
-                hintText: 'Ex.: aumentar vendas do produto antes do Natal',
+                label: TrText('Objectivo da campanha'),
+                hint: TrText('Ex.: aumentar vendas do produto antes do Natal'),
                 alignLabelWithHint: true,
               ),
             ),
@@ -615,7 +616,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               enabled: !_sending,
               maxLines: 2,
               decoration: const InputDecoration(
-                labelText: 'Notas adicionais (opcional)',
+                label: TrText('Notas adicionais (opcional)'),
                 alignLabelWithHint: true,
               ),
             ),
@@ -636,7 +637,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: TrText(
                         _error!,
                         style: const TextStyle(
                           color: AppColors.error,
@@ -662,7 +663,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Enviar pedido ao suporte'),
+                    : const TrText('Enviar pedido ao suporte'),
               ),
             ),
           ],

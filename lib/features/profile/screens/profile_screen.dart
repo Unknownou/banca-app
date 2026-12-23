@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,8 +17,8 @@ class ProfileScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Apagar Conta'),
-        content: const Text(
+        title: const TrText('Apagar Conta'),
+        content: const TrText(
           'Tem a certeza que deseja apagar a sua conta?\n\n'
           'Esta acção é irreversível. Todos os seus dados, '
           'incluindo saldo na carteira, serão eliminados permanentemente.\n\n'
@@ -26,7 +27,7 @@ class ProfileScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
+            child: const TrText('Cancelar'),
           ),
           TextButton(
             onPressed: () async {
@@ -36,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
               } catch (_) {}
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Apagar Conta'),
+            child: const TrText('Apagar Conta'),
           ),
         ],
       ),
@@ -72,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text(
+                    child: TrText(
                       'Seleccionar Idioma',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
@@ -90,11 +91,11 @@ class ProfileScreen extends ConsumerWidget {
                         final isSelected =
                             locale.code == currentLocale.languageCode;
                         return ListTile(
-                          leading: Text(
+                          leading: TrText(
                             locale.flag,
                             style: const TextStyle(fontSize: 24),
                           ),
-                          title: Text(
+                          title: TrText(
                             locale.name,
                             style: TextStyle(
                               fontWeight: isSelected
@@ -140,7 +141,7 @@ class ProfileScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Perfil')),
+      appBar: AppBar(title: const TrText('Perfil')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -168,7 +169,7 @@ class ProfileScreen extends ConsumerWidget {
                   child: CircleAvatar(
                     radius: 32,
                     backgroundColor: Colors.white.withValues(alpha: 0.2),
-                    child: Text(
+                    child: TrText(
                       (user != null && user.name.isNotEmpty)
                           ? user.name.initials
                           : 'U',
@@ -185,7 +186,7 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TrText(
                         user?.name ?? 'Utilizador',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 19,
@@ -195,7 +196,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      TrText(
                         user?.phone != null ? '+258 ${user!.phone}' : '',
                         style: GoogleFonts.inter(
                           fontSize: 13,
@@ -212,7 +213,7 @@ class ProfileScreen extends ConsumerWidget {
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
+                        child: const TrText(
                           'Comprador',
                           style: TextStyle(
                             fontSize: 11,
@@ -235,7 +236,7 @@ class ProfileScreen extends ConsumerWidget {
           if (user?.isSeller == true) ...[
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 8),
-              child: Text(
+              child: TrText(
                 'Mudar de Ambiente',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
@@ -276,7 +277,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          TrText(
                             'Abrir minha banca',
                             style: TextStyle(
                               fontSize: 16,
@@ -284,7 +285,7 @@ class ProfileScreen extends ConsumerWidget {
                               color: Colors.white,
                             ),
                           ),
-                          Text(
+                          TrText(
                             'Comece a vender hoje mesmo!',
                             style: TextStyle(
                               fontSize: 12,
@@ -351,7 +352,7 @@ class ProfileScreen extends ConsumerWidget {
                     isDark ? Icons.dark_mode : Icons.light_mode,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Modo Escuro'),
+                  title: const TrText('Modo Escuro'),
                   trailing: Switch(
                     value: isDark,
                     onChanged: (_) =>
@@ -378,11 +379,11 @@ class ProfileScreen extends ConsumerWidget {
                     Icons.language,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Idioma'),
+                  title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
                         style: const TextStyle(
                           fontSize: 14,
@@ -430,20 +431,20 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             icon: const Icon(Icons.logout),
-            label: const Text('Sair'),
+            label: const TrText('Sair'),
           ),
           const SizedBox(height: 12),
           Center(
             child: TextButton.icon(
               onPressed: () => _showDeleteAccountDialog(context, ref),
               icon: const Icon(Icons.delete_forever, size: 18),
-              label: const Text('Apagar minha conta'),
+              label: const TrText('Apagar minha conta'),
               style: TextButton.styleFrom(foregroundColor: Colors.red[400]),
             ),
           ),
           const SizedBox(height: 20),
           const Center(
-            child: Text(
+            child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
             ),
@@ -490,7 +491,7 @@ class _ModeCard extends StatelessWidget {
           children: [
             Icon(icon, color: Colors.white, size: 32),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               label,
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
@@ -499,7 +500,7 @@ class _ModeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            TrText(
               subtitle,
               style: GoogleFonts.inter(
                 color: Colors.white.withValues(alpha: 0.8),
@@ -522,7 +523,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
-      child: Text(
+      child: TrText(
         label,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 13,
@@ -543,7 +544,7 @@ class _GuestProfileView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Perfil')),
+      appBar: AppBar(title: const TrText('Perfil')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -567,7 +568,7 @@ class _GuestProfileView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                TrText(
                   'Visitante',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 22,
@@ -576,7 +577,7 @@ class _GuestProfileView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                TrText(
                   'Entre ou crie uma conta para comprar,\ngerir pedidos e muito mais',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
@@ -593,7 +594,7 @@ class _GuestProfileView extends ConsumerWidget {
             child: ElevatedButton.icon(
               onPressed: () => context.go('/login'),
               icon: const Icon(Icons.login),
-              label: const Text('Entrar'),
+              label: const TrText('Entrar'),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
@@ -605,7 +606,7 @@ class _GuestProfileView extends ConsumerWidget {
             child: OutlinedButton.icon(
               onPressed: () => context.push('/register'),
               icon: const Icon(Icons.person_add_outlined),
-              label: const Text('Criar conta'),
+              label: const TrText('Criar conta'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
@@ -617,7 +618,7 @@ class _GuestProfileView extends ConsumerWidget {
             child: OutlinedButton.icon(
               onPressed: () => context.push('/register-seller'),
               icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Abrir minha banca'),
+              label: const TrText('Abrir minha banca'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
@@ -635,7 +636,7 @@ class _GuestProfileView extends ConsumerWidget {
                     isDark ? Icons.dark_mode : Icons.light_mode,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Modo Escuro'),
+                  title: const TrText('Modo Escuro'),
                   trailing: Switch(
                     value: isDark,
                     onChanged: (_) =>
@@ -662,11 +663,11 @@ class _GuestProfileView extends ConsumerWidget {
                     Icons.language,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Idioma'),
+                  title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
                         style: const TextStyle(
                           fontSize: 14,
@@ -707,7 +708,7 @@ class _GuestProfileView extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           const Center(
-            child: Text(
+            child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
             ),
@@ -737,7 +738,7 @@ class _MenuItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
         leading: Icon(icon, color: color ?? AppColors.textSecondary),
-        title: Text(label),
+        title: TrText(label),
         trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         onTap: onTap,

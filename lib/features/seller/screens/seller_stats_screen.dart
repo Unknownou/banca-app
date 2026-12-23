@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +17,7 @@ class SellerStatsScreen extends ConsumerWidget {
     final ordersAsync = ref.watch(sellerOrdersProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Estatísticas')),
+      appBar: AppBar(title: const TrText('Estatísticas')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -24,7 +25,7 @@ class SellerStatsScreen extends ConsumerWidget {
           children: [
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Erro: $e')),
+              error: (e, _) => Center(child: TrText('Erro: $e')),
               data: (orders) {
                 final totalRevenue = orders.fold<double>(
                   0,
@@ -82,7 +83,7 @@ class SellerStatsScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: TrText(
                         'Vendas por Status',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
@@ -171,7 +172,7 @@ class SellerStatsScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 24),
-            Text(
+            TrText(
               'Produtos Mais Vendidos',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
@@ -181,7 +182,7 @@ class SellerStatsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Erro: $e')),
+              error: (e, _) => Center(child: TrText('Erro: $e')),
               data: (orders) {
                 final sellerId = ref.watch(authProvider).user?.id;
                 final byProduct =
@@ -203,7 +204,7 @@ class SellerStatsScreen extends ConsumerWidget {
 
                 if (topProducts.isEmpty) {
                   return const Center(
-                    child: Text(
+                    child: TrText(
                       'Ainda sem vendas',
                       style: TextStyle(color: AppColors.textHint),
                     ),
@@ -263,7 +264,7 @@ class _KpiCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 24),
           const SizedBox(height: 10),
-          Text(
+          TrText(
             value,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 20,
@@ -271,7 +272,7 @@ class _KpiCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             label,
             style: const TextStyle(
               fontSize: 12,
@@ -297,7 +298,7 @@ class _Bar extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text(
+        TrText(
           '$count',
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
         ),
@@ -311,7 +312,7 @@ class _Bar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        TrText(
           label,
           style: const TextStyle(fontSize: 9, color: AppColors.textHint),
         ),
@@ -354,7 +355,7 @@ class _TopProduct extends StatelessWidget {
             CircleAvatar(
               radius: 16,
               backgroundColor: AppColors.primarySurface,
-              child: Text(
+              child: TrText(
                 '$rank',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
@@ -368,14 +369,14 @@ class _TopProduct extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TrText(
                     name,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                   ),
-                  Text(
+                  TrText(
                     sales == 1 ? '1 vendido' : '$sales vendidos',
                     style: const TextStyle(
                       fontSize: 12,
@@ -385,7 +386,7 @@ class _TopProduct extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
+            TrText(
               revenue,
               style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.w700,

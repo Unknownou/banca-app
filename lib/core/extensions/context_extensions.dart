@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 extension BuildContextX on BuildContext {
@@ -15,7 +16,7 @@ extension BuildContextX on BuildContext {
   void showSnack(String message, {bool isError = false}) {
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: TrText(message),
         backgroundColor: isError ? colorScheme.error : null,
         behavior: SnackBarBehavior.floating,
       ),

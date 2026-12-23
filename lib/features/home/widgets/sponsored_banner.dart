@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -71,7 +72,7 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
                       color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
+                    child: const TrText(
                       'Patrocinado',
                       style: TextStyle(color: Colors.white, fontSize: 11),
                     ),

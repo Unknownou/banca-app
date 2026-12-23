@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -17,11 +18,11 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Definições da Loja')),
+      appBar: AppBar(title: const TrText('Definições da Loja')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
+          TrText(
             'Perfil da Loja',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -31,7 +32,7 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           const SizedBox(height: 12),
           const TextField(
             decoration: InputDecoration(
-              labelText: 'Nome da Loja',
+              label: TrText('Nome da Loja'),
               prefixIcon: Icon(Icons.store),
             ),
             controller: null,
@@ -39,7 +40,7 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           const SizedBox(height: 12),
           const TextField(
             decoration: InputDecoration(
-              labelText: 'Descrição',
+              label: TrText('Descrição'),
               prefixIcon: Icon(Icons.description_outlined),
             ),
             maxLines: 3,
@@ -47,14 +48,14 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           const SizedBox(height: 12),
           const TextField(
             decoration: InputDecoration(
-              labelText: 'Telefone da Loja',
+              label: TrText('Telefone da Loja'),
               prefixIcon: Icon(Icons.phone_outlined),
               prefixText: '+258 ',
             ),
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 24),
-          Text(
+          TrText(
             'Preferências',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -65,8 +66,8 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           SwitchListTile(
             value: _notificationsEnabled,
             onChanged: (v) => setState(() => _notificationsEnabled = v),
-            title: const Text('Notificações de pedidos'),
-            subtitle: const Text('Receber alerta para novos pedidos'),
+            title: const TrText('Notificações de pedidos'),
+            subtitle: const TrText('Receber alerta para novos pedidos'),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -74,14 +75,16 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           SwitchListTile(
             value: _autoAcceptOrders,
             onChanged: (v) => setState(() => _autoAcceptOrders = v),
-            title: const Text('Aceitar pedidos automaticamente'),
-            subtitle: const Text('Pedidos são aceites sem confirmação manual'),
+            title: const TrText('Aceitar pedidos automaticamente'),
+            subtitle: const TrText(
+              'Pedidos são aceites sem confirmação manual',
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          TrText(
             'Política de Devolução',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -91,8 +94,8 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
           const SizedBox(height: 12),
           const TextField(
             decoration: InputDecoration(
-              labelText: 'Política de devolução',
-              hintText: 'Descreva a sua política de devolução...',
+              label: TrText('Política de devolução'),
+              hint: TrText('Descreva a sua política de devolução...'),
             ),
             maxLines: 4,
           ),
@@ -103,12 +106,12 @@ class _SellerSettingsScreenState extends State<SellerSettingsScreen> {
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Definições guardadas!'),
+                    content: TrText('Definições guardadas!'),
                     backgroundColor: AppColors.success,
                   ),
                 );
               },
-              child: const Text('Guardar'),
+              child: const TrText('Guardar'),
             ),
           ),
         ],

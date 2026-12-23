@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -48,7 +49,7 @@ class EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            TrText(
               title,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 20,
@@ -59,7 +60,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               subtitle,
               style: GoogleFonts.inter(
                 fontSize: 14,
@@ -73,7 +74,7 @@ class EmptyState extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onAction,
                 icon: const Icon(Icons.arrow_forward, size: 18),
-                label: Text(actionLabel!),
+                label: TrText(actionLabel!),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,

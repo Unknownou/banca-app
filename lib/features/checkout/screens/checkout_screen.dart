@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +30,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     if (cartItems.isEmpty && !_isCreatingOrder) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Checkout')),
+        appBar: AppBar(title: const TrText('Checkout')),
         body: const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -40,7 +41,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 color: AppColors.textHint,
               ),
               SizedBox(height: 16),
-              Text(
+              TrText(
                 'O seu carrinho está vazio',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
@@ -51,7 +52,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Checkout')),
+      appBar: AppBar(title: const TrText('Checkout')),
       body: Stepper(
         currentStep: _currentStep,
         onStepContinue: () async {
@@ -81,7 +82,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(
+                        : TrText(
                             _currentStep == 2 ? 'Confirmar Pedido' : 'Próximo',
                           ),
                   ),
@@ -90,7 +91,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   const SizedBox(width: 12),
                   TextButton(
                     onPressed: details.onStepCancel,
-                    child: const Text('Voltar'),
+                    child: const TrText('Voltar'),
                   ),
                 ],
               ],
@@ -99,12 +100,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         },
         steps: [
           Step(
-            title: const Text('Endereço de Entrega'),
+            title: const TrText('Endereço de Entrega'),
             isActive: _currentStep >= 0,
             state: _currentStep > 0 ? StepState.complete : StepState.indexed,
             content: addressesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text('Erro: $e'),
+              error: (e, _) => TrText('Erro: $e'),
               data: (addresses) {
                 if (_selectedAddressId == null && addresses.isNotEmpty) {
                   final def = addresses.firstWhere(
@@ -131,7 +132,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     OutlinedButton.icon(
                       onPressed: () => _showAddAddressDialog(),
                       icon: const Icon(Icons.add),
-                      label: const Text('Adicionar endereço'),
+                      label: const TrText('Adicionar endereço'),
                     ),
                   ],
                 );
@@ -139,13 +140,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           Step(
-            title: const Text('Pagamento'),
+            title: const TrText('Pagamento'),
             isActive: _currentStep >= 1,
             state: _currentStep > 1 ? StepState.complete : StepState.indexed,
             content: const WalletPaymentCard(),
           ),
           Step(
-            title: const Text('Revisão do Pedido'),
+            title: const TrText('Revisão do Pedido'),
             isActive: _currentStep >= 2,
             content: const CheckoutReview(),
           ),
@@ -193,7 +194,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   size: 64,
                 ),
                 const SizedBox(height: 16),
-                Text(
+                TrText(
                   'Pedido Confirmado!',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 22,
@@ -202,7 +203,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                TrText(
                   'O vendedor será notificado.',
                   style: GoogleFonts.inter(
                     fontSize: 14,
@@ -219,7 +220,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     Navigator.of(ctx).pop();
                     context.go('/orders');
                   },
-                  child: const Text('Ver Pedidos'),
+                  child: const TrText('Ver Pedidos'),
                 ),
               ),
               SizedBox(
@@ -229,7 +230,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     Navigator.of(ctx).pop();
                     context.go('/');
                   },
-                  child: const Text('Voltar ao Início'),
+                  child: const TrText('Voltar ao Início'),
                 ),
               ),
             ],
@@ -240,7 +241,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(serverMessage(e)),
+            content: TrText(serverMessage(e)),
             backgroundColor: AppColors.error,
           ),
         );
@@ -273,7 +274,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            TrText(
               'Novo Endereço',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
@@ -284,7 +285,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             TextField(
               controller: labelCtrl,
               decoration: const InputDecoration(
-                labelText: 'Nome (ex: Casa, Trabalho)',
+                label: TrText('Nome (ex: Casa, Trabalho)'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -292,7 +293,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             TextField(
               controller: addressCtrl,
               decoration: const InputDecoration(
-                labelText: 'Endereço completo',
+                label: TrText('Endereço completo'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -300,7 +301,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             TextField(
               controller: cityCtrl,
               decoration: const InputDecoration(
-                labelText: 'Cidade',
+                label: TrText('Cidade'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -309,7 +310,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
-                labelText: 'Telefone',
+                label: TrText('Telefone'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -337,7 +338,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     Navigator.pop(ctx);
                   }
                 },
-                child: const Text('Guardar'),
+                child: const TrText('Guardar'),
               ),
             ),
           ],
@@ -389,7 +390,7 @@ class _AddressCard extends StatelessWidget {
                         size: 20,
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      TrText(
                         address.label,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
@@ -407,7 +408,7 @@ class _AddressCard extends StatelessWidget {
                             color: AppColors.primarySurface,
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Text(
+                          child: const TrText(
                             'Padrão',
                             style: TextStyle(
                               fontSize: 10,
@@ -420,7 +421,7 @@ class _AddressCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  TrText(
                     '${address.fullAddress}\n${address.city}',
                     style: const TextStyle(
                       fontSize: 14,
@@ -429,7 +430,7 @@ class _AddressCard extends StatelessWidget {
                   ),
                   if (address.phone != null && address.phone!.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    TrText(
                       address.phone!,
                       style: const TextStyle(
                         fontSize: 13,

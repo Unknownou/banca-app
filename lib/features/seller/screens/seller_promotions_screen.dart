@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,11 +19,11 @@ class SellerPromotionsScreen extends ConsumerWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Descontos da minha loja'),
+          title: const TrText('Descontos da minha loja'),
           bottom: const TabBar(
             tabs: [
-              Tab(text: 'Promoções'),
-              Tab(text: 'Cupões'),
+              Tab(child: TrText('Promoções')),
+              Tab(child: TrText('Cupões')),
             ],
           ),
         ),
@@ -61,18 +62,18 @@ class _Promotions extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nova promoção'),
+        title: const TrText('Nova promoção'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Produto'),
+              decoration: const InputDecoration(label: TrText('Produto')),
               items: [
                 for (final p in products)
                   DropdownMenuItem(
                     value: p.id,
-                    child: Text(
+                    child: TrText(
                       '${p.name} (${p.price.toStringAsFixed(0)} MT)',
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -84,24 +85,26 @@ class _Promotions extends ConsumerWidget {
               controller: price,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Preço promocional (MT)',
+                label: TrText('Preço promocional (MT)'),
               ),
             ),
             TextField(
               controller: days,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Duração (dias)'),
+              decoration: const InputDecoration(
+                label: TrText('Duração (dias)'),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: const TrText('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Publicar'),
+            child: const TrText('Publicar'),
           ),
         ],
       ),
@@ -144,14 +147,14 @@ class _Promotions extends ConsumerWidget {
         ElevatedButton.icon(
           onPressed: () => _create(context, ref),
           icon: const Icon(Icons.add),
-          label: const Text('Nova promoção'),
+          label: const TrText('Nova promoção'),
         ),
         for (final p
             in ref.watch(myPromotionsProvider).valueOrNull ?? <DbRow>[])
           Card(
             child: ListTile(
-              title: Text((p['product'] as Map?)?['name'] as String? ?? ''),
-              subtitle: Text(
+              title: TrText((p['product'] as Map?)?['name'] as String? ?? ''),
+              subtitle: TrText(
                 '${p['original_price']} MT → ${p['promo_price']} MT · ${labels[p['status']]}',
               ),
               trailing: ['scheduled', 'active'].contains(p['status'])
@@ -165,7 +168,7 @@ class _Promotions extends ConsumerWidget {
                         }, 'Promoção cancelada');
                         ref.invalidate(myPromotionsProvider);
                       },
-                      child: const Text('Cancelar'),
+                      child: const TrText('Cancelar'),
                     )
                   : null,
             ),
@@ -194,7 +197,7 @@ class _Coupons extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Novo cupão da loja'),
+        title: const TrText('Novo cupão da loja'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -202,16 +205,16 @@ class _Coupons extends ConsumerWidget {
               field(code, 'Código (ex.: LOJA10)', number: false),
               DropdownButtonFormField<String>(
                 initialValue: type,
-                decoration: const InputDecoration(labelText: 'Tipo'),
+                decoration: const InputDecoration(label: TrText('Tipo')),
                 items: const [
                   DropdownMenuItem(
                     value: 'percentage',
-                    child: Text('Percentagem'),
+                    child: TrText('Percentagem'),
                   ),
-                  DropdownMenuItem(value: 'fixed', child: Text('Valor fixo')),
+                  DropdownMenuItem(value: 'fixed', child: TrText('Valor fixo')),
                   DropdownMenuItem(
                     value: 'free_delivery',
-                    child: Text('Entrega grátis'),
+                    child: TrText('Entrega grátis'),
                   ),
                 ],
                 onChanged: (v) => type = v ?? type,
@@ -221,7 +224,7 @@ class _Coupons extends ConsumerWidget {
               field(uses, 'Quantidade disponível'),
               field(days, 'Validade (dias)'),
               const SizedBox(height: 8),
-              const Text(
+              const TrText(
                 'O desconto sai da sua parte. A BANCA aprova antes de publicar.',
                 style: TextStyle(fontSize: 12),
               ),
@@ -231,11 +234,11 @@ class _Coupons extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: const TrText('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Enviar'),
+            child: const TrText('Enviar'),
           ),
         ],
       ),
@@ -280,14 +283,14 @@ class _Coupons extends ConsumerWidget {
         ElevatedButton.icon(
           onPressed: () => _create(context, ref),
           icon: const Icon(Icons.add),
-          label: const Text('Novo cupão'),
+          label: const TrText('Novo cupão'),
         ),
         for (final c
             in ref.watch(myStoreCouponsProvider).valueOrNull ?? <DbRow>[])
           Card(
             child: SwitchListTile(
-              title: Text('${c['code']} · ${couponHeadline(c)}'),
-              subtitle: Text(
+              title: TrText('${c['code']} · ${couponHeadline(c)}'),
+              subtitle: TrText(
                 '${labels[c['approval_status']]} · usado ${c['used_count']} vez(es)',
               ),
               value: c['active'] as bool? ?? false,

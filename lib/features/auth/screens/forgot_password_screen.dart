@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -100,7 +101,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Senha redefinida com sucesso!'),
+          content: TrText('Senha redefinida com sucesso!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -125,7 +126,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_step == 0 ? 'Recuperar Senha' : 'Nova Senha'),
+        title: TrText(_step == 0 ? 'Recuperar Senha' : 'Nova Senha'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -139,7 +140,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               color: AppColors.primary,
             ),
             const SizedBox(height: 20),
-            Text(
+            TrText(
               _step == 0
                   ? 'Introduza o seu número de telefone para receber o código de recuperação.'
                   : 'Introduza o código OTP e a sua nova senha.',
@@ -156,8 +157,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
-                  labelText: 'Número de Telefone',
-                  hintText: '84XXXXXXX',
+                  label: TrText('Número de Telefone'),
+                  hint: TrText('84XXXXXXX'),
                   prefixIcon: Icon(Icons.phone),
                   prefixText: '+258 ',
                 ),
@@ -168,8 +169,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 keyboardType: TextInputType.number,
                 maxLength: 6,
                 decoration: const InputDecoration(
-                  labelText: 'Código OTP',
-                  hintText: 'Introduza o código recebido por SMS',
+                  label: TrText('Código OTP'),
+                  hint: TrText('Introduza o código recebido por SMS'),
                   prefixIcon: Icon(Icons.sms),
                 ),
               ),
@@ -178,7 +179,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _passwordController,
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
-                  labelText: 'Nova Senha',
+                  label: TrText('Nova Senha'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -196,7 +197,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _confirmController,
                 obscureText: _obscureConfirm,
                 decoration: InputDecoration(
-                  labelText: 'Confirmar Senha',
+                  label: TrText('Confirmar Senha'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -225,7 +226,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: TrText(
                         _error!,
                         style: TextStyle(
                           color: Colors.red.shade700,
@@ -259,13 +260,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           _error = null;
                         });
                       },
-                child: const Text('Reenviar código'),
+                child: const TrText('Reenviar código'),
               ),
             ],
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => context.go('/login'),
-              child: const Text('Voltar ao Login'),
+              child: const TrText('Voltar ao Login'),
             ),
           ],
         ),

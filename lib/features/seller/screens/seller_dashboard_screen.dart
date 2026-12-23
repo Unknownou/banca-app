@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +25,7 @@ class SellerDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('A Minha Banca'),
+        title: const TrText('A Minha Banca'),
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
@@ -61,7 +62,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               storeName,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
@@ -79,7 +80,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                                   color: Colors.white70,
                                 ),
                                 SizedBox(width: 4),
-                                Text(
+                                TrText(
                                   'Vendedor Verificado',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -156,7 +157,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      TrText(
                         '$active produtos activos${inactive > 0 ? ' · $inactive inactivos' : ''}',
                         style: const TextStyle(
                           fontSize: 13,
@@ -196,7 +197,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
+                          child: TrText(
                             '${lowStock.length} produto${lowStock.length > 1 ? 's' : ''} com stock baixo',
                             style: const TextStyle(
                               fontSize: 13,
@@ -207,7 +208,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         ),
                         GestureDetector(
                           onTap: () => context.push('/seller/products'),
-                          child: const Text(
+                          child: const TrText(
                             'Ver',
                             style: TextStyle(
                               fontSize: 13,
@@ -223,7 +224,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 24),
-            Text(
+            TrText(
               'Gerir',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
@@ -291,7 +292,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TrText(
                           'Cresça connosco!',
                           style: TextStyle(
                             fontSize: 16,
@@ -300,7 +301,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                           ),
                         ),
                         SizedBox(height: 4),
-                        Text(
+                        TrText(
                           'Use promoções para atrair mais clientes',
                           style: TextStyle(
                             fontSize: 13,
@@ -342,12 +343,12 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             label,
             style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
           const SizedBox(height: 6),
-          Text(
+          TrText(
             value,
             style: const TextStyle(
               fontSize: 20,
@@ -356,7 +357,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             subtitle,
             style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
@@ -398,7 +399,7 @@ class _MenuTile extends StatelessWidget {
           children: [
             Icon(icon, size: 28, color: AppColors.primary),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               label,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
               textAlign: TextAlign.center,

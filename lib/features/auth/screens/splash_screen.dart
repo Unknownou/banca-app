@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -139,7 +140,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       opacity: _textOpacity,
                       child: Column(
                         children: [
-                          Text(
+                          TrText(
                             'BANCA',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 42,
@@ -149,7 +150,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Text(
+                          TrText(
                             'Abra a tua banca online.',
                             style: GoogleFonts.inter(
                               fontSize: 15,

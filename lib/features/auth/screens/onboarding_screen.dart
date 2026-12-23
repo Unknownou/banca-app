@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +57,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             Align(
               alignment: Alignment.topRight,
-              child: TextButton(onPressed: _skip, child: const Text('Pular')),
+              child: TextButton(onPressed: _skip, child: const TrText('Pular')),
             ),
             Expanded(
               child: PageView.builder(
@@ -92,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
                             ),
-                      child: Text(
+                      child: TrText(
                         _currentPage == _pages.length - 1
                             ? 'Começar'
                             : 'Próximo',
@@ -153,7 +154,7 @@ class _OnboardingPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 40),
-          Text(
+          TrText(
             title,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 34,
@@ -163,7 +164,7 @@ class _OnboardingPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
+          TrText(
             subtitle,
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(

@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -35,7 +36,7 @@ class RatingStars extends StatelessWidget {
             color: AppColors.rating,
           ),
         const SizedBox(width: 4),
-        Text(
+        TrText(
           rating.toStringAsFixed(1),
           style: TextStyle(
             fontSize: size - 2,
@@ -45,7 +46,7 @@ class RatingStars extends StatelessWidget {
         ),
         if (reviewCount != null) ...[
           const SizedBox(width: 4),
-          Text(
+          TrText(
             '(${_formatCount(reviewCount!)})',
             style: TextStyle(fontSize: size - 2, color: AppColors.textHint),
           ),

@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -26,7 +27,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Minha Carteira'),
+        title: const TrText('Minha Carteira'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -54,7 +55,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               const SizedBox(height: 20),
               _buildActionButtons(walletAsync.hasValue),
               const SizedBox(height: 28),
-              Text(
+              TrText(
                 'Historico de Transaccoes',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 18,
@@ -93,13 +94,13 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             'Saldo Disponivel',
             style: GoogleFonts.inter(fontSize: 14, color: Colors.white70),
           ),
           const SizedBox(height: 8),
           walletAsync.when(
-            data: (wallet) => Text(
+            data: (wallet) => TrText(
               wallet.formattedBalance,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 36,
@@ -121,7 +122,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 ),
               ),
             ),
-            error: (_, _) => Text(
+            error: (_, _) => TrText(
               Meticais(0).formatted,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 36,
@@ -137,7 +138,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               color: Colors.white.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
+            child: const TrText(
               'Moeda: MZN (Meticais)',
               style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
@@ -243,7 +244,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         children: [
           Icon(icon, size: 48, color: Colors.grey[300]),
           const SizedBox(height: 12),
-          Text(
+          TrText(
             title,
             style: GoogleFonts.inter(
               fontSize: 15,
@@ -251,7 +252,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             subtitle,
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(fontSize: 13, color: AppColors.textHint),
@@ -310,7 +311,7 @@ class _TransactionTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TrText(
                   transaction.description,
                   style: GoogleFonts.inter(
                     fontSize: 14,
@@ -320,7 +321,7 @@ class _TransactionTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Text(
+                    TrText(
                       '${transaction.createdAt.day}/${transaction.createdAt.month}/${transaction.createdAt.year}',
                       style: GoogleFonts.inter(
                         fontSize: 12,
@@ -337,7 +338,7 @@ class _TransactionTile extends StatelessWidget {
                         color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: TrText(
                         statusLabel,
                         style: TextStyle(
                           fontSize: 10,
@@ -351,7 +352,7 @@ class _TransactionTile extends StatelessWidget {
               ],
             ),
           ),
-          Text(
+          TrText(
             '${_isCredit ? '+' : '-'}${transaction.formattedAmount}',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 15,
@@ -397,7 +398,7 @@ class _ActionButton extends StatelessWidget {
             children: [
               Icon(icon, color: disabled ? Colors.grey : color, size: 32),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 label,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
@@ -496,7 +497,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
+          TrText(
             'Depositar via Paysuite',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 20,
@@ -511,7 +512,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             keyboardType: TextInputType.number,
             enabled: !_submitting,
             decoration: const InputDecoration(
-              hintText: 'Valor (minimo 100 MT)',
+              hint: TrText('Valor (minimo 100 MT)'),
               prefixIcon: Icon(Icons.payments_outlined),
               suffixText: 'MT',
             ),
@@ -566,11 +567,11 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Depositar'),
+                  : const TrText('Depositar'),
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             'Recebera um pedido de confirmacao no seu telemovel.',
             style: GoogleFonts.inter(fontSize: 12, color: AppColors.textHint),
           ),
@@ -653,7 +654,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
+          TrText(
             'Levantar para Mobile Money',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 20,
@@ -671,7 +672,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
               children: [
                 Icon(Icons.check_circle, color: AppColors.success, size: 16),
                 SizedBox(width: 8),
-                Text(
+                TrText(
                   'Sem taxas de levantamento!',
                   style: TextStyle(
                     color: AppColors.success,
@@ -683,7 +684,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          TrText(
             'Saldo disponivel: ${Meticais(balance).formatted}',
             style: GoogleFonts.inter(
               fontSize: 13,
@@ -698,7 +699,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
             keyboardType: TextInputType.number,
             enabled: !_submitting,
             decoration: const InputDecoration(
-              hintText: 'Valor (min 100 MT, max 50.000 MT/dia)',
+              hint: TrText('Valor (min 100 MT, max 50.000 MT/dia)'),
               prefixIcon: Icon(Icons.payments_outlined),
               suffixText: 'MT',
             ),
@@ -757,7 +758,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Levantar'),
+                  : const TrText('Levantar'),
             ),
           ),
         ],
@@ -784,7 +785,7 @@ class _ErrorBanner extends StatelessWidget {
           Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: TrText(
               message,
               style: TextStyle(color: Colors.red.shade700, fontSize: 13),
             ),
@@ -805,10 +806,10 @@ class _AccountNumber extends ConsumerWidget {
     final operator = OperatorDetector.detect(phone);
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: 'Numero da conta (${operator.shortName})',
+        label: TrText('Numero da conta (${operator.shortName})'),
         prefixIcon: const Icon(Icons.phone_outlined),
       ),
-      child: Text(OperatorDetector.formatDisplay(phone)),
+      child: TrText(OperatorDetector.formatDisplay(phone)),
     );
   }
 }
@@ -833,7 +834,7 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          TrText(
             label,
             style: TextStyle(
               fontSize: 13,
@@ -841,7 +842,7 @@ class _SummaryRow extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          Text(
+          TrText(
             isNegative ? '-$value' : value,
             style: TextStyle(
               fontSize: 14,

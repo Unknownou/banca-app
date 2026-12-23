@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -98,7 +99,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const BancaLogoTile(size: 84, animate: true),
                       const SizedBox(height: 20),
-                      Text(
+                      TrText(
                         'Bem-vindo ao BANCA',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 26,
@@ -108,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      TrText(
                         'Entre com o seu número e senha',
                         style: GoogleFonts.inter(
                           fontSize: 15,
@@ -125,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: Validators.phone,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: InputDecoration(
-                    hintText: 'Número de telefone (84/85/82/83/86/87)',
+                    hint: TrText('Número de telefone (84/85/82/83/86/87)'),
                     prefixIcon: const Icon(Icons.phone_outlined),
                     prefixText: '+258 ',
                     suffixIcon:
@@ -135,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ? Padding(
                             padding: const EdgeInsets.only(right: 12),
                             child: Chip(
-                              label: Text(
+                              label: TrText(
                                 _detectedOperator!.shortName,
                                 style: const TextStyle(fontSize: 11),
                               ),
@@ -155,7 +156,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: (v) =>
                       v == null || v.isEmpty ? 'Digite a sua senha' : null,
                   decoration: InputDecoration(
-                    hintText: 'Senha',
+                    hint: TrText('Senha'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -183,7 +184,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Entrar'),
+                        : const TrText('Entrar'),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -192,7 +193,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
+                      child: TrText(
                         'ou',
                         style: TextStyle(
                           color: AppColors.textHint,
@@ -208,7 +209,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () => context.push('/register'),
-                    child: const Text('Criar conta de comprador'),
+                    child: const TrText('Criar conta de comprador'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -217,7 +218,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/register-seller'),
                     icon: const Icon(Icons.storefront_outlined),
-                    label: const Text('Abrir minha banca'),
+                    label: const TrText('Abrir minha banca'),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -229,7 +230,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       context.go('/');
                     },
                     icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('Explorar como visitante'),
+                    label: const TrText('Explorar como visitante'),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.textHint,
                       padding: const EdgeInsets.symmetric(vertical: 12),

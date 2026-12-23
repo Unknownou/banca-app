@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,13 +10,13 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Termos e Condições')),
+      appBar: AppBar(title: const TrText('Termos e Condições')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            TrText(
               'Termos e Condições de Uso',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 22,
@@ -24,7 +25,7 @@ class TermsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               'Última actualização: Dezembro 2026',
               style: GoogleFonts.inter(fontSize: 13, color: AppColors.textHint),
             ),
@@ -115,7 +116,7 @@ class TermsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             title,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -124,7 +125,7 @@ class TermsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             content,
             style: GoogleFonts.inter(
               fontSize: 14,

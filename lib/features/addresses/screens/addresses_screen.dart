@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +15,7 @@ class AddressesScreen extends ConsumerWidget {
     final addressesAsync = ref.watch(addressesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meus Endereços')),
+      appBar: AppBar(title: const TrText('Meus Endereços')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddressDialog(context, ref),
         backgroundColor: AppColors.primary,
@@ -22,7 +23,7 @@ class AddressesScreen extends ConsumerWidget {
       ),
       body: addressesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro: $e')),
+        error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (addresses) {
           if (addresses.isEmpty) {
             return Center(
@@ -35,7 +36,7 @@ class AddressesScreen extends ConsumerWidget {
                     color: AppColors.textHint,
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  TrText(
                     'Sem endereços',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
@@ -43,7 +44,7 @@ class AddressesScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  const TrText(
                     'Adicione um endereço de entrega',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
@@ -103,7 +104,7 @@ class AddressesScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TrText(
                 existing != null ? 'Editar Endereço' : 'Novo Endereço',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 18,
@@ -158,7 +159,7 @@ class AddressesScreen extends ConsumerWidget {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
+                        content: TrText(
                           existing != null
                               ? 'Endereço actualizado!'
                               : 'Endereço adicionado!',
@@ -166,7 +167,7 @@ class AddressesScreen extends ConsumerWidget {
                       ),
                     );
                   },
-                  child: Text(existing != null ? 'Guardar' : 'Adicionar'),
+                  child: TrText(existing != null ? 'Guardar' : 'Adicionar'),
                 ),
               ),
             ],
@@ -227,7 +228,7 @@ class _AddressCard extends ConsumerWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
+              TrText(
                 address.label,
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
@@ -245,7 +246,7 @@ class _AddressCard extends ConsumerWidget {
                     color: AppColors.primarySurface,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
+                  child: const TrText(
                     'Padrão',
                     style: TextStyle(
                       fontSize: 10,
@@ -261,11 +262,11 @@ class _AddressCard extends ConsumerWidget {
                   if (!address.isDefault)
                     const PopupMenuItem(
                       value: 'default',
-                      child: Text('Tornar padrão'),
+                      child: TrText('Tornar padrão'),
                     ),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: Text(
+                    child: TrText(
                       'Eliminar',
                       style: TextStyle(color: AppColors.error),
                     ),
@@ -283,8 +284,8 @@ class _AddressCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(address.fullAddress, style: const TextStyle(fontSize: 13)),
-          Text(
+          TrText(address.fullAddress, style: const TextStyle(fontSize: 13)),
+          TrText(
             '${address.city}, ${address.province}',
             style: const TextStyle(
               fontSize: 12,
@@ -292,12 +293,12 @@ class _AddressCard extends ConsumerWidget {
             ),
           ),
           if (address.reference != null)
-            Text(
+            TrText(
               'Ref: ${address.reference}',
               style: const TextStyle(fontSize: 11, color: AppColors.textHint),
             ),
           if (address.phone != null)
-            Text(
+            TrText(
               address.phone!,
               style: const TextStyle(
                 fontSize: 12,

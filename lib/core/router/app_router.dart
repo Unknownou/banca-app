@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -389,35 +390,35 @@ class MainShell extends ConsumerWidget {
             onDestinationSelected: (index) =>
                 _onItemTapped(index, context, ref),
             destinations: [
-              const NavigationDestination(
+              NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home_rounded),
-                label: 'Início',
+                label: tr(context, 'Início'),
               ),
-              const NavigationDestination(
+              NavigationDestination(
                 icon: Icon(Icons.grid_view_outlined),
                 selectedIcon: Icon(Icons.grid_view_rounded),
-                label: 'Categorias',
+                label: tr(context, 'Categorias'),
               ),
               NavigationDestination(
                 icon: Badge(
-                  label: cartCount > 0 ? Text('$cartCount') : null,
+                  label: cartCount > 0 ? TrText('$cartCount') : null,
                   isLabelVisible: cartCount > 0,
                   backgroundColor: AppColors.primary,
                   child: const Icon(Icons.shopping_cart_outlined),
                 ),
                 selectedIcon: Badge(
-                  label: cartCount > 0 ? Text('$cartCount') : null,
+                  label: cartCount > 0 ? TrText('$cartCount') : null,
                   isLabelVisible: cartCount > 0,
                   backgroundColor: AppColors.primary,
                   child: const Icon(Icons.shopping_cart_rounded),
                 ),
-                label: 'Carrinho',
+                label: tr(context, 'Carrinho'),
               ),
-              const NavigationDestination(
+              NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded),
                 selectedIcon: Icon(Icons.person_rounded),
-                label: 'Perfil',
+                label: tr(context, 'Perfil'),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -106,7 +107,7 @@ class ProductCard extends StatelessWidget {
                           color: AppColors.discount,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: TrText(
                           '-${product.discountPercent}%',
                           style: const TextStyle(
                             color: Colors.white,
@@ -150,7 +151,7 @@ class ProductCard extends StatelessWidget {
                         child: Container(
                           color: Colors.black.withValues(alpha: 0.5),
                           child: const Center(
-                            child: Text(
+                            child: TrText(
                               'ESGOTADO',
                               style: TextStyle(
                                 color: Colors.white,
@@ -171,7 +172,7 @@ class ProductCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TrText(
                         product.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

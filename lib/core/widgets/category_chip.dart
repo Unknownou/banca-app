@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../models/category.dart';
@@ -26,7 +27,7 @@ class CategoryChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: SizedBox(
-          width: 70,
+          width: 84,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -60,7 +61,7 @@ class CategoryChip extends StatelessWidget {
                 child: _Ilustracao(category: category, cor: chipColor),
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 category.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

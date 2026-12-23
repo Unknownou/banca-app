@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,8 +35,8 @@ class WalletPaymentCard extends ConsumerWidget {
           Icons.account_balance_wallet_outlined,
           color: AppColors.primary,
         ),
-        title: const Text('Carteira BANCA'),
-        subtitle: Text(
+        title: const TrText('Carteira BANCA'),
+        subtitle: TrText(
           wallet.when(
             data: (w) => 'Saldo: ${w.formattedBalance}',
             loading: () => 'A carregar saldo...',
@@ -47,7 +48,7 @@ class WalletPaymentCard extends ConsumerWidget {
             await context.push('/wallet');
             ref.invalidate(walletProvider);
           },
-          child: const Text('Depositar'),
+          child: const TrText('Depositar'),
         ),
       ),
     );
@@ -80,8 +81,8 @@ class _CheckoutReviewState extends ConsumerState<CheckoutReview> {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
+          Expanded(child: TrText(label, style: style)),
+          TrText(value, style: style),
         ],
       ),
     );
@@ -104,7 +105,7 @@ class _CheckoutReviewState extends ConsumerState<CheckoutReview> {
                 controller: _code,
                 textCapitalization: TextCapitalization.characters,
                 decoration: const InputDecoration(
-                  labelText: 'Tens um cupão?',
+                  label: TrText('Tens um cupão?'),
                   isDense: true,
                 ),
               ),
@@ -117,14 +118,14 @@ class _CheckoutReviewState extends ConsumerState<CheckoutReview> {
                     ? null
                     : code;
               },
-              child: const Text('Aplicar'),
+              child: const TrText('Aplicar'),
             ),
           ],
         ),
         const SizedBox(height: 8),
         quote.when(
           loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text(
+          error: (e, _) => TrText(
             serverMessage(e),
             style: const TextStyle(color: AppColors.error),
           ),

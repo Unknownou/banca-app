@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,11 +43,11 @@ class CouponsScreen extends ConsumerWidget {
     final saved = ref.watch(savedCouponsProvider).valueOrNull ?? const {};
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Centro de Cupões')),
+      appBar: AppBar(title: const TrText('Centro de Cupões')),
       body: coupons.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
-            const Center(child: Text('Não foi possível carregar.')),
+            const Center(child: TrText('Não foi possível carregar.')),
         data: (list) => list.isEmpty
             ? const EmptyState(
                 icon: Icons.local_offer_outlined,
@@ -70,7 +71,7 @@ class CouponsScreen extends ConsumerWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: TrText(
                                   couponHeadline(c),
                                   style: const TextStyle(
                                     fontSize: 20,
@@ -95,13 +96,13 @@ class CouponsScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          Text(
+                          TrText(
                             c['seller_id'] == null
                                 ? 'Cupão BANCA'
                                 : 'Só na loja ${store ?? ''}',
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          TrText(
                             couponTerms(c),
                             style: const TextStyle(
                               fontSize: 12,
@@ -111,7 +112,7 @@ class CouponsScreen extends ConsumerWidget {
                           const SizedBox(height: 8),
                           OutlinedButton.icon(
                             icon: const Icon(Icons.copy, size: 16),
-                            label: Text(c['code'] as String),
+                            label: TrText(c['code'] as String),
                             onPressed: () {
                               Clipboard.setData(
                                 ClipboardData(text: c['code'] as String),

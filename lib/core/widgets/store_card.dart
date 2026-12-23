@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../providers/store_provider.dart';
@@ -33,7 +34,7 @@ class StoreCard extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   store.name,
                   maxLines: 2,
                   textAlign: TextAlign.center,

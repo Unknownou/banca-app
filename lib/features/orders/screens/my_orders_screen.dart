@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,19 +20,19 @@ class MyOrdersScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Meus Pedidos'),
+          title: const TrText('Meus Pedidos'),
           bottom: const TabBar(
             labelPadding: EdgeInsets.symmetric(horizontal: 8),
             tabs: [
-              Tab(text: 'Em andamento'),
-              Tab(text: 'Concluídos'),
-              Tab(text: 'Cancelados'),
+              Tab(child: TrText('Em andamento')),
+              Tab(child: TrText('Concluídos')),
+              Tab(child: TrText('Cancelados')),
             ],
           ),
         ),
         body: ordersAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Erro: $e')),
+          error: (e, _) => Center(child: TrText('Erro: $e')),
           data: (orders) => TabBarView(
             children: [
               _OrderList(
@@ -121,7 +122,7 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    TrText(
                       '#${order.orderNumber}',
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w700,
@@ -138,7 +139,7 @@ class _OrderList extends StatelessWidget {
                             .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(
+                      child: TrText(
                         order.status.label,
                         style: TextStyle(
                           fontSize: 12,
@@ -153,7 +154,7 @@ class _OrderList extends StatelessWidget {
                 ...order.items.map(
                   (item) => Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
+                    child: TrText(
                       '${item.quantity}x ${item.productName}',
                       style: const TextStyle(
                         fontSize: 14,
@@ -166,7 +167,7 @@ class _OrderList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    TrText(
                       order.formattedGrandTotal,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,

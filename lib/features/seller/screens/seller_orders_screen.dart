@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,12 +16,12 @@ class SellerOrdersScreen extends ConsumerWidget {
 
     return ordersAsync.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Pedidos Recebidos')),
+        appBar: AppBar(title: const TrText('Pedidos Recebidos')),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
-        appBar: AppBar(title: const Text('Pedidos Recebidos')),
-        body: Center(child: Text('Erro: $e')),
+        appBar: AppBar(title: const TrText('Pedidos Recebidos')),
+        body: Center(child: TrText('Erro: $e')),
       ),
       data: (orders) {
         final pending = orders
@@ -44,14 +45,14 @@ class SellerOrdersScreen extends ConsumerWidget {
           length: 4,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Pedidos Recebidos'),
+              title: const TrText('Pedidos Recebidos'),
               bottom: TabBar(
                 isScrollable: true,
                 tabs: [
-                  Tab(text: 'Novos (${pending.length})'),
-                  Tab(text: 'Preparação (${preparing.length})'),
-                  Tab(text: 'Enviados (${shipped.length})'),
-                  Tab(text: 'Concluídos (${done.length})'),
+                  Tab(child: TrText('Novos (${pending.length})')),
+                  Tab(child: TrText('Preparação (${preparing.length})')),
+                  Tab(child: TrText('Enviados (${shipped.length})')),
+                  Tab(child: TrText('Concluídos (${done.length})')),
                 ],
               ),
             ),
@@ -88,7 +89,7 @@ class _OrdersList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
       return const Center(
-        child: Text(
+        child: TrText(
           'Nenhum pedido',
           style: TextStyle(color: AppColors.textHint),
         ),
@@ -119,14 +120,14 @@ class _OrdersList extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  TrText(
                     '#${order.orderNumber}',
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                   ),
-                  Text(
+                  TrText(
                     _timeAgo(order.createdAt),
                     style: const TextStyle(
                       fontSize: 12,
@@ -136,7 +137,7 @@ class _OrdersList extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 'Comprador: ${order.buyerName.isEmpty ? order.buyerId : order.buyerName}',
                 style: const TextStyle(fontSize: 14),
               ),
@@ -144,7 +145,7 @@ class _OrdersList extends StatelessWidget {
               ...order.items.map(
                 (item) => Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Text(
+                  child: TrText(
                     '${item.productName} × ${item.quantity}',
                     style: const TextStyle(
                       fontSize: 13,
@@ -157,7 +158,7 @@ class _OrdersList extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  TrText(
                     order.formattedGrandTotal,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w700,
@@ -177,7 +178,10 @@ class _OrdersList extends StatelessWidget {
   Widget _buildActionButton(BuildContext context, Order order) {
     switch (order.status) {
       case OrderStatus.pending:
-        return const Text('Aguarda pagamento', style: TextStyle(fontSize: 12));
+        return const TrText(
+          'Aguarda pagamento',
+          style: TextStyle(fontSize: 12),
+        );
       case OrderStatus.confirmed:
       case OrderStatus.preparing:
         return Wrap(
@@ -190,7 +194,7 @@ class _OrdersList extends StatelessWidget {
                 OrderStatus.cancelled,
                 'Cancelado',
               ),
-              child: const Text('Cancelar'),
+              child: const TrText('Cancelar'),
             ),
             ElevatedButton(
               onPressed: () => _updateStatus(
@@ -199,12 +203,12 @@ class _OrdersList extends StatelessWidget {
                 OrderStatus.inTransit,
                 'Enviado',
               ),
-              child: const Text('Marcar Enviado'),
+              child: const TrText('Marcar Enviado'),
             ),
           ],
         );
       case OrderStatus.inTransit:
-        return const Text(
+        return const TrText(
           'Aguarda confirmação do comprador',
           style: TextStyle(fontSize: 12),
         );
@@ -215,7 +219,7 @@ class _OrdersList extends StatelessWidget {
             color: AppColors.success.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Text(
+          child: const TrText(
             'Concluído',
             style: TextStyle(
               fontSize: 12,
@@ -231,7 +235,7 @@ class _OrdersList extends StatelessWidget {
             color: AppColors.error.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Text(
+          child: const TrText(
             'Cancelado',
             style: TextStyle(
               fontSize: 12,
@@ -259,7 +263,7 @@ class _OrdersList extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Pedido actualizado: ${status.label}'),
+            content: TrText('Pedido actualizado: ${status.label}'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -267,7 +271,10 @@ class _OrdersList extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+            content: TrText('Erro: $e'),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     }

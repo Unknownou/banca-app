@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,7 +53,7 @@ class KycPendingScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 32),
-        Text(
+        TrText(
           'A sua conta está em análise',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
@@ -62,7 +63,7 @@ class KycPendingScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text(
+        TrText(
           'A equipa BANCA está a verificar os seus documentos. '
           'Este processo pode demorar até 48 horas.',
           textAlign: TextAlign.center,
@@ -119,7 +120,7 @@ class KycPendingScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 32),
-        Text(
+        TrText(
           'Verificação não aprovada',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
@@ -129,7 +130,7 @@ class KycPendingScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text(
+        TrText(
           'Infelizmente, a sua verificação não foi aprovada. '
           'Mas não se preocupe — pode corrigir e reenviar.',
           textAlign: TextAlign.center,
@@ -155,7 +156,7 @@ class KycPendingScreen extends ConsumerWidget {
                 children: [
                   const Icon(Icons.info_outline, color: Colors.red, size: 20),
                   const SizedBox(width: 8),
-                  Text(
+                  TrText(
                     'Motivo da rejeição',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
@@ -166,7 +167,7 @@ class KycPendingScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
+              TrText(
                 reason,
                 style: GoogleFonts.inter(
                   fontSize: 14,
@@ -194,7 +195,7 @@ class KycPendingScreen extends ConsumerWidget {
             child: ElevatedButton.icon(
               onPressed: () => context.go('/register-seller'),
               icon: const Icon(Icons.refresh),
-              label: const Text('Reenviar Documentos'),
+              label: const TrText('Reenviar Documentos'),
             ),
           ),
         const SizedBox(height: 12),
@@ -205,7 +206,7 @@ class KycPendingScreen extends ConsumerWidget {
               await ref.read(authProvider.notifier).logout();
               if (context.mounted) context.go('/');
             },
-            child: const Text('Sair da conta'),
+            child: const TrText('Sair da conta'),
           ),
         ),
       ],
@@ -249,7 +250,7 @@ class _InfoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TrText(
                   title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
@@ -257,7 +258,7 @@ class _InfoCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                TrText(
                   description,
                   style: TextStyle(
                     fontSize: 12,

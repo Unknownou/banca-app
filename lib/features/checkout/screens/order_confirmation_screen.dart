@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +28,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   child: const Icon(Icons.check, size: 56, color: Colors.white),
                 ),
                 const SizedBox(height: 28),
-                Text(
+                TrText(
                   'Pedido Confirmado!',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 24,
@@ -37,7 +38,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
+                TrText(
                   'Pedido #BANCA12346',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
@@ -46,7 +47,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                const TrText(
                   'O seu pedido foi criado com sucesso.\nReceberá notificações sobre o estado da entrega.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -60,7 +61,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () => context.push('/order/o1'),
-                    child: const Text('Acompanhar Pedido'),
+                    child: const TrText('Acompanhar Pedido'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -68,7 +69,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () => context.go('/'),
-                    child: const Text('Continuar Comprando'),
+                    child: const TrText('Continuar Comprando'),
                   ),
                 ),
               ],

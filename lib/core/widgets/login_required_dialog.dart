@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,21 +32,21 @@ class LoginRequiredDialog extends StatelessWidget {
         children: [
           Icon(Icons.lock_outline, color: AppColors.primary),
           SizedBox(width: 8),
-          Text('Conta necessária'),
+          TrText('Conta necessária'),
         ],
       ),
-      content: Text(message),
+      content: TrText(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancelar'),
+          child: const TrText('Cancelar'),
         ),
         FilledButton(
           onPressed: () {
             Navigator.of(context).pop(true);
             context.go('/login');
           },
-          child: const Text('Entrar'),
+          child: const TrText('Entrar'),
         ),
       ],
     );
