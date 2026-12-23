@@ -4,202 +4,152 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
 
-enum _StatsPeriod { days7, days30, days90, all }
-
 class SellerStatsScreen extends ConsumerStatefulWidget {
   const SellerStatsScreen({super.key});
-
   @override
   ConsumerState<SellerStatsScreen> createState() => _SellerStatsScreenState();
 }
 
 class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
-  _StatsPeriod _period = _StatsPeriod.days30;
+  int _days = 30;
 
-  String get _periodLabel => switch (_period) {
-    _StatsPeriod.days7 => '7 dias',
-    _StatsPeriod.days30 => '30 dias',
-    _StatsPeriod.days90 => '90 dias',
-    _StatsPeriod.all => 'Todo o período',
-  };
-
-  DateTime? get _startDate {
-    final now = DateTime.now();
-    return switch (_period) {
-      _StatsPeriod.days7 => DateTime(now.year, now.month, now.day).subtract(const Duration(days: 6)),
-      _StatsPeriod.days30 => DateTime(now.year, now.month, now.day).subtract(const Duration(days: 29)),
-      _StatsPeriod.days90 => DateTime(now.year, now.month, now.day).subtract(const Duration(days: 89)),
-      _StatsPeriod.all => null,
-    };
+  String _money(dynamic value) {
+    final n = (value as num?)?.toDouble() ?? 0;
+    return formatMt(n);
   }
 
   @override
   Widget build(BuildContext context) {
-    final ordersAsync = ref.watch(sellerOrdersProvider);
     final user = ref.watch(authProvider).user;
-
+    final analytics = ref.watch(sellerAnalyticsProvider(_days));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Estatísticas da loja'),
         actions: [
-          IconButton(
-            tooltip: 'Actualizar',
-            onPressed: () => ref.invalidate(sellerOrdersProvider),
-            icon: const Icon(Icons.refresh),
-          ),
+          IconButton(tooltip: 'Actualizar', onPressed: () => ref.invalidate(sellerAnalyticsProvider(_days)), icon: const Icon(Icons.refresh)),
+          IconButton(tooltip: 'Copiar relatório', onPressed: () => analytics.whenData(_copyReport), icon: const Icon(Icons.file_download_outlined)),
         ],
       ),
-      body: ordersAsync.when(
+      body: analytics.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _ErrorState(message: e.toString(), onRetry: () => ref.invalidate(sellerOrdersProvider)),
-        data: (allOrders) {
-          final sellerId = user?.id;
-          final sellerOrders = allOrders.where((o) => o.items.any((i) => i.sellerId == sellerId)).toList();
-          final start = _startDate;
-          final orders = sellerOrders.where((o) => start == null || !o.createdAt.isBefore(start)).toList();
-          final revenueOrders = orders.where((o) => o.status != OrderStatus.cancelled).toList();
-          final revenue = revenueOrders.fold<double>(0, (sum, o) => sum + _sellerSubtotal(o, sellerId));
-          final delivered = orders.where((o) => o.status == OrderStatus.delivered).length;
-          final cancelled = orders.where((o) => o.status == OrderStatus.cancelled).length;
-          final pending = orders.where((o) => o.status == OrderStatus.pending).length;
-          final units = revenueOrders.fold<int>(0, (sum, o) => sum + _sellerItems(o, sellerId).fold<int>(0, (s, i) => s + i.quantity));
-          final average = revenueOrders.isEmpty ? 0.0 : revenue / revenueOrders.length;
-          final completion = orders.isEmpty ? 0.0 : delivered * 100 / orders.length;
-          final products = _productStats(revenueOrders, sellerId);
-          final previousStart = start?.subtract(Duration(days: switch (_period) {
-            _StatsPeriod.days7 => 7, _StatsPeriod.days30 => 30, _StatsPeriod.days90 => 90, _StatsPeriod.all => 0,
-          }));
-          final previousOrders = previousStart == null ? <Order>[] : sellerOrders.where((o) => !o.createdAt.isBefore(previousStart) && o.createdAt.isBefore(start!)).toList();
-          final previousRevenue = previousOrders.where((o) => o.status != OrderStatus.cancelled).fold<double>(0, (s, o) => s + _sellerSubtotal(o, sellerId));
-          final growth = previousRevenue == 0 ? null : ((revenue - previousRevenue) / previousRevenue) * 100;
-
+        error: (e, _) => _ErrorState(message: e.toString(), onRetry: () => ref.invalidate(sellerAnalyticsProvider(_days))),
+        data: (data) {
+          if (user == null || !user.isSeller) return const Center(child: Text('Apenas vendedores podem consultar estas estatísticas.'));
+          final daily = (data['daily_sales'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          final products = (data['top_products'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          final statuses = Map<String, dynamic>.from(data['status_breakdown'] as Map? ?? const {});
+          final inventory = Map<String, dynamic>.from(data['inventory'] as Map? ?? const {});
+          final gross = (data['gross_sales'] as num?)?.toDouble() ?? 0;
+          final net = (data['seller_net'] as num?)?.toDouble() ?? 0;
+          final commission = (data['platform_commission'] as num?)?.toDouble() ?? 0;
+          final orders = (data['orders_total'] as num?)?.toInt() ?? 0;
+          final paid = (data['orders_paid'] as num?)?.toInt() ?? 0;
+          final cancelled = (data['orders_cancelled'] as num?)?.toInt() ?? 0;
+          final pending = (data['orders_pending'] as num?)?.toInt() ?? 0;
+          final units = (data['units_sold'] as num?)?.toInt() ?? 0;
+          final average = (data['average_order_value'] as num?)?.toDouble() ?? 0;
+          final delivery = (data['delivery_fees'] as num?)?.toDouble() ?? 0;
           return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(sellerOrdersProvider),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text('Desempenho da sua loja', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800))),
-                    IconButton(onPressed: () => _exportCsv(orders, sellerId), tooltip: 'Exportar relatório CSV', icon: const Icon(Icons.file_download_outlined)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _periodSelector(),
-                const SizedBox(height: 16),
-                Row(children: [
-                  Expanded(child: _KpiCard(label: 'Vendas', value: formatMt(revenue), icon: Icons.payments_outlined, foot: growth == null ? 'No período seleccionado' : '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}% vs. período anterior', positive: growth == null || growth >= 0)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _KpiCard(label: 'Encomendas', value: '${orders.length}', icon: Icons.shopping_bag_outlined, foot: '$pending pendentes')),
-                ]),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Expanded(child: _KpiCard(label: 'Ticket médio', value: formatMt(average), icon: Icons.receipt_long_outlined, foot: 'Por encomenda não cancelada')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _KpiCard(label: 'Unidades vendidas', value: '$units', icon: Icons.inventory_2_outlined, foot: '$delivered entregues')),
-                ]),
-                const SizedBox(height: 22),
-                _SectionTitle(title: 'Evolução das vendas', subtitle: 'Valor dos produtos por dia · MZN'),
-                const SizedBox(height: 12),
-                _SalesChart(orders: revenueOrders, sellerId: sellerId),
-                const SizedBox(height: 22),
-                _SectionTitle(title: 'Estado das encomendas', subtitle: 'Distribuição no período seleccionado'),
-                const SizedBox(height: 12),
-                _StatusBreakdown(orders: orders),
-                const SizedBox(height: 22),
-                _SectionTitle(title: 'Produtos mais vendidos', subtitle: 'Ordenados pelo valor gerado'),
-                const SizedBox(height: 12),
-                if (products.isEmpty)
-                  const _EmptyPanel(message: 'Ainda não existem vendas neste período.')
-                else
-                  ...products.take(5).toList().asMap().entries.map((entry) => _TopProduct(rank: entry.key + 1, product: entry.value)),
-                const SizedBox(height: 22),
-                _SectionTitle(title: 'Resumo operacional'),
-                const SizedBox(height: 10),
-                _SummaryRow(label: 'Taxa de entrega', value: '${completion.toStringAsFixed(1)}%'),
-                _SummaryRow(label: 'Encomendas canceladas', value: '$cancelled'),
-                _SummaryRow(label: 'Encomendas pendentes', value: '$pending'),
-                _SummaryRow(label: 'Encomendas concluídas', value: '$delivered'),
-                const SizedBox(height: 12),
-                Text('Os valores apresentados referem-se apenas aos produtos desta loja. Taxas de entrega e comissões da plataforma não são contabilizadas como receita do vendedor.', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textHint, height: 1.5)),
-              ],
-            ),
+            onRefresh: () async => ref.invalidate(sellerAnalyticsProvider(_days)),
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+              Text('Desempenho da sua loja', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              _periodPicker(),
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(child: _Metric(label: 'Vendas brutas', value: _money(gross), icon: Icons.trending_up)),
+                const SizedBox(width: 10),
+                Expanded(child: _Metric(label: 'Receita estimada', value: _money(net), icon: Icons.account_balance_wallet_outlined)),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _Metric(label: 'Encomendas', value: '$orders', icon: Icons.shopping_bag_outlined, note: '$pending pendentes')),
+                const SizedBox(width: 10),
+                Expanded(child: _Metric(label: 'Ticket médio', value: _money(average), icon: Icons.receipt_long_outlined)),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _Metric(label: 'Unidades vendidas', value: '$units', icon: Icons.inventory_2_outlined)),
+                const SizedBox(width: 10),
+                Expanded(child: _Metric(label: 'Concluídas / pagas', value: '$paid', icon: Icons.check_circle_outline, note: '$cancelled canceladas')),
+              ]),
+              const SizedBox(height: 22),
+              const _Heading('Evolução das vendas', 'Valores confirmados por dia · MZN'),
+              const SizedBox(height: 12),
+              _DailyChart(items: daily),
+              const SizedBox(height: 22),
+              const _Heading('Estado das encomendas', 'Distribuição no período seleccionado'),
+              const SizedBox(height: 12),
+              _StatusPanel(counts: statuses),
+              const SizedBox(height: 22),
+              const _Heading('Produtos mais vendidos', 'Até 10 produtos por receita gerada'),
+              const SizedBox(height: 12),
+              if (products.isEmpty) const _Empty('Ainda não existem vendas confirmadas neste período.')
+              else ...products.asMap().entries.map((e) => _ProductRow(rank: e.key + 1, item: e.value)),
+              const SizedBox(height: 22),
+              const _Heading('Resumo financeiro e stock'),
+              const SizedBox(height: 10),
+              _Summary('Valor destinado à plataforma (comissão)', _money(commission)),
+              _Summary('Taxas de entrega cobradas', _money(delivery)),
+              _Summary('Produtos activos', '${inventory['active_products'] ?? 0} / ${inventory['total_products'] ?? 0}'),
+              _Summary('Produtos com stock baixo (≤ 5)', '${inventory['low_stock_products'] ?? 0}'),
+              _Summary('Unidades actualmente em stock', '${inventory['stock_units'] ?? 0}'),
+              const SizedBox(height: 12),
+              const Text('As vendas brutas correspondem ao subtotal dos produtos em encomendas pagas, enviadas ou entregues. A receita estimada é o valor líquido do vendedor após comissão da plataforma. Taxas de entrega são apresentadas separadamente. Dados consultados directamente no Supabase e limitados à sua conta.', style: TextStyle(fontSize: 11, color: AppColors.textHint, height: 1.5)),
+            ]),
           );
         },
       ),
     );
   }
 
-  Widget _periodSelector() => Container(
+  Widget _periodPicker() => Container(
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
-    child: Row(children: _StatsPeriod.values.map((p) {
-      final selected = p == _period;
-      final label = switch (p) { _StatsPeriod.days7 => '7 dias', _StatsPeriod.days30 => '30 dias', _StatsPeriod.days90 => '90 dias', _StatsPeriod.all => 'Tudo' };
-      return Expanded(child: GestureDetector(
-        onTap: () => setState(() => _period = p),
-        child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.symmetric(vertical: 10), decoration: BoxDecoration(color: selected ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(9)),
-          child: Text(label, textAlign: TextAlign.center, style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: selected ? Colors.white : AppColors.textSecondary))),
-      ));
-    }).toList()),
+    child: Row(children: [7, 30, 90, 365].map((d) => Expanded(child: GestureDetector(
+      onTap: () => setState(() => _days = d),
+      child: Container(padding: const EdgeInsets.symmetric(vertical: 10), decoration: BoxDecoration(color: _days == d ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(9)), child: Text(d == 365 ? '1 ano' : '$d dias', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _days == d ? Colors.white : AppColors.textSecondary))),
+    ))).toList()),
   );
 
-  List<OrderItem> _sellerItems(Order order, String? sellerId) => order.items.where((i) => i.sellerId == sellerId).toList();
-  double _sellerSubtotal(Order order, String? sellerId) => _sellerItems(order, sellerId).fold<double>(0, (s, i) => s + i.totalPrice);
-
-  List<({String id, String name, int units, double revenue})> _productStats(List<Order> orders, String? sellerId) {
-    final map = <String, ({String id, String name, int units, double revenue})>{};
-    for (final order in orders) {
-      for (final item in _sellerItems(order, sellerId)) {
-        final old = map[item.productId];
-        map[item.productId] = (id: item.productId, name: item.productName, units: (old?.units ?? 0) + item.quantity, revenue: (old?.revenue ?? 0) + item.totalPrice);
-      }
-    }
-    return map.values.toList()..sort((a, b) => b.revenue.compareTo(a.revenue));
-  }
-
-  Future<void> _exportCsv(List<Order> orders, String? sellerId) async {
-    String cell(Object value) => '"${value.toString().replaceAll('"', '""')}"';
-    final rows = <String>['Encomenda,Data,Estado,Produto,Quantidade,Valor (MZN),Pagamento'];
-    for (final order in orders) {
-      for (final item in _sellerItems(order, sellerId)) {
-        rows.add([order.orderNumber, DateFormat('yyyy-MM-dd').format(order.createdAt), order.status.label, item.productName, item.quantity, item.totalPrice.toStringAsFixed(2), order.paymentMethod].map(cell).join(','));
-      }
-    }
-    await Clipboard.setData(ClipboardData(text: rows.join('\n')));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Relatório CSV copiado. Cole-o no Excel ou Google Sheets.')));
+  Future<void> _copyReport(Map<String, dynamic> data) async {
+    final lines = <String>[
+      'Indicador,Valor',
+      'Período (dias),${data['period_days'] ?? _days}',
+      'Vendas brutas (MZN),${data['gross_sales'] ?? 0}',
+      'Receita líquida vendedor (MZN),${data['seller_net'] ?? 0}',
+      'Comissões (MZN),${data['platform_commission'] ?? 0}',
+      'Encomendas,${data['orders_total'] ?? 0}',
+      'Unidades vendidas,${data['units_sold'] ?? 0}',
+    ];
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Resumo copiado para a área de transferência.')));
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  final String label, value, foot;
+class _Metric extends StatelessWidget {
+  final String label, value;
   final IconData icon;
-  final bool positive;
-  const _KpiCard({required this.label, required this.value, required this.icon, this.foot = '', this.positive = true});
+  final String? note;
+  const _Metric({required this.label, required this.value, required this.icon, this.note});
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .035), blurRadius: 9, offset: const Offset(0, 3))]),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: AppColors.primary, size: 21), const SizedBox(height: 10),
-      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 19, fontWeight: FontWeight.w800))),
-      const SizedBox(height: 3), Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-      if (foot.isNotEmpty) ...[const SizedBox(height: 7), Text(foot, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9, color: positive ? AppColors.textHint : Colors.red, fontWeight: FontWeight.w600))],
-    ]),
-  );
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .035), blurRadius: 8)]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Icon(icon, color: AppColors.primary, size: 21), const SizedBox(height: 9),
+    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800))),
+    const SizedBox(height: 3), Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+    if (note != null) Text(note!, style: const TextStyle(fontSize: 10, color: AppColors.textHint)),
+  ]));
 }
 
-class _SectionTitle extends StatelessWidget {
+class _Heading extends StatelessWidget {
   final String title;
   final String? subtitle;
-  const _SectionTitle({required this.title, this.subtitle});
+  const _Heading(this.title, [this.subtitle]);
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text(title, style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w800)),
@@ -207,92 +157,82 @@ class _SectionTitle extends StatelessWidget {
   ]);
 }
 
-class _SalesChart extends StatelessWidget {
-  final List<Order> orders;
-  final String? sellerId;
-  const _SalesChart({required this.orders, required this.sellerId});
+class _DailyChart extends StatelessWidget {
+  final List<Map<String, dynamic>> items;
+  const _DailyChart({required this.items});
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final days = List.generate(7, (i) => DateTime(now.year, now.month, now.day).subtract(Duration(days: 6 - i)));
-    final values = days.map((d) => orders.where((o) => o.createdAt.year == d.year && o.createdAt.month == d.month && o.createdAt.day == d.day).fold<double>(0, (s, o) => s + o.items.where((i) => i.sellerId == sellerId).fold<double>(0, (v, i) => v + i.totalPrice))).toList();
-    final maxValue = values.fold<double>(0, (a, b) => a > b ? a : b);
-    return Container(
-      height: 190, padding: const EdgeInsets.fromLTRB(12, 16, 12, 10),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.spaceAround, children: List.generate(7, (i) {
-        final ratio = maxValue == 0 ? 0.0 : values[i] / maxValue;
-        return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-          Text(values[i] == 0 ? '—' : NumberFormat.compact().format(values[i]), style: const TextStyle(fontSize: 9, color: AppColors.textSecondary)),
-          const SizedBox(height: 5),
-          Container(height: 105 * (ratio == 0 ? .025 : ratio), width: 18, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .45 + .55 * ratio), borderRadius: BorderRadius.circular(5))),
-          const SizedBox(height: 7),
-          Text(DateFormat('E', 'pt').format(days[i]), style: const TextStyle(fontSize: 9, color: AppColors.textHint)),
-        ]));
-      })),
-    );
+    final max = items.fold<double>(0, (m, e) => (e['gross_sales'] as num?)?.toDouble().clamp(0, double.infinity).toDouble().clamp(m, double.infinity) ?? m);
+    return Container(height: 185, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)), child: items.isEmpty ? const _Empty('Sem vendas neste período.') : Row(crossAxisAlignment: CrossAxisAlignment.end, children: items.map((e) {
+      final amount = (e['gross_sales'] as num?)?.toDouble() ?? 0;
+      final date = DateTime.tryParse(e['day']?.toString() ?? '');
+      final ratio = max <= 0 ? 0.0 : amount / max;
+      return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+        Text(amount == 0 ? '—' : NumberFormat.compact().format(amount), style: const TextStyle(fontSize: 8, color: AppColors.textSecondary)),
+        const SizedBox(height: 5),
+        Container(height: 105 * (ratio == 0 ? .025 : ratio), width: 18, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .4 + .6 * ratio), borderRadius: BorderRadius.circular(5))),
+        const SizedBox(height: 6),
+        Text(date == null ? '' : DateFormat('dd/MM').format(date), style: const TextStyle(fontSize: 8, color: AppColors.textHint)),
+      ])));
+    }).toList()));
   }
 }
 
-class _StatusBreakdown extends StatelessWidget {
-  final List<Order> orders;
-  const _StatusBreakdown({required this.orders});
+class _StatusPanel extends StatelessWidget {
+  final Map<String, dynamic> counts;
+  const _StatusPanel({required this.counts});
   @override
   Widget build(BuildContext context) {
-    final statuses = [
-      (OrderStatus.pending, 'Pendente', const Color(0xFFF59E0B)),
-      (OrderStatus.confirmed, 'Confirmado', const Color(0xFF3B82F6)),
-      (OrderStatus.preparing, 'Preparação', const Color(0xFF8B5CF6)),
-      (OrderStatus.inTransit, 'Em trânsito', const Color(0xFF06B6D4)),
-      (OrderStatus.delivered, 'Entregue', const Color(0xFF10B981)),
-      (OrderStatus.cancelled, 'Cancelado', const Color(0xFFEF4444)),
+    const statuses = [
+      ('pending_payment', 'A aguardar pagamento', Color(0xFFF59E0B)),
+      ('payment_failed', 'Pagamento falhado', Color(0xFFEF4444)),
+      ('paid', 'Pago', Color(0xFF3B82F6)),
+      ('shipped', 'Enviado', Color(0xFF8B5CF6)),
+      ('delivered', 'Entregue', Color(0xFF10B981)),
+      ('cancelled', 'Cancelado', Color(0xFFEF4444)),
     ];
-    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)), child: Column(children: statuses.map((s) {
-      final count = orders.where((o) => o.status == s.$1).length;
-      final ratio = orders.isEmpty ? 0.0 : count / orders.length;
+    final total = counts.values.fold<int>(0, (s, v) => s + (v as num).toInt());
+    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)), child: Column(children: statuses.map((s) {
+      final count = (counts[s.$1] as num?)?.toInt() ?? 0;
       return Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(children: [
-        SizedBox(width: 92, child: Text(s.$2, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
-        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: ratio, minHeight: 8, backgroundColor: Colors.black.withValues(alpha: .05), color: s.$3))),
-        const SizedBox(width: 10), SizedBox(width: 25, child: Text('$count', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+        SizedBox(width: 125, child: Text(s.$2, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary))),
+        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(value: total == 0 ? 0 : count / total, minHeight: 8, color: s.$3, backgroundColor: Colors.black.withValues(alpha: .05)))),
+        SizedBox(width: 30, child: Text('$count', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
       ]));
     }).toList()));
   }
 }
 
-class _TopProduct extends StatelessWidget {
+class _ProductRow extends StatelessWidget {
   final int rank;
-  final ({String id, String name, int units, double revenue}) product;
-  const _TopProduct({required this.rank, required this.product});
+  final Map<String, dynamic> item;
+  const _ProductRow({required this.rank, required this.item});
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(13),
-    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
-    child: Row(children: [
-      CircleAvatar(radius: 15, backgroundColor: AppColors.primarySurface, child: Text('$rank', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800))),
-      const SizedBox(width: 11), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        Text('${product.units} unidade(s) vendida(s)', style: const TextStyle(fontSize: 10, color: AppColors.textHint)),
-      ])),
-      Text(formatMt(product.revenue), style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
-    ]),
-  );
-}
-
-class _SummaryRow extends StatelessWidget {
-  final String label, value;
-  const _SummaryRow({required this.label, required this.value});
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
-    Expanded(child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
-    Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+  Widget build(BuildContext context) => Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)), child: Row(children: [
+    CircleAvatar(radius: 15, backgroundColor: AppColors.primarySurface, child: Text('$rank', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800))),
+    const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(item['name']?.toString() ?? 'Produto', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+      Text('${item['units'] ?? 0} unidade(s)', style: const TextStyle(fontSize: 10, color: AppColors.textHint)),
+    ])),
+    Text(formatMt((item['gross_revenue'] as num?)?.toDouble() ?? 0), style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w800)),
   ]));
 }
 
-class _EmptyPanel extends StatelessWidget {
-  final String message;
-  const _EmptyPanel({required this.message});
+class _Summary extends StatelessWidget {
+  final String label, value;
+  const _Summary(this.label, this.value);
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)), child: Center(child: Text(message, style: const TextStyle(fontSize: 12, color: AppColors.textHint))));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
+    Expanded(child: Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+    Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+  ]));
+}
+
+class _Empty extends StatelessWidget {
+  final String text;
+  const _Empty(this.text);
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.all(20), child: Center(child: Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.textHint))));
 }
 
 class _ErrorState extends StatelessWidget {
