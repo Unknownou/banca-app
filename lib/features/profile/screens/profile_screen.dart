@@ -169,16 +169,21 @@ class ProfileScreen extends ConsumerWidget {
                   child: CircleAvatar(
                     radius: 32,
                     backgroundColor: Colors.white.withValues(alpha: 0.2),
-                    child: TrText(
-                      (user != null && user.name.isNotEmpty)
-                          ? user.name.initials
-                          : 'U',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
+                    backgroundImage: user?.avatarUrl != null
+                        ? NetworkImage(user!.avatarUrl!)
+                        : null,
+                    child: user?.avatarUrl == null
+                        ? TrText(
+                            (user != null && user.name.isNotEmpty)
+                                ? user.name.initials
+                                : 'U',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          )
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 16),
