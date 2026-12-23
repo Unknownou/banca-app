@@ -22,7 +22,7 @@ class Seller {
     this.totalOrdersToday = 0,
     this.salesGrowthPercent = 0,
     this.ordersGrowthPercent = 0,
-    this.commissionRate = 0.15,
+    this.commissionRate = 0.12,
     this.balance = 0,
     required this.createdAt,
   });
@@ -39,7 +39,7 @@ class Seller {
           (json['sales_growth_percent'] as num?)?.toDouble() ?? 0,
       ordersGrowthPercent:
           (json['orders_growth_percent'] as num?)?.toDouble() ?? 0,
-      commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0.15,
+      commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0.12,
       balance: (json['balance'] as num?)?.toDouble() ?? 0,
       createdAt: DateTime.parse(json['created_at'] as String),
     );

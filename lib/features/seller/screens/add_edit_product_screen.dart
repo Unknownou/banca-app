@@ -367,7 +367,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                     SizedBox(width: 8),
                     Expanded(
                       child: TrText(
-                        'A BANCA cobra 15% de comissão sobre cada venda',
+                        'A BANCA cobra 12% de comissão sobre cada venda',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.primary,

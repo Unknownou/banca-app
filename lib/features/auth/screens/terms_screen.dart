@@ -55,7 +55,7 @@ class TermsScreen extends StatelessWidget {
             ),
             _buildSection(
               '5. Comissões e Taxas',
-              '• A plataforma cobra 15% sobre o valor dos produtos de cada venda.\n'
+              '• A plataforma cobra 12% sobre o valor dos produtos de cada venda.\n'
                   '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.\n'
                   '• A taxa de entrega é do estafeta, menos a percentagem da plataforma.\n'
                   '• As comissões são deduzidas automaticamente quando a venda é concluída.',

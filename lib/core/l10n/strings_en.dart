@@ -50,7 +50,7 @@ const englishStrings = <String, String>{
   'Cidade': 'City',
   'Comece a vender adicionando\no seu primeiro produto':
       'Start selling by adding\nyour first product',
-  'Comissão (15%)': 'Commission (15%)',
+  'Comissão (12%)': 'Commission (12%)',
   'Comissão BANCA': 'BANCA commission',
   'Comprador': 'Buyer',
   'Comprar': 'Buy',
@@ -578,8 +578,8 @@ const englishStrings = <String, String>{
   'Verificacao KYC': 'Identity check',
   'Documentos necessarios para vender no BANCA':
       'Documents needed to sell on BANCA',
-  'Comissao da plataforma: 15% sobre cada venda (12% BANCA + 3% Paysuite).':
-      'Platform commission: 15% of each sale (12% BANCA + 3% Paysuite).',
+  'Comissao da BANCA: 12% sobre cada venda. A PaySuite cobra 3% nos depositos.':
+      'BANCA commission: 12% of each sale. PaySuite charges 3% on deposits.',
   'Numero do BI': 'ID number',
   'Fotos obrigatorias': 'Required photos',
   'Dados da Loja': 'Store Details',
@@ -612,8 +612,8 @@ const englishStrings = <String, String>{
   '• O saldo na carteira não gera juros.':
       '• The wallet balance earns no interest.',
   '5. Comissões e Taxas': '5. Commissions and Fees',
-  '• A plataforma cobra 15% sobre o valor dos produtos de cada venda.':
-      '• The platform charges 15% of the product value of each sale.',
+  '• A plataforma cobra 12% sobre o valor dos produtos de cada venda.':
+      '• The platform charges 12% of the product value of each sale.',
   '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.': '• For home delivery the buyer also pays the delivery fee, shown before purchase.',
   '• A taxa de entrega é do estafeta, menos a percentagem da plataforma.':
       '• The delivery fee goes to the courier, less the platform percentage.',
@@ -842,8 +842,8 @@ const englishStrings = <String, String>{
   'Fotos do Produto': 'Product photos',
   'Ex: Ténis Esportivos Nike': 'E.g.: Nike sports sneakers',
   'Indique o peso em kg': 'Enter the weight in kg',
-  'A BANCA cobra 15% de comissão sobre cada venda':
-      'BANCA takes a 15% commission on each sale',
+  'A BANCA cobra 12% de comissão sobre cada venda':
+      'BANCA takes a 12% commission on each sale',
   'Publicar Produto': 'Publish product',
   'Formatos disponíveis': 'Available formats',
   'Os meus pedidos': 'My requests',
