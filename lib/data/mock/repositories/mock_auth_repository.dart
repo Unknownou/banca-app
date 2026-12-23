@@ -70,6 +70,16 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<String> uploadAvatar({
+    required String filePath,
+    required String contentType,
+    required String extension,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    return filePath;
+  }
+
+  @override
   Future<void> submitKyc({
     required String nuit,
     required String biNumber,
