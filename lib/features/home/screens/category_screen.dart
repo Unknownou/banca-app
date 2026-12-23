@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../../../core/widgets/category_chip.dart';
+import '../../../core/widgets/category_strip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
@@ -58,34 +58,24 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       appBar: AppBar(title: const Text('Categorias')),
       body: Column(
         children: [
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              scrollDirection: Axis.horizontal,
-              itemCount: appCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final cat = appCategories[index];
-                return CategoryChip(
-                  category: cat,
-                  isSelected: cat.id == _selectedCategoryId,
-                  onTap: () {
-                    setState(() {
-                      _selectedCategoryId = _selectedCategoryId == cat.id
-                          ? null
-                          : cat.id;
-                    });
-                  },
-                );
-              },
-            ),
+          const SizedBox(height: AppSpacing.md),
+          CategoryStrip(
+            categories: appCategories,
+            selectedId: _selectedCategoryId,
+            onSelected: (cat) {
+              setState(() {
+                _selectedCategoryId = _selectedCategoryId == cat.id
+                    ? null
+                    : cat.id;
+              });
+            },
           ),
+          const SizedBox(height: AppSpacing.md),
           const Divider(height: 1),
           Expanded(
             child: produtosAsync.when(
               loading: () => const Padding(
-                padding: EdgeInsets.all(16),
+                padding: AppSpacing.card,
                 child: ProductGridShimmer(count: 2),
               ),
               error: (e, _) => EmptyState(
@@ -103,24 +93,19 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 return Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.gutter,
+                        AppSpacing.lg,
+                        AppSpacing.gutter,
+                        AppSpacing.sm,
+                      ),
                       child: Row(
                         children: [
-                          Text(
-                            _headerTitle,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
+                          Text(_headerTitle, style: AppText.title),
+                          const SizedBox(width: AppSpacing.sm),
                           Text(
                             '(${filteredProducts.length})',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
-                            ),
+                            style: AppText.bodyMuted,
                           ),
                         ],
                       ),
@@ -134,7 +119,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                   'Nenhum produto encontrado\nnesta categoria',
                             )
                           : GridView.builder(
-                              padding: const EdgeInsets.all(16),
+                              padding: AppSpacing.card,
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount:
@@ -142,8 +127,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                         ? 3
                                         : 2,
                                     childAspectRatio: 0.62,
-                                    crossAxisSpacing: 12,
-                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: AppSpacing.md,
+                                    mainAxisSpacing: AppSpacing.md,
                                   ),
                               itemCount: filteredProducts.length,
                               itemBuilder: (context, index) {

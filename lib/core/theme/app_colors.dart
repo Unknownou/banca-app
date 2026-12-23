@@ -17,7 +17,10 @@ class AppColors {
 
   static const Color textPrimary = Color(0xFF172B4D);
   static const Color textSecondary = Color(0xFF64748B);
-  static const Color textHint = Color(0xFF9CA3AF);
+  /// Marcadores de posição, ícones e estados desactivados. 3,9:1 sobre branco.
+  /// Não serve para texto de leitura: para isso, [textSecondary] (4,8:1). O
+  /// valor anterior, 0xFF9CA3AF, tinha 2,5:1 e falhava até o mínimo para ícones.
+  static const Color textHint = Color(0xFF758195);
 
   static const Color error = Color(0xFFDC2626);
   static const Color success = Color(0xFF16A34A);

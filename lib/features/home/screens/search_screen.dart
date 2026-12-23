@@ -7,6 +7,7 @@ import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/search_history_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
@@ -54,7 +55,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -244,25 +245,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ref.read(searchHistoryProvider.notifier).addSearch(query.trim());
             }
           },
-          decoration: const InputDecoration(
+          textInputAction: TextInputAction.search,
+          style: AppText.body,
+          // O campo usa a caixa do tema (fundo, cantos, contorno). Antes
+          // tinha todos os contornos desligados e flutuava na barra, sem
+          // nada que dissesse onde escrever.
+          decoration: InputDecoration(
             hintText: 'Pesquisar produtos...',
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
+            isDense: true,
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _searchController.text.isNotEmpty
+                ? IconButton(
+                    tooltip: 'Limpar',
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.clear),
+                  )
+                : null,
           ),
         ),
         actions: [
-          if (_searchController.text.isNotEmpty)
-            IconButton(
-              onPressed: () {
-                _searchController.clear();
-                setState(() {});
-              },
-              icon: const Icon(Icons.clear),
-            ),
           IconButton(
             onPressed: _showFilters,
+            tooltip: 'Filtros',
             icon: Badge(
               isLabelVisible:
                   _selectedCategoryId != null ||
@@ -276,49 +283,47 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                const Text(
-                  'Ordenar: ',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
+          if (_searchController.text.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Text('Ordenar: ', style: AppText.small),
+                  const SizedBox(width: AppSpacing.xs),
+                  DropdownButton<String>(
+                    value: _sortBy,
+                    underline: const SizedBox(),
+                    style: AppText.body,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'relevance',
+                        child: Text('Relevância'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_asc',
+                        child: Text('Preço: menor'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_desc',
+                        child: Text('Preço: maior'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'rating',
+                        child: Text('Avaliação'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'newest',
+                        child: Text('Mais recente'),
+                      ),
+                    ],
+                    onChanged: (v) => setState(() => _sortBy = v!),
                   ),
-                ),
-                const SizedBox(width: 4),
-                DropdownButton<String>(
-                  value: _sortBy,
-                  underline: const SizedBox(),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textPrimary,
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'relevance',
-                      child: Text('Relevância'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'price_asc',
-                      child: Text('Preço: menor'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'price_desc',
-                      child: Text('Preço: maior'),
-                    ),
-                    DropdownMenuItem(value: 'rating', child: Text('Avaliação')),
-                    DropdownMenuItem(
-                      value: 'newest',
-                      child: Text('Mais recente'),
-                    ),
-                  ],
-                  onChanged: (v) => setState(() => _sortBy = v!),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           if (_searchController.text.isEmpty)
             Expanded(
               child: _SearchHistory(
@@ -515,8 +520,8 @@ class _SuggestionChip extends StatelessWidget {
       label: Text(label),
       onPressed: onTap,
       backgroundColor: AppColors.primarySurface,
-      labelStyle: const TextStyle(color: AppColors.primary, fontSize: 13),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      labelStyle: AppText.label.copyWith(color: AppColors.primary),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
       side: BorderSide.none,
     );
   }

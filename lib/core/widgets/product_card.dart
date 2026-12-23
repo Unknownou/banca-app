@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/product.dart';
 import '../theme/app_colors.dart';
+import '../theme/design_tokens.dart';
 import 'price_tag.dart';
 import 'rating_stars.dart';
 
@@ -26,28 +26,17 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: AppRadius.lgAll,
       elevation: 0,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 2,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          borderRadius: AppRadius.lgAll,
+          boxShadow: AppShadows.card,
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: AppRadius.lgAll,
           splashColor: AppColors.primary.withValues(alpha: 0.08),
           highlightColor: AppColors.primary.withValues(alpha: 0.04),
           child: Column(
@@ -59,7 +48,7 @@ class ProductCard extends StatelessWidget {
                     tag: heroTag ?? 'product-image-${product.id}',
                     child: ClipRRect(
                       borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(18),
+                        top: Radius.circular(AppRadius.lg),
                       ),
                       child: AspectRatio(
                         aspectRatio: 1,
@@ -95,47 +84,49 @@ class ProductCard extends StatelessWidget {
                   ),
                   if (product.discountPercent != null)
                     Positioned(
-                      top: 8,
-                      left: 8,
+                      top: AppSpacing.sm,
+                      left: AppSpacing.sm,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.discount,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.smAll,
                         ),
                         child: Text(
                           '-${product.discountPercent}%',
-                          style: const TextStyle(
+                          style: AppText.smallStrong.copyWith(
                             color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ),
                   if (onAddToCart != null)
                     Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Material(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10),
-                        elevation: 2,
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            onAddToCart?.call();
-                          },
-                          borderRadius: BorderRadius.circular(10),
-                          child: const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Icon(
-                              Icons.add_shopping_cart,
-                              color: Colors.white,
-                              size: 20,
+                      bottom: AppSpacing.sm,
+                      right: AppSpacing.sm,
+                      child: Semantics(
+                        button: true,
+                        label: 'Adicionar ${product.name} ao carrinho',
+                        child: Material(
+                          color: AppColors.primary,
+                          borderRadius: AppRadius.mdAll,
+                          elevation: 2,
+                          child: InkWell(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              onAddToCart?.call();
+                            },
+                            borderRadius: AppRadius.mdAll,
+                            child: const Padding(
+                              padding: EdgeInsets.all(AppSpacing.md),
+                              child: Icon(
+                                Icons.add_shopping_cart,
+                                color: Colors.white,
+                                size: AppSizes.iconMd,
+                              ),
                             ),
                           ),
                         ),
@@ -145,10 +136,10 @@ class ProductCard extends StatelessWidget {
                     Positioned.fill(
                       child: ClipRRect(
                         borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(18),
+                          top: Radius.circular(AppRadius.lg),
                         ),
                         child: Container(
-                          color: Colors.black.withValues(alpha: 0.5),
+                          color: AppColors.textPrimary.withValues(alpha: 0.55),
                           child: const Center(
                             child: Text(
                               'ESGOTADO',
@@ -167,7 +158,7 @@ class ProductCard extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -175,14 +166,9 @@ class ProductCard extends StatelessWidget {
                         product.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                          height: 1.3,
-                        ),
+                        style: AppText.label.copyWith(height: 1.3),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.xs),
                       PriceTag(
                         price: product.price,
                         originalPrice: product.originalPrice,
@@ -191,7 +177,7 @@ class ProductCard extends StatelessWidget {
                       RatingStars(
                         rating: product.rating,
                         reviewCount: product.reviewCount,
-                        size: 12,
+                        size: AppFontSize.small,
                       ),
                     ],
                   ),

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/widgets/banca_logo.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/design_tokens.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -92,26 +92,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 40),
+                const SizedBox(height: AppSpacing.xxl),
                 Center(
                   child: Column(
                     children: [
                       const BancaLogoTile(size: 84, animate: true),
                       const SizedBox(height: 20),
-                      Text(
-                        'Bem-vindo ao BANCA',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
+                      Text('Bem-vindo ao BANCA', style: AppText.display),
                       const SizedBox(height: 8),
                       Text(
                         'Entre com o seu número e senha',
-                        style: GoogleFonts.inter(
-                          fontSize: 15,
+                        style: AppText.bodyLarge.copyWith(
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -125,9 +116,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: Validators.phone,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: InputDecoration(
-                    hintText: 'Número de telefone (84/85/82/83/86/87)',
-                    prefixIcon: const Icon(Icons.phone_outlined),
-                    prefixText: '+258 ',
+                    hintText: 'ex.: 84 123 4567',
+                    // O indicativo vai dentro do ícone do prefixo, sempre
+                    // visível. Com `prefixText`, o Flutter só o desenha com o
+                    // campo focado mas reserva o espaço sempre, e a dica
+                    // aparecia empurrada para a direita e truncada.
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.md,
+                        right: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.phone_outlined,
+                            size: AppSizes.iconMd,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            '+258',
+                            style: AppText.label.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Container(
+                            width: 1,
+                            height: AppSizes.iconMd,
+                            color: AppColors.border,
+                          ),
+                        ],
+                      ),
+                    ),
                     suffixIcon:
                         _detectedOperator != null &&
                             _detectedOperator!.operator_ !=

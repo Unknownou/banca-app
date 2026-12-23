@@ -9,6 +9,7 @@ import '../../../core/providers/cart_provider.dart';
 import '../widgets/checkout_review.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/empty_state.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -30,22 +31,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (cartItems.isEmpty && !_isCreatingOrder) {
       return Scaffold(
         appBar: AppBar(title: const Text('Checkout')),
-        body: const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.shopping_cart_outlined,
-                size: 64,
-                color: AppColors.textHint,
-              ),
-              SizedBox(height: 16),
-              Text(
-                'O seu carrinho está vazio',
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+        body: EmptyState(
+          icon: Icons.shopping_cart_outlined,
+          title: 'O teu carrinho está vazio',
+          subtitle: 'Explore os nossos produtos e adicione\nos que mais gostar ao carrinho',
+          actionLabel: 'Explorar Produtos',
+          onAction: () => context.go('/'),
         ),
       );
     }
