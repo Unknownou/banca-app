@@ -46,6 +46,7 @@ import '../../features/coupons/screens/coupons_screen.dart';
 import '../../features/reviews/screens/reviews_screen.dart';
 import '../../features/addresses/screens/addresses_screen.dart';
 import '../../features/wallet/screens/wallet_screen.dart';
+import '../../features/support/screens/support_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -93,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/addresses',
         '/notifications',
         '/coupons',
+        '/support',
       ];
 
       if (path == '/splash') return null;
@@ -115,6 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           const shared = [
             '/wallet',
             '/notifications',
+            '/support',
             '/terms',
             '/edit-profile',
             '/product/',
@@ -281,6 +284,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/wallet',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: '/support',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SupportScreen(),
       ),
       ShellRoute(
         navigatorKey: _sellerShellNavigatorKey,
