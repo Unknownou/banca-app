@@ -71,6 +71,16 @@ function KycDetailPage() {
       .eq("id", params.id)
       .single();
 
+    // the bucket is private: show each document through a short-lived link
+    if (data) {
+      const fields = ["bi_photo_front_url", "bi_photo_back_url", "selfie_url", "establishment_photo_url"] as const;
+      for (const field of fields) {
+        const path = data[field];
+        if (!path) continue;
+        const { data: signed } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 600);
+        data[field] = signed?.signedUrl ?? null;
+      }
+    }
     setKyc(data);
     setLoading(false);
   }
