@@ -83,7 +83,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   ImageProvider? _avatarProvider(User? user) {
     if (_selectedImage != null) return FileImage(File(_selectedImage!.path));
     final url = user?.avatarUrl;
-    if (url != null && url.isNotEmpty) return NetworkImage(url);
+    if (url != null && url.isNotEmpty) {
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        return NetworkImage(url);
+      }
+      return FileImage(File(url));
+    }
     return null;
   }
 
