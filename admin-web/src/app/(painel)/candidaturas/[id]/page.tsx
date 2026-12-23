@@ -97,7 +97,15 @@ export default async function CandidaturaPage({
               <Row label="Categoria" value={app.storeCategory} />
               <Row
                 label="Endereço"
-                value={app.slug ? `/${app.slug}` : 'criado na aprovação'}
+                value={
+                  app.slug
+                    ? `/${app.slug}`
+                    : app.status === 'approved'
+                      ? 'A LOJA NÃO EXISTE — esta candidatura foi aprovada sem a criar'
+                      : app.status === 'rejected'
+                        ? 'sem loja'
+                        : 'criado na aprovação'
+                }
               />
             </dl>
           </Panel>

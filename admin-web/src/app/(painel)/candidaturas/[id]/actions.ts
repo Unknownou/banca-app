@@ -51,7 +51,18 @@ export async function decidir(
   if (error) {
     // A função devolve o motivo no corpo; `invoke` só traz a mensagem do HTTP.
     const corpo = await lerErro(error);
-    return { erro: corpo ?? `A decisão não foi gravada: ${error.message}` };
+    if (corpo) return { erro: corpo };
+
+    // Sem corpo, o pedido nem chegou a ter resposta: uma ligação cortada, um
+    // tempo esgotado, um 504. Dizer "não foi gravada" seria afirmar o que não
+    // se sabe — a função pode ter corrido até ao fim e a resposta ter-se
+    // perdido. Dito isto, o administrador recarrega e vê o estado verdadeiro,
+    // em vez de voltar a decidir às cegas.
+    return {
+      erro:
+        'Não houve resposta do servidor, por isso não sabemos se a decisão ficou ' +
+        `gravada. Recarregue a página e confirme o estado antes de repetir. (${error.message})`,
+    };
   }
   if (data && typeof data === 'object' && 'error' in data) {
     return { erro: String((data as { error: unknown }).error) };
@@ -61,16 +72,18 @@ export async function decidir(
   revalidatePath(`/candidaturas/${kycId}`);
   revalidatePath('/');
 
-  const aviso =
-    data && typeof data === 'object' && 'audit_warning' in data
-      ? ' A decisão ficou gravada, mas o registo de auditoria falhou.'
-      : '';
+  // Já não há aviso de auditoria a dar: o registo é escrito na mesma transação
+  // que a decisão, por isso ou ficam os dois ou não fica nenhum.
+  const revogou =
+    data && typeof data === 'object' && (data as { revogou_acesso?: unknown }).revogou_acesso === true;
 
   return {
     feito:
-      (accao === 'approved'
+      accao === 'approved'
         ? 'Candidatura aprovada. A loja foi criada e o vendedor já pode publicar.'
-        : 'Candidatura rejeitada. O vendedor vê o motivo na aplicação.') + aviso,
+        : revogou
+          ? 'Candidatura rejeitada. O acesso de vendedor foi revogado e a loja deixou de estar verificada.'
+          : 'Candidatura rejeitada. O vendedor vê o motivo na aplicação.',
   };
 }
 

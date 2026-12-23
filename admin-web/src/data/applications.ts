@@ -35,6 +35,18 @@ const SELECT = `
 
 type Pessoa = { full_name: string | null; phone: string | null; province: string | null };
 
+/** Quantos ids vão em cada pedido. 100 ids ≈ 4 KB de URL, bem dentro do limite. */
+export const LOTE_IDS = 100;
+
+/** Parte uma lista em blocos de `tamanho`, pela ordem original. */
+export function partir<T>(itens: T[], tamanho: number): T[][] {
+  const blocos: T[][] = [];
+  for (let i = 0; i < itens.length; i += tamanho) {
+    blocos.push(itens.slice(i, i + tamanho));
+  }
+  return blocos;
+}
+
 /**
  * Os perfis e as lojas de um conjunto de utilizadores, numa consulta cada.
  *
@@ -53,23 +65,38 @@ async function contexto(ids: string[]): Promise<{
   if (ids.length === 0) return { pessoas, lojas };
 
   const db = supabaseAdmin();
-  const [perfis, slugs] = await Promise.all([
-    db.from('profile').select('id, full_name, phone, province').in('id', ids),
-    db.from('seller_profile').select('profile_id, slug').in('profile_id', ids),
-  ]);
 
-  if (perfis.error) {
-    throw new Error(`Falha a ler os perfis: ${perfis.error.message}`);
-  }
-  // A loja é acessório: sem ela a candidatura mostra-se à mesma, só sem
-  // endereço. Um erro aqui não deve esconder a fila inteira.
-  if (!slugs.error) {
-    for (const l of slugs.data ?? []) {
-      lojas.set(l.profile_id as string, l.slug as string);
+  // O `.in()` vai no URL, à razão de ~40 bytes por id. Medido com o
+  // postgrest-js instalado: 300 ids dão um URL de ~12 KB, acima do que o
+  // gateway aceita. Sem lotes, o separador "Aprovadas" passava a dar erro 500
+  // a todos os administradores assim que houvesse umas centenas de vendedores.
+  const lotes = partir(ids, LOTE_IDS);
+  const respostas = await Promise.all(
+    lotes.map((lote) =>
+      Promise.all([
+        db.from('profile').select('id, full_name, phone, province').in('id', lote),
+        db.from('seller_profile').select('profile_id, slug').in('profile_id', lote),
+      ]),
+    ),
+  );
+
+  const perfisLidos: Array<Record<string, unknown>> = [];
+  for (const [perfis, slugs] of respostas) {
+    if (perfis.error) {
+      throw new Error(`Falha a ler os perfis: ${perfis.error.message}`);
+    }
+    perfisLidos.push(...((perfis.data ?? []) as Array<Record<string, unknown>>));
+
+    // A loja é acessório na lista: sem ela a candidatura mostra-se à mesma,
+    // só sem endereço. Um erro aqui não deve esconder a fila inteira.
+    if (!slugs.error) {
+      for (const l of slugs.data ?? []) {
+        lojas.set(l.profile_id as string, l.slug as string);
+      }
     }
   }
 
-  for (const p of perfis.data ?? []) {
+  for (const p of perfisLidos) {
     pessoas.set(p.id as string, {
       full_name: p.full_name as string | null,
       phone: p.phone as string | null,

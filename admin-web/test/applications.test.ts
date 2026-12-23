@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toApplication } from '@/data/applications';
+import { LOTE_IDS, partir, toApplication } from '@/data/applications';
 
 const linha = {
   id: 'kyc-1',
@@ -88,5 +88,28 @@ describe('toApplication', () => {
     const app = toApplication(revista, pessoas, new Map(), new Map());
     expect(app.reviewedBy).toBe('adm-apagado');
     expect(app.reviewedByName).toBeNull();
+  });
+});
+
+describe('partir', () => {
+  it('parte em blocos pela ordem original', () => {
+    expect(partir([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  });
+
+  it('uma lista vazia não dá blocos', () => {
+    expect(partir([], 100)).toEqual([]);
+  });
+
+  it('nenhum bloco passa do tamanho', () => {
+    const ids = Array.from({ length: 1234 }, (_, i) => `id-${i}`);
+    const blocos = partir(ids, LOTE_IDS);
+    expect(blocos.every((b) => b.length <= LOTE_IDS)).toBe(true);
+    expect(blocos.flat()).toEqual(ids);
+  });
+
+  it('um lote de ids cabe num URL razoável', () => {
+    // 36 caracteres do uuid + vírgula, mais o que o postgrest-js acrescenta.
+    const lote = Array.from({ length: LOTE_IDS }, () => 'a'.repeat(36));
+    expect(encodeURIComponent(lote.join(',')).length).toBeLessThan(6000);
   });
 });

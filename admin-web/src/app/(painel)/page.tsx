@@ -26,11 +26,10 @@ export default async function PainelPage() {
         </p>
       </div>
 
-      <Notice title="Portal em modo de leitura">
-        Aprovar, rejeitar e moderar ainda não está ligado. Essas acções exigem a
-        migração <code>002</code>, que cria o registo de auditoria e as funções
-        que garantem que nenhuma aprovação acontece sem rasto. Até lá, o portal
-        mostra o que existe, mas não altera nada.
+      <Notice title="O que já está ligado">
+        Aprovar e rejeitar candidaturas funciona, e cada decisão fica registada
+        em <code>admin_audit_log</code>. Moderar produtos e utilizadores ainda
+        não — essas páginas mostram o que existe, mas não alteram nada.
       </Notice>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

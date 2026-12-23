@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   slugBase,
   slugCandidato,
+  candidatosSlug,
 } from '../../supabase/functions/admin-review-kyc/slug';
 
 /** As regras reais da coluna `seller_profile.slug`, verificadas na base. */
@@ -86,6 +87,29 @@ describe('slugCandidato', () => {
       const base = slugBase(nome);
       for (let n = 1; n <= 25; n++) {
         expect(aceite(slugCandidato(base, n)), `${nome} n=${n}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('candidatosSlug', () => {
+  it('dá 25 candidatos, todos distintos', () => {
+    const lista = candidatosSlug('Banca do Zé');
+    expect(lista).toHaveLength(25);
+    expect(new Set(lista).size).toBe(25);
+  });
+
+  it('o primeiro é o slug sem sufixo', () => {
+    expect(candidatosSlug('Banca do Zé')[0]).toBe('banca-do-ze');
+  });
+
+  it('todos respeitam o CHECK da coluna, mesmo com nomes extremos', () => {
+    const CHECK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+    for (const nome of ['Zé', 'A', '', '   ', '🙂🙂🙂', 'x'.repeat(200), 'Mercearia — Nova & Filhos, Lda.']) {
+      for (const slug of candidatosSlug(nome)) {
+        expect(slug, `"${nome}" -> "${slug}"`).toMatch(CHECK);
+        expect(slug.length).toBeGreaterThanOrEqual(3);
+        expect(slug.length).toBeLessThanOrEqual(40);
       }
     }
   });

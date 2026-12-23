@@ -37,3 +37,22 @@ export function slugCandidato(base: string, n: number): string {
   const cortado = base.slice(0, MAX - sufixo.length).replace(/-+$/, '');
   return `${cortado.length >= MIN ? cortado : 'loja'}${sufixo}`;
 }
+
+/** O número de endereços alternativos a tentar antes de desistir. */
+export const MAX_CANDIDATOS = 25;
+
+/**
+ * Todos os candidatos a slug para um nome de loja, por ordem de preferência.
+ *
+ * É esta lista que vai para a função SQL, que escolhe o primeiro livre dentro
+ * da transação. A geração fica aqui porque é este código que está testado
+ * contra o CHECK da coluna; a escolha é que tem de ser feita na base de dados
+ * para ser atómica.
+ */
+export function candidatosSlug(storeName: string): string[] {
+  const base = slugBase(storeName);
+  return Array.from(
+    { length: MAX_CANDIDATOS },
+    (_, i) => slugCandidato(base, i + 1),
+  );
+}

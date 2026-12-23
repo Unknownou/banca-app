@@ -105,13 +105,32 @@ describe('decidir', () => {
     expect(r.feito).toBeUndefined();
   });
 
-  it('avisa quando a decisão passou mas a auditoria falhou', async () => {
+  it('diz que o acesso foi revogado quando se rejeita uma candidatura já aprovada', async () => {
     invoke.mockResolvedValue({
-      data: { success: true, audit_warning: 'insert falhou' },
+      data: { success: true, ok: true, revogou_acesso: true },
       error: null,
     });
-    const r = await decidir({}, form({ kycId: 'k1', accao: 'approved' }));
-    expect(r.feito).toContain('registo de auditoria falhou');
+    const r = await decidir({}, form({ kycId: 'k1', accao: 'rejected', motivo: 'Documentos falsos' }));
+    expect(r.feito).toContain('revogado');
     expect(r.erro).toBeUndefined();
+  });
+
+  it('uma rejeição normal não fala em revogação', async () => {
+    invoke.mockResolvedValue({ data: { success: true, ok: true, revogou_acesso: false }, error: null });
+    const r = await decidir({}, form({ kycId: 'k1', accao: 'rejected', motivo: 'Documentos ilegíveis' }));
+    expect(r.feito).not.toContain('revogado');
+  });
+
+  it('numa falha de transporte não afirma que a decisão não foi gravada', async () => {
+    // Sem `context` com uma Response: o pedido não teve resposta nenhuma. A
+    // função pode ter corrido até ao fim, por isso não se pode dizer o contrário.
+    invoke.mockResolvedValue({
+      data: null,
+      error: { message: 'Failed to send a request to the Edge Function' },
+    });
+    const r = await decidir({}, form({ kycId: 'k1', accao: 'approved' }));
+    expect(r.erro).toContain('não sabemos se a decisão ficou gravada');
+    expect(r.erro).not.toMatch(/não foi gravada/);
+    expect(r.feito).toBeUndefined();
   });
 });
