@@ -159,18 +159,27 @@ class SellerProductsScreen extends ConsumerWidget {
                         children: [
                           GestureDetector(
                             onTap: () async {
-                              final actions = ref.read(productActionsProvider);
-                              await actions.toggleActive(product.id);
-                              if (context.mounted) {
-                                product.isActive
-                                    ? AppSnackbar.warning(
-                                        context,
-                                        'Produto desactivado',
-                                      )
-                                    : AppSnackbar.success(
-                                        context,
-                                        'Produto activado',
-                                      );
+                              try {
+                                final actions = ref.read(productActionsProvider);
+                                await actions.toggleActive(product.id);
+                                if (context.mounted) {
+                                  product.isActive
+                                      ? AppSnackbar.warning(
+                                          context,
+                                          'Produto desactivado',
+                                        )
+                                      : AppSnackbar.success(
+                                          context,
+                                          'Produto activado',
+                                        );
+                                }
+                              } catch (error) {
+                                if (context.mounted) {
+                                  AppSnackbar.info(
+                                    context,
+                                    error.toString().replaceFirst('Exception: ', ''),
+                                  );
+                                }
                               }
                             },
                             child: Container(
@@ -242,10 +251,19 @@ class SellerProductsScreen extends ConsumerWidget {
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              final actions = ref.read(productActionsProvider);
-              await actions.deleteProduct(productId);
-              if (context.mounted) {
-                AppSnackbar.success(context, 'Produto eliminado');
+              try {
+                final actions = ref.read(productActionsProvider);
+                await actions.deleteProduct(productId);
+                if (context.mounted) {
+                  AppSnackbar.success(context, 'Produto eliminado');
+                }
+              } catch (error) {
+                if (context.mounted) {
+                  AppSnackbar.info(
+                    context,
+                    error.toString().replaceFirst('Exception: ', ''),
+                  );
+                }
               }
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),

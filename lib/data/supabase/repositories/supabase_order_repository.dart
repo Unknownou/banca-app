@@ -175,6 +175,8 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
       deliveryAddress: row['delivery_address'] as String? ?? '',
       paymentMethod: 'wallet',
       createdAt: DateTime.parse(row['created_at'] as String),
+      commissionAmount: (row['commission'] as num?)?.toDouble(),
+      sellerNetAmount: (row['seller_net'] as num?)?.toDouble(),
     );
   }
 }

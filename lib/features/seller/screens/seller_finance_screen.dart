@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
+import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
 
@@ -20,12 +21,25 @@ class SellerFinanceScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (orders) {
-          final totalSales = orders.fold<double>(
+          final settledOrders = orders.where((order) =>
+              order.status == OrderStatus.confirmed ||
+              order.status == OrderStatus.preparing ||
+              order.status == OrderStatus.inTransit ||
+              order.status == OrderStatus.delivered).toList();
+          final totalSales = settledOrders.fold<double>(
             0,
-            (s, o) => s + o.totalAmount,
+            (sum, order) => sum + order.totalAmount,
           );
-          final commission = totalSales * 0.15;
-          final balance = totalSales - commission;
+          final commission = settledOrders.fold<double>(
+            0,
+            (sum, order) => sum + (order.commissionAmount ?? 0),
+          );
+          final balance = settledOrders.fold<double>(
+            0,
+            (sum, order) => sum + (order.sellerNetAmount ?? 0),
+          );
+          final hasFinancialData = settledOrders.every((order) =>
+              order.commissionAmount != null && order.sellerNetAmount != null);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -44,7 +58,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       const TrText(
-                        'Saldo Disponível',
+                        'Valor líquido registado',
                         style: TextStyle(fontSize: 14, color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
@@ -57,6 +71,14 @@ class SellerFinanceScreen extends ConsumerWidget {
                           letterSpacing: -0.5,
                         ),
                       ),
+                      if (!hasFinancialData) ...[
+                        const SizedBox(height: 8),
+                        const TrText(
+                          'Os valores líquidos ainda não estão disponíveis para todas as encomendas.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 11, color: Colors.white70),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () {
@@ -92,7 +114,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _InfoCard(
-                        label: 'Comissão (15%)',
+                        label: 'Comissão registada',
                         value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
@@ -118,14 +140,14 @@ class SellerFinanceScreen extends ConsumerWidget {
                           subtitle: order.items
                               .map((i) => i.productName)
                               .join(', '),
-                          amount: '+${formatMt(order.totalAmount)}',
+                          amount: '+${formatMt(order.sellerNetAmount ?? 0)}',
                           date: _formatDate(order.createdAt),
                           isCredit: true,
                         ),
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount: '-${formatMt(order.totalAmount * 0.15)}',
+                          amount: '-${formatMt(order.commissionAmount ?? 0)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),
