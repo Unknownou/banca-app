@@ -28,10 +28,9 @@ values ('marketing-assets','marketing-assets',true,52428800,
   array['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set public=true,file_size_limit=52428800,allowed_mime_types=excluded.allowed_mime_types;
 
--- The Flutter app already calls this RPC. Add media_type and preserve seller,
--- payment and promoted-product safety checks.
-drop function if exists public.get_sponsored_ads(text,integer);
-create function public.get_sponsored_ads(p_placement text,p_limit integer default 10,p_target_value text default null)
+-- Keep the existing RPC intact for older app builds. The updated Flutter client
+-- uses this additive v2 RPC, which also returns media_type.
+create or replace function public.get_sponsored_ads_v2(p_placement text,p_limit integer default 10,p_target_value text default null)
 returns table (id uuid,ad_type text,product_id uuid,seller_id uuid,title text,image_url text,link_url text,placement text,priority integer,media_type text)
 language sql stable security definer set search_path=public
 as $function$
@@ -50,7 +49,7 @@ as $function$
   order by c.priority desc,c.created_at desc
   limit greatest(1,least(coalesce(p_limit,10),50));
 $function$;
-revoke all on function public.get_sponsored_ads(text,integer,text) from public;
-grant execute on function public.get_sponsored_ads(text,integer,text) to anon,authenticated;
+revoke all on function public.get_sponsored_ads_v2(text,integer,text) from public;
+grant execute on function public.get_sponsored_ads_v2(text,integer,text) to anon,authenticated;
 
 create index if not exists coupons_admin_status_idx on public.coupons(approval_status,created_at desc);
