@@ -162,8 +162,8 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
     final formattedPhone = OperatorDetector.formatDisplay(widget.phone);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(

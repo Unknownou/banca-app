@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -74,14 +75,11 @@ class SellerProductsScreen extends ConsumerWidget {
                           // `photos` pode vir vazio, e `.first` rebentava a
                           // lista inteira com RangeError.
                           child: product.imageUrls.isEmpty
-                              ? const Icon(
-                                  Icons.image,
-                                  color: AppColors.textHint,
-                                )
+                              ? Icon(Icons.image, color: AppColors.textHint)
                               : CachedNetworkImage(
                                   imageUrl: product.imageUrls.first,
                                   fit: BoxFit.cover,
-                                  errorWidget: (_, __, ___) => const Icon(
+                                  errorWidget: (_, __, ___) => Icon(
                                     Icons.image,
                                     color: AppColors.textHint,
                                   ),

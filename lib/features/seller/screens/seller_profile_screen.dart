@@ -1,3 +1,7 @@
+import '../../../core/widgets/account_tools.dart';
+import '../../../core/widgets/notification_bell.dart';
+import '../../../core/widgets/preferences_tiles.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +21,10 @@ class SellerProfileScreen extends ConsumerWidget {
     final user = authState.user;
 
     return Scaffold(
-      appBar: AppBar(title: const TrText('Perfil do Vendedor')),
+      appBar: AppBar(
+        title: const TrText('Perfil do Vendedor'),
+        actions: const [NotificationBell()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -117,11 +124,6 @@ class SellerProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/seller/promotions'),
           ),
           _MenuItem(
-            icon: Icons.settings_outlined,
-            label: 'Definições da Loja',
-            onTap: () => context.push('/seller/settings'),
-          ),
-          _MenuItem(
             icon: Icons.assignment_return_outlined,
             label: 'Pedidos de Devolução',
             onTap: () => context.push('/seller/returns'),
@@ -140,10 +142,18 @@ class SellerProfileScreen extends ConsumerWidget {
           ),
           _MenuItem(
             icon: Icons.person_outline,
-            label: 'Editar Perfil',
+            label: 'Editar Perfil e Loja',
             onTap: () => context.push('/edit-profile'),
           ),
+          const PreferencesTiles(),
+          const AccountSecurityTiles(),
           const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/support'),
+            icon: const Icon(Icons.support_agent),
+            label: const TrText('Ajuda e reclamações'),
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
             style: OutlinedButton.styleFrom(
@@ -156,7 +166,7 @@ class SellerProfileScreen extends ConsumerWidget {
           ),
           const CompanyCredits(),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -207,7 +217,7 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondary),
         title: TrText(label),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right,
           size: 20,
           color: AppColors.textHint,

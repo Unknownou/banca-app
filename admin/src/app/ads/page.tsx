@@ -60,9 +60,9 @@ const AD_TYPE_LABEL: Record<string, string> = {
 
 const PLACEMENT_LABEL: Record<string, string> = {
   home_banner: "Página inicial",
-  search: "Resultados de pesquisa",
   category: "Categorias",
-  store_list: "Lista de lojas",
+  checkout: "Finalizar compra",
+  popup: "Pop-up",
 };
 
 const REQUEST_STATUS: Record<string, { label: string; cls: string }> = {
@@ -633,7 +633,7 @@ function CreateCampaignDialog({
   onCreated: () => void;
 }) {
   const defaultPlacement =
-    request.ad_type === "banner" ? "home_banner" : request.ad_type === "store" ? "store_list" : "search";
+    "home_banner";
 
   const [placement, setPlacement] = useState(defaultPlacement);
   const [price, setPrice] = useState(request.quoted_price?.toString() ?? "");

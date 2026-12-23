@@ -1,3 +1,5 @@
+import '../widgets/banner_slot.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -14,6 +16,7 @@ import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 
 import 'package:banca_app/core/data/categories.dart';
+
 import '../widgets/sponsored_banner.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
@@ -76,6 +79,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           const SizedBox(height: AppSpacing.md),
           const Divider(height: 1),
           const SponsoredBanner(placement: 'category'),
+          BannerSlot(
+            key: ValueKey(_selectedCategoryId),
+            position: 'category',
+            category: _selectedCategoryId,
+            ratio: 16 / 6,
+          ),
           Expanded(
             child: produtosAsync.when(
               loading: () => const Padding(

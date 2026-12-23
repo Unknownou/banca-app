@@ -1,3 +1,5 @@
+import '../../home/widgets/banner_slot.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/theme/design_tokens.dart';
@@ -29,7 +31,9 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   int _currentStep = 0;
-  String? _selectedAddressId;
+  String? get _selectedAddressId => ref.read(checkoutAddressProvider);
+  set _selectedAddressId(String? id) =>
+      ref.read(checkoutAddressProvider.notifier).state = id;
   bool _isCreatingOrder = false;
 
   @override
@@ -42,7 +46,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         appBar: AppBar(title: const TrText('Checkout')),
         body: EmptyState(
           icon: Icons.shopping_cart_outlined,
-          title: 'O teu carrinho está vazio',
+          title: 'O seu carrinho está vazio',
           subtitle: 'Explore os nossos produtos e adicione\nos que mais gostar ao carrinho',
           actionLabel: 'Explorar Produtos',
           onAction: () => context.go('/'),
@@ -55,6 +59,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       body: Column(
         children: [
           const SponsoredBanner(placement: 'checkout'),
+          const BannerSlot(position: 'checkout', ratio: 16 / 4),
           Expanded(
             child: Stepper(
               currentStep: _currentStep,
@@ -213,6 +218,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             fulfilment: fulfilment,
             couponCode: ref.read(couponCodeProvider),
             expectedTotal: quote.total,
+            addressId: fulfilment == 'delivery' ? _selectedAddressId : null,
           );
 
       if (mounted) {
@@ -489,7 +495,7 @@ class _AddressCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   TrText(
                     '${address.fullAddress}\n${address.city}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -498,7 +504,7 @@ class _AddressCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     TrText(
                       address.phone!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: AppFontSize.small,
                         color: AppColors.textHint,
                       ),

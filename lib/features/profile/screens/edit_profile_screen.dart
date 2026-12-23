@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -80,8 +82,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       );
     } catch (e) {
       if (mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Falha ao guardar: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: TrText('Falha ao guardar. ${friendlyError(e)}')),
+        );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -160,10 +163,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               initialValue: u?.phone ?? '',
               readOnly: true,
               enableInteractiveSelection: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 label: TrText('Número de cadastro — permanente'),
                 prefixIcon: Icon(Icons.lock_outline),
-                helperText: 'O número identifica a sua conta e a carteira BANCA. Não pode ser alterado.',
+                helperText: tr(
+                  context,
+                  'O número identifica a sua conta e a carteira BANCA. Não pode ser alterado.',
+                ),
               ),
             ),
             const SizedBox(height: 28),

@@ -9,7 +9,7 @@ import {
   Package,
   ShoppingCart,
   Wallet, Landmark, Truck,
-  MessageSquare,
+ 
   Star,
   Megaphone,
   BadgeDollarSign,
@@ -46,9 +46,8 @@ const navSections = [
   {
     label: "Moderação",
     items: [
-      { href: "/complaints", label: "Reclamações", icon: MessageSquare },
-      { href: "/reviews", label: "Avaliações", icon: Star },
-      { href: "/support", label: "Suporte", icon: Headphones },
+            { href: "/reviews", label: "Avaliações", icon: Star },
+      { href: "/support", label: "Suporte e Reclamações", icon: Headphones },
     ],
   },
   {
@@ -64,7 +63,7 @@ const navSections = [
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ counts = {} }: { counts?: Record<string, number> }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -107,6 +106,11 @@ export default function Sidebar() {
                   >
                     <Icon size={16} />
                     {item.label}
+                    {counts[item.href] > 0 && (
+                      <span aria-label={`${counts[item.href]} por tratar`} className="ml-auto min-w-5 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[11px] font-bold text-center">
+                        {counts[item.href]}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -159,7 +160,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (_, __, ___) => const Center(
+                                  errorWidget: (_, __, ___) => Center(
                                     child: Icon(
                                       Icons.image,
                                       size: 64,
@@ -201,7 +202,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TrText(
+                            Text(
                               product.name,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: AppFontSize.headline,
@@ -305,56 +306,60 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     padding: EdgeInsets.symmetric(vertical: 10),
                                     child: Divider(height: 1),
                                   ),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.secondary.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.storefront_outlined,
-                                          size: 18,
-                                          color: AppColors.secondary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            TrText(
-                                              product.sellerName,
-                                              style: GoogleFonts.inter(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.textPrimary,
-                                              ),
+                                  InkWell(
+                                    onTap: () => context.push(
+                                      '/store/${product.sellerId}',
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.secondary
+                                                .withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
                                             ),
-                                            if (product.sellerVerified) ...[
-                                              const SizedBox(width: 4),
-                                              const Icon(
-                                                Icons.verified,
-                                                size: 16,
-                                                color: AppColors.verified,
-                                              ),
-                                            ],
-                                          ],
+                                          ),
+                                          child: const Icon(
+                                            Icons.storefront_outlined,
+                                            size: 18,
+                                            color: AppColors.secondary,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              TrText(
+                                                product.sellerName,
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                              if (product.sellerVerified) ...[
+                                                const SizedBox(width: 4),
+                                                const Icon(
+                                                  Icons.verified,
+                                                  size: 16,
+                                                  color: AppColors.verified,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 20),
-                            TrText(
+                            Text(
                               product.description,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.textSecondary,
                                 height: 1.6,
@@ -396,7 +401,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                             color: AppColors.primary,
                                           ),
                                           const SizedBox(width: 8),
-                                          Text(
+                                          TrText(
                                             'Política de devolução',
                                             style: GoogleFonts.plusJakartaSans(
                                               fontWeight: FontWeight.w800,
@@ -405,7 +410,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                         ],
                                       ),
                                       const SizedBox(height: 6),
-                                      Text(
+                                      TrText(
                                         accepted
                                             ? 'Pedidos de devolução até $days dias após a entrega.'
                                             : 'Esta loja não aceita pedidos de devolução.',
@@ -418,7 +423,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       Text(
                                         policy['return_policy']?.toString() ??
                                             '',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           height: 1.45,
                                           color: AppColors.textSecondary,
@@ -665,7 +670,7 @@ class _ReviewsSection extends ConsumerWidget {
                           const SizedBox(height: 6),
                           TrText(
                             review.comment,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: AppFontSize.body,
                               color: AppColors.textSecondary,
                             ),

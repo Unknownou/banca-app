@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/price_tag.dart';
+import '../../../core/providers/address_provider.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/wallet_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -14,16 +15,21 @@ import '../../logistics/logistics_api.dart';
 /// The code the buyer typed; null lets the server pick the best coupon.
 final couponCodeProvider = StateProvider.autoDispose<String?>((ref) => null);
 
+/// The delivery address chosen at checkout; it sets the distance.
+final checkoutAddressProvider = StateProvider<String?>((ref) => null);
+
 final quoteProvider = FutureProvider.autoDispose<Quote>((ref) {
   final repo = ref.watch(orderRepositoryProvider) as ServerCheckout;
   final lines = [
     for (final i in ref.watch(cartProvider))
       (productId: i.product.id, quantity: i.quantity),
   ];
+  ref.watch(addressesProvider);
   return repo.quote(
     lines,
     ref.watch(couponCodeProvider),
     ref.watch(fulfilmentProvider),
+    addressId: ref.watch(checkoutAddressProvider),
   );
 });
 
@@ -138,6 +144,14 @@ class _CheckoutReviewState extends ConsumerState<CheckoutReview> {
             children: [
               _row('Subtotal', formatMt(q.subtotal)),
               _row('Entrega', formatMt(q.deliveryFee)),
+              if (q.deliveryKm != null || q.surcharges.isNotEmpty)
+                TrText(
+                  [
+                    if (q.deliveryKm != null) '≈ ${q.deliveryKm} km',
+                    for (final w in q.surcharges) tr(context, w),
+                  ].join(' · '),
+                  style: TextStyle(fontSize: 11, color: AppColors.textHint),
+                ),
               if (q.discount > 0)
                 _row(
                   'Cupão ${q.code ?? ''}',

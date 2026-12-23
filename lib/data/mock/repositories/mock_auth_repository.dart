@@ -71,8 +71,9 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<String> uploadAvatar(Uint8List bytes) async =>
-      throw UnsupportedError('Upload de fotografia indisponível no modo de demonstração.');
+  Future<String> uploadAvatar(Uint8List bytes) async => throw UnsupportedError(
+    'Upload de fotografia indisponível no modo de demonstração.',
+  );
 
   @override
   Future<void> submitKyc(SellerApplication application) async {}

@@ -1,8 +1,12 @@
+import '../../features/auth/screens/privacy_screen.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/logistics/courier_area.dart';
+import '../../features/logistics/courier_profile_screen.dart';
 import '../../features/logistics/courier_screen.dart';
 
 import '../models/user.dart';
@@ -85,6 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/onboarding',
         '/forgot-password',
         '/terms',
+        '/privacy',
         '/kyc-pending',
       ];
 
@@ -123,8 +128,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/notifications',
             '/support',
             '/terms',
+            '/privacy',
             '/edit-profile',
             '/product/',
+            '/store/',
             '/reviews/',
             '/orders/',
             '/order/',
@@ -135,9 +142,26 @@ final routerProvider = Provider<GoRouter>((ref) {
               shared.any((s) => path == s || path.startsWith(s));
           return allowed ? null : '/seller';
         }
+        if (user.isCourier) {
+          // a courier account only ever sees the courier area
+          const shared = [
+            '/wallet',
+            '/notifications',
+            '/support',
+            '/terms',
+            '/privacy',
+          ];
+          final allowed =
+              path == '/courier' ||
+              path.startsWith('/courier/') ||
+              shared.contains(path);
+          return allowed ? null : '/courier';
+        }
         final kyc = user.kycStatus;
         if (kyc == KycStatus.pending) {
-          return path == '/kyc-pending' || path == '/terms'
+          return path == '/kyc-pending' ||
+                  path == '/terms' ||
+                  path == '/privacy'
               ? null
               : '/kyc-pending';
         }
@@ -151,7 +175,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               : '/kyc-pending';
         }
         if (path == '/register-seller') return null;
-        if (authPages.contains(path)) return '/';
+        if (authPages.contains(path) &&
+            path != '/terms' &&
+            path != '/privacy') {
+          // whoever came to be a courier continues to the application
+          return state.uri.queryParameters['as'] == 'courier'
+              ? '/courier'
+              : '/';
+        }
         if (path == '/seller' || path.startsWith('/seller/')) return '/';
       }
       return null;
@@ -179,6 +210,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(path: '/terms', builder: (context, state) => const TermsScreen()),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => const PrivacyScreen(),
+      ),
       GoRoute(
         path: '/kyc-pending',
         builder: (context, state) => const KycPendingScreen(),
@@ -254,7 +289,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/edit-profile',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const EditProfileScreen(),
+        // sellers edit themselves and their store on a single screen
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(authProvider.select((a) => a.user?.isSeller ?? false))
+              ? const SellerSettingsScreen()
+              : const EditProfileScreen(),
+        ),
       ),
       GoRoute(
         path: '/wishlist',
@@ -293,7 +334,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/support',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const SupportScreen(),
+        builder: (context, state) =>
+            SupportScreen(initialSubject: state.uri.queryParameters['assunto']),
       ),
       ShellRoute(
         navigatorKey: _sellerShellNavigatorKey,
@@ -349,9 +391,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/advertising',
         builder: (context, state) => const SellerAdvertisingScreen(),
       ),
-      GoRoute(
-        path: '/courier',
-        builder: (context, state) => const CourierScreen(),
+      ShellRoute(
+        builder: (context, state, child) => CourierShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/courier',
+            builder: (context, state) => const CourierScreen(),
+          ),
+          GoRoute(
+            path: '/courier/deliveries',
+            builder: (context, state) => const CourierHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/courier/earnings',
+            builder: (context, state) => const CourierEarningsScreen(),
+          ),
+          GoRoute(
+            path: '/courier/reviews',
+            builder: (context, state) => const CourierReviewsScreen(),
+          ),
+          GoRoute(
+            path: '/courier/profile',
+            builder: (context, state) => const CourierProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/seller/settings',
@@ -396,10 +459,7 @@ class MainShell extends ConsumerWidget {
             if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: AppColors.primary, size: 24);
             }
-            return const IconThemeData(
-              color: AppColors.textSecondary,
-              size: 24,
-            );
+            return IconThemeData(color: AppColors.textSecondary, size: 24);
           }),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
@@ -409,7 +469,7 @@ class MainShell extends ConsumerWidget {
                 color: AppColors.primary,
               );
             }
-            return const TextStyle(
+            return TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.textSecondary,

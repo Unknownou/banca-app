@@ -1,45 +1,24 @@
+import 'package:banca_app/core/errors/friendly_error.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('mensagemDeErro', () {
-    test('sem rede: diz para verificar a ligação', () {
+    // A tabela de mensagens é a do friendlyError (testada em
+    // friendly_error_test); aqui só se garante que o ErrorState a usa.
+    test('é o friendlyError', () {
       for (final e in [
         'SocketException: Failed host lookup',
-        'ClientException: Failed to fetch',
-        'TimeoutException after 0:00:30',
-        'XMLHttpRequest error.',
+        'permission denied for table x',
+        "LateInitializationError: Field '' has not been initialized",
       ]) {
-        expect(mensagemDeErro(e), contains('ligação à internet'), reason: e);
+        expect(mensagemDeErro(e), friendlyError(e), reason: e);
       }
     });
 
-    test('sessão ou permissão: diz para entrar de novo', () {
-      for (final e in [
-        'PostgrestException(message: JWT expired, code: PGRST301)',
-        'permission denied for table seller_kyc',
-        'Not authenticated',
-      ]) {
-        expect(mensagemDeErro(e), contains('Entre de novo'), reason: e);
-      }
-    });
-
-    test('o resto: a culpa não é de quem usa', () {
-      expect(
-        mensagemDeErro(
-          "LateInitializationError: Field '' has not been initialized",
-        ),
-        contains('do nosso lado'),
-      );
-      expect(mensagemDeErro(null), contains('do nosso lado'));
-    });
-
-    test('nunca repete o texto da excepção', () {
-      const crua =
-          "LateInitializationError: Field 'x' has not been initialized";
-      expect(mensagemDeErro(crua), isNot(contains('LateInitialization')));
-      expect(mensagemDeErro(crua), isNot(contains('Field')));
+    test('um erro nulo não rebenta', () {
+      expect(mensagemDeErro(null), isNotEmpty);
     });
   });
 

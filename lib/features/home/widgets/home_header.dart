@@ -25,7 +25,7 @@ class HomeHeader extends StatelessWidget {
         const Spacer(),
         IconButton(
           onPressed: onNotifications,
-          tooltip: 'Notificações',
+          tooltip: tr(context, 'Notificações'),
           icon: Badge(
             label: unreadCount > 0 ? TrText('$unreadCount') : null,
             isLabelVisible: unreadCount > 0,

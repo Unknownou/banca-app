@@ -6,14 +6,7 @@ final searchHistoryProvider =
     });
 
 class SearchHistoryNotifier extends StateNotifier<List<String>> {
-  SearchHistoryNotifier()
-    : super([
-        'Smartphone',
-        'Sapatos Nike',
-        'Creme hidratante',
-        'Mochila',
-        'Fones bluetooth',
-      ]);
+  SearchHistoryNotifier() : super(const []);
 
   void addSearch(String query) {
     final trimmed = query.trim();

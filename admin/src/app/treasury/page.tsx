@@ -142,7 +142,7 @@ export default function TreasuryPage() {
             </div>
 
             <p className="rounded-lg bg-amber-50 text-amber-900 p-3 text-sm">
-              O envio do dinheiro pela PaySuite está bloqueado no servidor. Um pedido aprovado fica registado, mas não é pago.
+              Depois da aprovação do segundo Super Admin o dinheiro é enviado pela PaySuite para o número de recebimento. Mínimo 100 MT.
             </p>
 
             <section className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
@@ -168,6 +168,8 @@ export default function TreasuryPage() {
                   <p className="text-sm"><b>{money(w.amount_cents)}</b> para {w.destination_phone} · {STATUS[statusOf(w)] ?? w.status}</p>
                   <p className="text-xs text-gray-400">{when(w.requested_at)} · {w.requested_by === me ? "pedido por si" : "pedido pelo outro Super Admin"}{w.failure_reason ? ` · ${w.failure_reason}` : ""}</p>
                   {statusOf(w) === "awaiting_second_approval" && approvalBox(w.id, w.requested_by, "withdrawal")}
+                  {w.status === "approved" && <button disabled={busy} onClick={() => run({ action: "process_payout", withdrawal_id: w.id }, "Enviado à PaySuite.")} className="px-3 py-2 rounded-lg bg-blue-700 text-white text-sm">Enviar pela PaySuite</button>}
+                  {w.status === "processing" && <button disabled={busy} onClick={() => run({ action: "reconcile_payout", withdrawal_id: w.id }, "Estado actualizado.")} className="px-3 py-2 rounded-lg border border-gray-300 text-sm">Confirmar estado na PaySuite</button>}
                 </div>
               ))}
             </section>

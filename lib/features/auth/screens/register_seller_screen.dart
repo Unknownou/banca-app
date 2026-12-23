@@ -194,7 +194,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       router.go('/kyc-pending');
     } else {
       messenger.showSnackBar(
-        SnackBar(content: Text(failure), backgroundColor: AppColors.error),
+        SnackBar(content: TrText(failure), backgroundColor: AppColors.error),
       );
     }
   }
@@ -398,7 +398,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TrText(
-                    'Comissão da plataforma: 15% sobre cada venda (12% BANCA + 3% Paysuite).',
+                    'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.',
                     style: TextStyle(
                       fontSize: AppFontSize.body,
                       color: AppColors.primary.withValues(alpha: 0.85),
@@ -525,7 +525,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -546,7 +546,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                   'Após submeter, a equipa BANCA irá verificar os seus documentos. Receberá uma notificação quando houver resposta.',
                   style: TextStyle(
                     fontSize: AppFontSize.body,
-                    color: Colors.black87,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -595,7 +595,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),

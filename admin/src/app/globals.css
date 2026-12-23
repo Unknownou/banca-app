@@ -55,3 +55,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .banca-logo { animation: none; }
 }
+
+/* wide tables scroll sideways on small screens instead of being cut */
+.overflow-hidden:has(> table) {
+  overflow-x: auto;
+}

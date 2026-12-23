@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DeliveryRules from "@/components/DeliveryRules";
+import CourierReview from "@/components/CourierReview";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
 import { useLive } from "@/lib/useLive";
@@ -23,6 +25,7 @@ const STATUS: Record<string, string> = {
 };
 const DOCS = [["id_photo", "BI"], ["selfie", "Rosto"], ["vehicle_photo", "Veículo"], ["rider_vehicle_photo", "Veículo com o entregador"], ["license_photo", "Carta"], ["company_photo", "Empresa"]] as const;
 type Claim = {
+  alert?: string | null;
   purchase_id: string; photo: string | null; claimed_at: string | null; release_at: string | null; disputed_at: string | null; dispute_reason: string | null;
   total: number; fulfilment: string; buyer_name: string; buyer_phone: string; store_name: string | null;
 };
@@ -110,11 +113,12 @@ export default function LogisticsPage() {
 
         {claims.length > 0 && (
           <section className="bg-white rounded-xl border border-amber-300 p-5 space-y-3">
-            <h2 className="font-semibold">Entregas sem código e contestações</h2>
-            <p className="text-sm text-gray-500">Só os Super Admins decidem. Uma prova de estafeta sem contestação é libertada sozinha na data indicada.</p>
+            <h2 className="font-semibold">Encomendas à espera de decisão</h2>
+            <p className="text-sm text-gray-500">O dinheiro está retido: nada é libertado sozinho. Fale com o cliente e o estafeta antes de decidir. Só os Super Admins decidem.</p>
             {claims.map((c) => (
               <div key={c.purchase_id} className="border border-gray-200 rounded-lg p-3 space-y-1 text-sm">
                 <p><b>{Number(c.total).toFixed(2)} MT</b> · {c.store_name} → {c.buyer_name} ({c.buyer_phone}) · {c.fulfilment === "pickup" ? "Recolha" : "Entrega"}</p>
+                {c.alert && <p className="text-amber-700">Alerta: {c.alert}</p>}
                 {c.disputed_at && <p className="text-red-700">Contestada: {c.dispute_reason}</p>}
                 {c.release_at && !c.disputed_at && <p className="text-gray-500">Liberta sozinha em {new Date(c.release_at).toLocaleString("pt-PT")}</p>}
                 <div className="flex flex-wrap gap-2">
@@ -135,13 +139,11 @@ export default function LogisticsPage() {
               <p className="text-sm"><b>{c.display_name}</b> · {c.kind} · {STATUS[c.status]}</p>
               <p className="text-xs text-gray-500">{c.vehicle} · até {c.max_kg} kg e {c.max_items} artigos · {c.province}{c.plate ? ` · matrícula ${c.plate}` : ""}{c.license_number ? ` · carta ${c.license_number}` : ""}{c.rejection_reason ? ` · ${c.rejection_reason}` : ""}</p>
               <div className="flex flex-wrap gap-2 text-sm">
-                {DOCS.filter(([key]) => c[key]).map(([key, label]) => (
-                  <button key={key} onClick={() => openDocument(c[key]!)} className="underline text-blue-700">{label}</button>
-                ))}
                 {c.status !== "approved" && <button onClick={() => review(c, "approved")} className="px-3 py-1 rounded-lg bg-green-700 text-white">Aprovar</button>}
                 {c.status === "pending" && <button onClick={() => review(c, "rejected")} className="px-3 py-1 rounded-lg border border-gray-300">Recusar</button>}
                 {c.status === "approved" && <button onClick={() => review(c, "suspended")} className="px-3 py-1 rounded-lg border border-gray-300">Suspender</button>}
               </div>
+              <CourierReview courier={c} open={openDocument} done={loadLists} />
             </div>
           ))}
         </section>
@@ -173,12 +175,14 @@ export default function LogisticsPage() {
           <h2 className="font-semibold">Preços de entrega</h2>
           <p className="text-sm text-gray-500">O cliente paga a taxa base, mais o valor por cada kg acima do primeiro. A plataforma fica com a percentagem; o resto é do estafeta. Só os Super Admins podem mudar.</p>
           <div className="flex flex-wrap gap-4 items-end">
-            {field("Taxa base (MT)", "base_fee")}
+            {field("Taxa base, mínimo 100 (MT)", "base_fee")}
             {field("Por kg extra (MT)", "per_kg")}
             {field("Plataforma (%)", "platform_percent")}
             <button onClick={saveSettings} className="px-4 py-2 rounded-lg bg-blue-700 text-white text-sm">Guardar</button>
           </div>
         </section>
+
+        <DeliveryRules />
       </div>
     </AdminLayout>
   );

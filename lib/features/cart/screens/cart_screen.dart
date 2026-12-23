@@ -127,7 +127,7 @@ class CartScreen extends ConsumerWidget {
                                 // Sem esta guarda, pôr no carrinho um produto
                                 // sem fotos parte o carrinho e o checkout.
                                 child: item.product.imageUrls.isEmpty
-                                    ? const Icon(
+                                    ? Icon(
                                         Icons.image,
                                         color: AppColors.textHint,
                                       )
@@ -143,7 +143,7 @@ class CartScreen extends ConsumerWidget {
                                             ),
                                           ),
                                         ),
-                                        errorWidget: (_, __, ___) => const Icon(
+                                        errorWidget: (_, __, ___) => Icon(
                                           Icons.image,
                                           color: AppColors.textHint,
                                         ),
@@ -262,7 +262,7 @@ class CartScreen extends ConsumerWidget {
               AppSpacing.gutter,
               AppSpacing.lg + MediaQuery.of(context).padding.bottom,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppRadius.xl),

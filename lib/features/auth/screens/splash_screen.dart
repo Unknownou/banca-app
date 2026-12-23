@@ -116,7 +116,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         child: Stack(
           children: [
             const Positioned.fill(child: LiquidWaves()),
-            const Align(
+            Align(
               alignment: Alignment.bottomCenter,
               child: SafeArea(child: CompanyCredits(color: Colors.white70)),
             ),
@@ -158,7 +158,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           ),
                           const SizedBox(height: 10),
                           TrText(
-                            'Abra a tua banca online.',
+                            'Abra a sua banca online.',
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,

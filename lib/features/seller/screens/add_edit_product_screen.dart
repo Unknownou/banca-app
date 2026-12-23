@@ -1,3 +1,5 @@
+import '../../../core/errors/friendly_error.dart';
+
 import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -187,7 +189,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       }
     } catch (e) {
       if (mounted) {
-        AppSnackbar.error(context, mensagemDeErro(e));
+        AppSnackbar.error(context, friendlyError(e));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -372,7 +374,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                     SizedBox(width: 8),
                     Expanded(
                       child: TrText(
-                        'A BANCA cobra 15% de comissão sobre cada venda',
+                        'A BANCA cobra 10% de comissão sobre cada venda',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.primary,
@@ -440,7 +442,7 @@ class _PhotoBox extends StatelessWidget {
           color: AppColors.surfaceVariant,
         ),
         child: image == null
-            ? const Column(
+            ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add_a_photo_outlined, color: AppColors.textHint),

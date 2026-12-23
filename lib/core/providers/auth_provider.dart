@@ -1,3 +1,5 @@
+import '../errors/friendly_error.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
@@ -55,7 +57,8 @@ class AuthState {
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasCompletedOnboarding:
+          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       isGuest: isGuest ?? this.isGuest,
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,
@@ -97,7 +100,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         authStep: AuthStep.otpSent,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 
@@ -114,7 +117,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       return false;
     }
   }
@@ -143,7 +146,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       return false;
     }
   }
@@ -199,15 +202,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> updateProfile(User updatedUser) async {
     final current = state.user;
-    if (current == null || current.id != updatedUser.id) throw StateError('Sessão inválida.');
+    if (current == null || current.id != updatedUser.id)
+      throw StateError('Sessão inválida.');
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final saved = await _ref.read(authRepositoryProvider).updateProfile(
-        updatedUser.copyWith(id: current.id, phone: current.phone),
-      );
+      final saved = await _ref
+          .read(authRepositoryProvider)
+          .updateProfile(
+            updatedUser.copyWith(id: current.id, phone: current.phone),
+          );
       state = state.copyWith(user: saved, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       rethrow;
     }
   }
@@ -232,7 +238,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await repo.deleteAccount();
       state = const AuthState(hasCompletedOnboarding: true);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
       rethrow;
     }
   }

@@ -1,3 +1,5 @@
+import '../../../core/widgets/account_tools.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/theme/design_tokens.dart';
@@ -363,26 +365,20 @@ class ProfileScreen extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.language,
-                    color: AppColors.textSecondary,
-                  ),
+                  leading: Icon(Icons.language, color: AppColors.textSecondary),
                   title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textHint,
-                      ),
+                      Icon(Icons.chevron_right, color: AppColors.textHint),
                     ],
                   ),
                   shape: RoundedRectangleBorder(
@@ -405,11 +401,7 @@ class ProfileScreen extends ConsumerWidget {
             label: 'Termos e Condições',
             onTap: () => context.push('/terms'),
           ),
-          _MenuItem(
-            icon: Icons.privacy_tip_outlined,
-            label: 'Política de Privacidade',
-            onTap: () => context.push('/terms'),
-          ),
+          const AccountSecurityTiles(),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
@@ -432,7 +424,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -554,6 +546,18 @@ class _GuestProfileView extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/register?as=courier'),
+              icon: const Icon(Icons.delivery_dining_outlined),
+              label: const TrText('Quero ser estafeta'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           _SectionLabel(label: 'Preferências'),
           Builder(
@@ -589,26 +593,20 @@ class _GuestProfileView extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.language,
-                    color: AppColors.textSecondary,
-                  ),
+                  leading: Icon(Icons.language, color: AppColors.textSecondary),
                   title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TrText(
                         '${currentAppLocale.flag} ${currentAppLocale.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textHint,
-                      ),
+                      Icon(Icons.chevron_right, color: AppColors.textHint),
                     ],
                   ),
                   shape: RoundedRectangleBorder(
@@ -634,10 +632,10 @@ class _GuestProfileView extends ConsumerWidget {
           _MenuItem(
             icon: Icons.privacy_tip_outlined,
             label: 'Política de Privacidade',
-            onTap: () => context.push('/terms'),
+            onTap: () => context.push('/privacy'),
           ),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
@@ -669,7 +667,7 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: color ?? AppColors.textSecondary),
         title: TrText(label),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+        trailing: Icon(Icons.chevron_right, color: AppColors.textHint),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         onTap: onTap,
       ),

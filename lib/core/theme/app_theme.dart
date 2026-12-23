@@ -18,7 +18,7 @@ class AppTheme {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: AppColors.primary,
         onPrimary: Colors.white,
         secondary: AppColors.secondary,
@@ -72,7 +72,7 @@ class AppTheme {
       // O que faltava: sem isto o Divider usava a cor por defeito do Material,
       // que na app saía quase preta (visível no detalhe do produto e no "ou"
       // do login).
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,
@@ -122,7 +122,7 @@ class AppTheme {
           borderRadius: AppRadius.mdAll,
           borderSide: BorderSide.none,
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.mdAll,
           borderSide: BorderSide(color: AppColors.border),
         ),
@@ -147,7 +147,7 @@ class AppTheme {
         prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
       ),
-      cardTheme: const CardThemeData(
+      cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -203,7 +203,7 @@ class AppTheme {
         contentTextStyle: AppText.body.copyWith(color: Colors.white),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         // Falso de propósito: as folhas da app desenham o seu próprio traço
@@ -223,7 +223,7 @@ class AppTheme {
         titleTextStyle: AppText.title,
         contentTextStyle: AppText.bodyMuted,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.primary,
         linearTrackColor: AppColors.border,
       ),

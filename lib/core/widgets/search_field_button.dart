@@ -52,7 +52,7 @@ class SearchFieldButton extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.tune,
                   color: AppColors.textSecondary,
                   size: AppSizes.iconMd,

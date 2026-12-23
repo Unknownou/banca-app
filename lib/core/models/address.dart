@@ -7,6 +7,8 @@ class Address {
   final String? reference;
   final String? phone;
   final bool isDefault;
+  final double? lat;
+  final double? lng;
 
   const Address({
     required this.id,
@@ -17,6 +19,8 @@ class Address {
     this.reference,
     this.phone,
     this.isDefault = false,
+    this.lat,
+    this.lng,
   });
 
   factory Address.fromJson(Map<String, dynamic> json) {
@@ -29,6 +33,8 @@ class Address {
       reference: json['reference'] as String?,
       phone: json['phone'] as String?,
       isDefault: json['is_default'] as bool? ?? false,
+      lat: (json['lat'] as num?)?.toDouble(),
+      lng: (json['lng'] as num?)?.toDouble(),
     );
   }
 
@@ -42,6 +48,8 @@ class Address {
       'reference': reference,
       'phone': phone,
       'is_default': isDefault,
+      'lat': lat,
+      'lng': lng,
     };
   }
 
@@ -63,6 +71,8 @@ class Address {
       reference: reference ?? this.reference,
       phone: phone ?? this.phone,
       isDefault: isDefault ?? this.isDefault,
+      lat: lat,
+      lng: lng,
     );
   }
 }

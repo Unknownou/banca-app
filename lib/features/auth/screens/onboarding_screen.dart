@@ -30,7 +30,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _OnboardingPage(
       icon: Icons.storefront,
       title: 'Venda',
-      subtitle: 'Abra a tua banca online e alcance clientes em todo o país.',
+      subtitle: 'Abra a sua banca online e alcance clientes em todo o país.',
       color: AppColors.secondary,
     ),
     _OnboardingPage(
@@ -51,7 +51,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -76,7 +76,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   SmoothPageIndicator(
                     controller: _controller,
                     count: _pages.length,
-                    effect: const WormEffect(
+                    effect: WormEffect(
                       dotWidth: 10,
                       dotHeight: 10,
                       activeDotColor: AppColors.primary,

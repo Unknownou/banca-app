@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -28,7 +29,7 @@ class SellerFinanceScreen extends ConsumerWidget {
             0,
             (s, o) => s + o.totalAmount,
           );
-          final commission = totalSales * 0.15;
+          final commission = totalSales * 0.10;
           final balance = totalSales - commission;
 
           return SingleChildScrollView(
@@ -96,7 +97,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _InfoCard(
-                        label: 'Comissão (15%)',
+                        label: 'Comissão (10%)',
                         value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
@@ -129,7 +130,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount: '-${formatMt(order.totalAmount * 0.15)}',
+                          amount: '-${formatMt(order.totalAmount * 0.10)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),
@@ -210,10 +211,7 @@ class _InfoCard extends StatelessWidget {
           const SizedBox(height: 2),
           TrText(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -279,10 +277,7 @@ class _TransactionItem extends StatelessWidget {
                   ),
                   TrText(
                     subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textHint),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -301,10 +296,7 @@ class _TransactionItem extends StatelessWidget {
                 ),
                 TrText(
                   date,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textHint,
-                  ),
+                  style: TextStyle(fontSize: 11, color: AppColors.textHint),
                 ),
               ],
             ),

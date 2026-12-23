@@ -34,7 +34,7 @@ class ProductCard extends StatelessWidget {
       borderRadius: AppRadius.lgAll,
       elevation: 0,
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: AppRadius.lgAll,
           boxShadow: AppShadows.card,
@@ -72,13 +72,13 @@ class ProductCard extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (_, __, ___) => const Icon(
+                                  errorWidget: (_, __, ___) => Icon(
                                     Icons.image,
                                     size: 48,
                                     color: AppColors.textHint,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.image,
                                   size: 48,
                                   color: AppColors.textHint,

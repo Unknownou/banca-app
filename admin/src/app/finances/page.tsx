@@ -192,7 +192,7 @@ export default function FinancesPage() {
           <div className="bg-white rounded-xl border border-[var(--border)] p-6">
             <h3 className="font-semibold mb-4">Resumo Financeiro</h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between py-2 border-b border-[var(--border)]"><span className="text-[var(--muted)]">Comissão por venda</span><span className="font-medium">15% (12% BANCA + 3% Paysuite)</span></div>
+              <div className="flex justify-between py-2 border-b border-[var(--border)]"><span className="text-[var(--muted)]">Comissão por venda</span><span className="font-medium">10% da venda e 2% da entrega (a PaySuite cobra 3% no depósito)</span></div>
               <div className="flex justify-between py-2 border-b border-[var(--border)]"><span className="text-[var(--muted)]">Taxa depósito (Paysuite)</span><span className="font-medium">3%</span></div>
               <div className="flex justify-between py-2 border-b border-[var(--border)]"><span className="text-[var(--muted)]">Taxa levantamento</span><span className="font-medium">0%</span></div>
               <div className="flex justify-between py-2 border-b border-[var(--border)]"><span className="text-[var(--muted)]">Levantamento mínimo</span><span className="font-medium">100 MT</span></div>

@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -146,7 +147,7 @@ class _OrderList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TrText(order.formattedGrandTotal, style: AppText.price),
-                    const Icon(Icons.chevron_right, color: AppColors.textHint),
+                    Icon(Icons.chevron_right, color: AppColors.textHint),
                   ],
                 ),
               ],

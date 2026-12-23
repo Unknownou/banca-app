@@ -55,18 +55,19 @@ class TermsScreen extends StatelessWidget {
             ),
             _buildSection(
               '5. Comissões e Taxas',
-              '• A plataforma cobra 15% sobre o valor dos produtos de cada venda.\n'
+              '• A BANCA fica com 10% do valor dos produtos de cada venda e 2% da taxa de entrega.\n'
+                  '• A PaySuite cobra 3% em cada depósito na carteira.\n'
                   '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.\n'
-                  '• A taxa de entrega é do estafeta, menos a percentagem da plataforma.\n'
-                  '• As comissões são deduzidas automaticamente quando a venda é concluída.',
+                  '• O estafeta recebe a taxa de entrega menos os 2%.\n'
+                  '• As comissões são descontadas só quando o cliente confirma a recepção.',
             ),
             _buildSection(
               '6. Pagamentos e Códigos de Entrega',
-              '• O valor pago fica retido pela BANCA até a encomenda ser entregue.\n'
-                  '• O comprador recebe um código e só o deve dar quando tiver a encomenda nas mãos.\n'
-                  '• Dar o código confirma a recepção e liberta o pagamento ao vendedor e ao estafeta.\n'
-                  '• Se o código não for dado, o estafeta pode declarar a entrega com fotografia; o pagamento é libertado 48 horas depois se não houver contestação.\n'
-                  '• Na recolha no local sem código, a BANCA analisa a prova e decide.\n'
+              '• O valor pago fica retido pela BANCA até o cliente confirmar que recebeu.\n'
+                  '• Entrega: quando o estafeta carrega em Cheguei, o cliente recebe o código na aplicação e por notificação, e só o dá com a encomenda nas mãos.\n'
+                  '• Recolha na loja: o cliente carrega em Cheguei, o vendedor entrega a encomenda e dá-lhe o código, que o cliente escreve na aplicação.\n'
+                  '• Só depois dessa confirmação o vendedor, o estafeta e a BANCA recebem.\n'
+                  '• Sem código, pode ser enviada uma fotografia como prova; o dinheiro fica retido até o cliente confirmar ou a BANCA decidir.\n'
                   '• Uma encomenda contestada fica retida até decisão da BANCA.',
             ),
             _buildSection(

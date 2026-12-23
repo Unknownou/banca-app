@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -33,7 +34,7 @@ class NotificationsScreen extends ConsumerWidget {
         error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(notificationsProvider)),
         data: (notifications) {
           if (notifications.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -134,7 +135,7 @@ class _NotificationCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   TrText(
                     notification.body,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -142,10 +143,7 @@ class _NotificationCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   TrText(
                     notification.createdAt.timeAgo,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textHint),
                   ),
                 ],
               ),

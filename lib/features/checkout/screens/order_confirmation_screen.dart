@@ -47,7 +47,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const TrText(
+                TrText(
                   'O seu pedido foi criado com sucesso.\nReceberá notificações sobre o estado da entrega.',
                   textAlign: TextAlign.center,
                   style: TextStyle(

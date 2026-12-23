@@ -1,3 +1,5 @@
+import '../../../core/widgets/notification_bell.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,7 @@ class SellerDashboardScreen extends ConsumerWidget {
         title: const TrText('A Minha Banca'),
         automaticallyImplyLeading: false,
         actions: [
+          const NotificationBell(),
           IconButton(
             onPressed: () => context.push('/seller/settings'),
             icon: const Icon(Icons.settings_outlined),
@@ -62,7 +65,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TrText(
+                            Text(
                               storeName,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
@@ -272,7 +275,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 ),
                 _MenuTile(
                   icon: Icons.settings_outlined,
-                  label: 'Definições',
+                  label: 'Editar Perfil',
                   onTap: () => context.push('/seller/settings'),
                 ),
                 _MenuTile(
@@ -289,7 +292,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 color: AppColors.secondary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.trending_up, color: AppColors.secondary, size: 32),
                   SizedBox(width: 14),

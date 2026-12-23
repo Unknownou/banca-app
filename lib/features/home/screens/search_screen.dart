@@ -1,3 +1,4 @@
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -409,7 +410,7 @@ class _SearchHistory extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: Column(
               children: [
                 Icon(Icons.search, size: 48, color: AppColors.textHint),
@@ -486,18 +487,10 @@ class _SearchHistory extends ConsumerWidget {
         ),
         ...history.map(
           (query) => ListTile(
-            leading: const Icon(
-              Icons.history,
-              color: AppColors.textHint,
-              size: 20,
-            ),
+            leading: Icon(Icons.history, color: AppColors.textHint, size: 20),
             title: TrText(query, style: const TextStyle(fontSize: 14)),
             trailing: IconButton(
-              icon: const Icon(
-                Icons.close,
-                size: 16,
-                color: AppColors.textHint,
-              ),
+              icon: Icon(Icons.close, size: 16, color: AppColors.textHint),
               onPressed: () =>
                   ref.read(searchHistoryProvider.notifier).removeSearch(query),
             ),

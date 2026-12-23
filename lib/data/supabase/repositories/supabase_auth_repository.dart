@@ -105,8 +105,11 @@ class SupabaseAuthRepository implements AuthRepository {
     final ext = type.split('/').last;
     final path = '$userId/avatar-${DateTime.now().microsecondsSinceEpoch}.$ext';
     final bucket = _client.storage.from('profile-photos');
-    await bucket.uploadBinary(path, bytes,
-      fileOptions: supa.FileOptions(contentType: type));
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: supa.FileOptions(contentType: type),
+    );
     return bucket.getPublicUrl(path);
   }
 
@@ -195,6 +198,8 @@ class SupabaseAuthRepository implements AuthRepository {
       province: profileData['province'] as String? ?? 'Maputo',
       isSeller: isSeller,
       isAdmin: profileData['is_admin'] as bool? ?? false,
+      isCourier: profileData['courier_account'] as bool? ?? false,
+      publicId: profileData['public_id'] as String? ?? '',
       createdAt: DateTime.parse(profileData['created_at'] as String),
       kycStatus: _parseKycStatus(sellerKyc?['status'] as String?),
       nuit: sellerKyc?['nuit'] as String?,
