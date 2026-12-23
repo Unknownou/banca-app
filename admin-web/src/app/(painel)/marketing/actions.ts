@@ -29,6 +29,12 @@ export async function createCampaignUpload(input: {
   return { path: data.path, token: data.token };
 }
 
+export async function discardCampaignUpload(path: string) {
+  const admin = await requireAdmin();
+  if (!path.startsWith(`${admin.id}/`) || path.includes('..')) return;
+  await supabaseAdmin().storage.from(BUCKET).remove([path]);
+}
+
 export async function publishCampaign(input: {
   title: string;
   linkUrl: string;
