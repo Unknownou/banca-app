@@ -1,0 +1,118 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { approveCommissionWithdrawal, issueCommissionOtp, requestCommissionWithdrawal } from './actions';
+
+type Withdrawal = {
+  id: string;
+  amount_cents: number;
+  status: string;
+  requested_at: string;
+  requested_by: string;
+  approved_by: string | null;
+  expires_at: string;
+};
+
+const statusLabel: Record<string, string> = {
+  awaiting_second_approval: 'À espera do segundo Super Admin',
+  approved: 'Aprovado — processamento PaySuite pendente',
+  processing: 'Em processamento',
+  completed: 'Concluído',
+  rejected: 'Rejeitado',
+  expired: 'Expirado',
+  failed: 'Falhou',
+};
+
+export function TreasuryClient({ withdrawals, currentUserId, canRequest }: {
+  withdrawals: Withdrawal[];
+  currentUserId: string;
+  canRequest: boolean;
+}) {
+  const [amount, setAmount] = useState('');
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const [messages, setMessages] = useState<Record<string, string>>({});
+  const [pending, startTransition] = useTransition();
+
+  function run(id: string, task: () => Promise<unknown>) {
+    startTransition(async () => {
+      try {
+        const result = await task();
+        setMessages((old) => ({ ...old, [id]: JSON.stringify(result) }));
+        window.location.reload();
+      } catch (error) {
+        setMessages((old) => ({ ...old, [id]: error instanceof Error ? error.message : 'Erro inesperado.' }));
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      {canRequest ? (
+        <section className="rounded-xl border border-banca-border bg-white p-5">
+          <h2 className="font-semibold text-banca-text">Solicitar levantamento</h2>
+          <p className="mt-1 text-sm text-banca-muted">O pedido exige aprovação do outro Super Admin. Não envia dinheiro nesta fase.</p>
+          <form action={(fd) => run('new', () => requestCommissionWithdrawal(fd))} className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm text-banca-muted">
+              Montante (MT)
+              <input name="amount" type="number" min="1" step="0.01" required value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="rounded-lg border border-banca-border px-3 py-2 text-banca-text" />
+            </label>
+            <button disabled={pending} className="rounded-lg bg-banca-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+              Criar pedido
+            </button>
+          </form>
+          {messages.new ? <p className="mt-3 text-sm text-banca-muted">{messages.new}</p> : null}
+        </section>
+      ) : null}
+
+      <section className="rounded-xl border border-banca-border bg-white">
+        <div className="border-b border-banca-border px-5 py-4">
+          <h2 className="font-semibold text-banca-text">Pedidos de levantamento</h2>
+          <p className="text-sm text-banca-muted">Apenas os dois Super Admins podem consultar esta lista.</p>
+        </div>
+        {withdrawals.length === 0 ? <p className="px-5 py-10 text-center text-sm text-banca-muted">Ainda não existem pedidos.</p> : (
+          <ul className="divide-y divide-banca-border">
+            {withdrawals.map((w) => {
+              const isRequester = w.requested_by === currentUserId;
+              const awaiting = w.status === 'awaiting_second_approval' && new Date(w.expires_at).getTime() > Date.now();
+              return (
+                <li key={w.id} className="space-y-3 px-5 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-banca-text">{(w.amount_cents / 100).toLocaleString('pt-MZ', { style: 'currency', currency: 'MZN' })}</p>
+                      <p className="text-xs text-banca-muted">{new Date(w.requested_at).toLocaleString('pt-MZ')} · {w.id}</p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{statusLabel[w.status] ?? w.status}</span>
+                  </div>
+                  {awaiting && !isRequester ? (
+                    <div className="flex flex-wrap items-end gap-2">
+                      <button type="button" disabled={pending} onClick={() => run(w.id, () => issueCommissionOtp(w.id))}
+                        className="rounded-lg border border-banca-primary px-3 py-2 text-sm text-banca-primary disabled:opacity-50">
+                        Enviar OTP para o meu telefone
+                      </button>
+                      <label className="grid gap-1 text-xs text-banca-muted">
+                        Código recebido
+                        <input value={codes[w.id] ?? ''} maxLength={6} inputMode="numeric"
+                          onChange={(e) => setCodes((old) => ({ ...old, [w.id]: e.target.value.replace(/\D/g, '') }))}
+                          className="w-36 rounded-lg border border-banca-border px-3 py-2 text-sm text-banca-text" />
+                      </label>
+                      <button type="button" disabled={pending || (codes[w.id] ?? '').length !== 6}
+                        onClick={() => run(w.id, () => approveCommissionWithdrawal(w.id, codes[w.id]))}
+                        className="rounded-lg bg-banca-primary px-3 py-2 text-sm text-white disabled:opacity-50">
+                        Aprovar pedido
+                      </button>
+                    </div>
+                  ) : null}
+                  {awaiting && isRequester ? <p className="text-xs text-banca-muted">Aguarda o outro Super Admin. Não podes aprovar o teu próprio pedido.</p> : null}
+                  {messages[w.id] ? <p className="text-sm text-banca-muted">{messages[w.id]}</p> : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <p className="text-xs text-banca-muted">A aprovação dupla autoriza o pedido, mas o envio PaySuite permanece desactivado até reconciliação e testes de pagamento.</p>
+    </div>
+  );
+}
