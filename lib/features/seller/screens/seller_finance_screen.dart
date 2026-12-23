@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
@@ -86,7 +87,8 @@ class SellerFinanceScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed: () {
+                        onPressed: null,
+                        /* onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: TrText(
@@ -95,7 +97,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                               backgroundColor: AppColors.primary,
                             ),
                           );
-                        },
+                        }, */
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.primary,
