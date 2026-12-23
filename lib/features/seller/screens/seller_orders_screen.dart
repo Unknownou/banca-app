@@ -58,9 +58,12 @@ class SellerOrdersScreen extends ConsumerWidget {
         final done = orders
             .where((o) => o.status == OrderStatus.delivered)
             .toList();
+        final cancelled = orders
+            .where((o) => o.status == OrderStatus.cancelled)
+            .toList();
 
         return DefaultTabController(
-          length: 4,
+          length: 5,
           child: Scaffold(
             appBar: AppBar(
               title: const TrText('Pedidos Recebidos'),
@@ -78,6 +81,7 @@ class SellerOrdersScreen extends ConsumerWidget {
                   Tab(child: TrText('Preparação (${preparing.length})')),
                   Tab(child: TrText('Enviados (${shipped.length})')),
                   Tab(child: TrText('Concluídos (${done.length})')),
+                  Tab(child: TrText('Cancelados (${cancelled.length})')),
                 ],
               ),
             ),
@@ -87,6 +91,7 @@ class SellerOrdersScreen extends ConsumerWidget {
                 _OrdersList(orders: preparing, ref: ref),
                 _OrdersList(orders: shipped, ref: ref),
                 _OrdersList(orders: done, ref: ref),
+                _OrdersList(orders: cancelled, ref: ref),
               ],
             ),
           ),
