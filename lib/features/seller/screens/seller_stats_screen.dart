@@ -162,7 +162,7 @@ class _DailyChart extends StatelessWidget {
   const _DailyChart({required this.items});
   @override
   Widget build(BuildContext context) {
-    final max = items.fold<double>(0, (m, e) => (e['gross_sales'] as num?)?.toDouble().clamp(0, double.infinity).toDouble().clamp(m, double.infinity) ?? m);
+    final max = items.fold<double>(0, (m, e) { final value = (e['gross_sales'] as num?)?.toDouble() ?? 0.0; return value > m ? value : m; });
     return Container(height: 185, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)), child: items.isEmpty ? const _Empty('Sem vendas neste período.') : Row(crossAxisAlignment: CrossAxisAlignment.end, children: items.map((e) {
       final amount = (e['gross_sales'] as num?)?.toDouble() ?? 0;
       final date = DateTime.tryParse(e['day']?.toString() ?? '');
