@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +22,7 @@ class CartScreen extends ConsumerWidget {
 
     if (items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Carrinho')),
+        appBar: AppBar(title: const TrText('Carrinho')),
         body: EmptyState(
           icon: Icons.shopping_cart_outlined,
           title: 'O teu carrinho está vazio',
@@ -34,14 +35,14 @@ class CartScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Carrinho (${items.length})'),
+        title: TrText('Carrinho (${items.length})'),
         actions: [
           TextButton(
             onPressed: () {
               ref.read(cartProvider.notifier).clear();
               AppSnackbar.info(context, 'Carrinho limpo');
             },
-            child: const Text('Limpar'),
+            child: const TrText('Limpar'),
           ),
         ],
       ),
@@ -75,7 +76,9 @@ class CartScreen extends ConsumerWidget {
                           .removeItem(item.product.id);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('${removedItem.product.name} removido'),
+                          content: TrText(
+                            '${removedItem.product.name} removido',
+                          ),
                           backgroundColor: AppColors.textPrimary,
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
@@ -153,14 +156,14 @@ class CartScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                TrText(
                                   item.product.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppText.label,
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
+                                TrText(
                                   item.product.sellerName,
                                   style: AppText.small,
                                 ),
@@ -169,7 +172,7 @@ class CartScreen extends ConsumerWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
+                                    TrText(
                                       item.product.formattedPrice,
                                       style: AppText.price.copyWith(
                                         color: AppColors.primary,
@@ -210,7 +213,7 @@ class CartScreen extends ConsumerWidget {
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 12,
                                             ),
-                                            child: Text(
+                                            child: TrText(
                                               '${item.quantity}',
                                               style: AppText.label,
                                             ),
@@ -274,9 +277,9 @@ class CartScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Total', style: AppText.small),
+                        TrText('Total', style: AppText.small),
                         const SizedBox(height: 2),
-                        Text(
+                        TrText(
                           formatMt(total),
                           style: AppText.price.copyWith(
                             fontSize: AppFontSize.display,
@@ -288,7 +291,7 @@ class CartScreen extends ConsumerWidget {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => context.push('/checkout'),
-                        child: const Text('Finalizar Compra'),
+                        child: const TrText('Finalizar Compra'),
                       ),
                     ),
                   ],

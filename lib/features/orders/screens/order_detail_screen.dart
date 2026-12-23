@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,18 +23,18 @@ class OrderDetailScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text('Erro: $e')),
+        body: Center(child: TrText('Erro: $e')),
       ),
       data: (order) {
         if (order == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const Center(child: Text('Pedido não encontrado')),
+            body: const Center(child: TrText('Pedido não encontrado')),
           );
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Acompanhar Pedido')),
+          appBar: AppBar(title: const TrText('Acompanhar Pedido')),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -74,7 +75,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               'Pedido #${order.orderNumber}',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 16,
@@ -82,7 +83,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            TrText(
                               order.formattedGrandTotal,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15,
@@ -97,7 +98,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
+                TrText(
                   'Estado do Pedido',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
@@ -116,7 +117,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.check_circle_outline),
-                      label: const Text('Confirmar que recebi'),
+                      label: const TrText('Confirmar que recebi'),
                       onPressed: () async {
                         try {
                           await ref
@@ -124,9 +125,9 @@ class OrderDetailScreen extends ConsumerWidget {
                               .confirmDelivery(order.id);
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text('Erro: $e')));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: TrText('Erro: $e')),
+                            );
                           }
                         }
                       },
@@ -148,7 +149,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: TrText(
                           'Entrega estimada: ${order.estimatedDeliveryDaysMin} a ${order.estimatedDeliveryDaysMax} dias úteis',
                           style: const TextStyle(
                             fontSize: 14,
@@ -161,7 +162,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                TrText(
                   'Itens do Pedido',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
@@ -196,13 +197,13 @@ class OrderDetailScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TrText(
                                 item.productName,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              Text(
+                              TrText(
                                 '${item.quantity}x ${item.formattedPrice}',
                                 style: const TextStyle(
                                   fontSize: 13,
@@ -212,7 +213,7 @@ class OrderDetailScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        Text(
+                        TrText(
                           item.formattedTotal,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -224,22 +225,22 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    const TrText(
                       'Subtotal',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
-                    Text(order.formattedTotal),
+                    TrText(order.formattedTotal),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    const TrText(
                       'Entrega',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
-                    Text(order.formattedDeliveryFee),
+                    TrText(order.formattedDeliveryFee),
                   ],
                 ),
                 if (order.discountAmount > 0) ...[
@@ -247,11 +248,11 @@ class OrderDetailScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      const TrText(
                         'Desconto',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
-                      Text(
+                      TrText(
                         '-${order.formattedDiscount}',
                         style: const TextStyle(color: AppColors.success),
                       ),
@@ -262,14 +263,14 @@ class OrderDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    TrText(
                       'Total',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
+                    TrText(
                       order.formattedGrandTotal,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,

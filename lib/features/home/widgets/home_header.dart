@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/design_tokens.dart';
@@ -20,13 +21,13 @@ class HomeHeader extends StatelessWidget {
       children: [
         const BancaLogoTile(size: 44, animate: true),
         const SizedBox(width: AppSpacing.md),
-        Text('BANCA', style: AppText.display.copyWith(letterSpacing: 1.5)),
+        TrText('BANCA', style: AppText.display.copyWith(letterSpacing: 1.5)),
         const Spacer(),
         IconButton(
           onPressed: onNotifications,
           tooltip: 'Notificações',
           icon: Badge(
-            label: unreadCount > 0 ? Text('$unreadCount') : null,
+            label: unreadCount > 0 ? TrText('$unreadCount') : null,
             isLabelVisible: unreadCount > 0,
             child: const Icon(
               Icons.notifications_outlined,

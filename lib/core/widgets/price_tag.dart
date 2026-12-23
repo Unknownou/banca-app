@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../extensions/meticais.dart';
@@ -26,12 +27,12 @@ class PriceTag extends StatelessWidget {
       runSpacing: AppSpacing.hair,
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
-        Text(
+        TrText(
           formatMt(price),
           style: AppText.price.copyWith(fontSize: fontSize),
         ),
         if (hasDiscount)
-          Text(
+          TrText(
             formatMt(originalPrice!),
             style: AppText.small.copyWith(
               // O preço riscado desce um degrau da escala, em vez de um

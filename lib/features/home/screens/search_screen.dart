@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -74,7 +75,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      TrText(
                         'Filtros',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
@@ -90,12 +91,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             tempCategory = null;
                           });
                         },
-                        child: const Text('Limpar'),
+                        child: const TrText('Limpar'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  TrText(
                     'Categoria',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
@@ -108,14 +109,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     runSpacing: 8,
                     children: [
                       FilterChip(
-                        label: const Text('Todas'),
+                        label: const TrText('Todas'),
                         selected: tempCategory == null,
                         onSelected: (_) =>
                             setModalState(() => tempCategory = null),
                       ),
                       ...appCategories.map(
                         (cat) => FilterChip(
-                          label: Text(cat.name),
+                          label: TrText(cat.name),
                           selected: tempCategory == cat.id,
                           onSelected: (_) =>
                               setModalState(() => tempCategory = cat.id),
@@ -124,7 +125,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  TrText(
                     'Faixa de Preço (MT)',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
@@ -138,7 +139,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         child: TextField(
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            hintText: 'Mín',
+                            hint: TrText('Mín'),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -153,13 +154,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text('—'),
+                        child: TrText('—'),
                       ),
                       Expanded(
                         child: TextField(
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            hintText: 'Máx',
+                            hint: TrText('Máx'),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -175,7 +176,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  TrText(
                     'Avaliação mínima',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
@@ -218,7 +219,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         });
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Aplicar Filtros'),
+                      child: const TrText('Aplicar Filtros'),
                     ),
                   ),
                 ],
@@ -269,7 +270,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         actions: [
           IconButton(
             onPressed: _showFilters,
-            tooltip: 'Filtros',
+            tooltip: tr(context, 'Filtros'),
             icon: Badge(
               isLabelVisible:
                   _selectedCategoryId != null ||
@@ -291,7 +292,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               child: Row(
                 children: [
-                  Text('Ordenar: ', style: AppText.small),
+                  TrText('Ordenar: ', style: AppText.small),
                   const SizedBox(width: AppSpacing.xs),
                   DropdownButton<String>(
                     value: _sortBy,
@@ -300,23 +301,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     items: const [
                       DropdownMenuItem(
                         value: 'relevance',
-                        child: Text('Relevância'),
+                        child: TrText('Relevância'),
                       ),
                       DropdownMenuItem(
                         value: 'price_asc',
-                        child: Text('Preço: menor'),
+                        child: TrText('Preço: menor'),
                       ),
                       DropdownMenuItem(
                         value: 'price_desc',
-                        child: Text('Preço: maior'),
+                        child: TrText('Preço: maior'),
                       ),
                       DropdownMenuItem(
                         value: 'rating',
-                        child: Text('Avaliação'),
+                        child: TrText('Avaliação'),
                       ),
                       DropdownMenuItem(
                         value: 'newest',
-                        child: Text('Mais recente'),
+                        child: TrText('Mais recente'),
                       ),
                     ],
                     onChanged: (v) => setState(() => _sortBy = v!),
@@ -345,7 +346,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
                   ),
                 ),
-                error: (e, _) => Center(child: Text('Erro: $e')),
+                error: (e, _) => Center(child: TrText('Erro: $e')),
                 data: (products) {
                   if (products.isEmpty) {
                     return EmptyState(
@@ -412,7 +413,7 @@ class _SearchHistory extends ConsumerWidget {
               children: [
                 Icon(Icons.search, size: 48, color: AppColors.textHint),
                 SizedBox(height: 12),
-                Text(
+                TrText(
                   'Pesquise por produtos',
                   style: TextStyle(
                     fontSize: 16,
@@ -423,7 +424,7 @@ class _SearchHistory extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 32),
-          Text(
+          TrText(
             'Sugestões Populares',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -468,7 +469,7 @@ class _SearchHistory extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            TrText(
               'Pesquisas Recentes',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
@@ -478,7 +479,7 @@ class _SearchHistory extends ConsumerWidget {
             TextButton(
               onPressed: () =>
                   ref.read(searchHistoryProvider.notifier).clearHistory(),
-              child: const Text('Limpar'),
+              child: const TrText('Limpar'),
             ),
           ],
         ),
@@ -489,7 +490,7 @@ class _SearchHistory extends ConsumerWidget {
               color: AppColors.textHint,
               size: 20,
             ),
-            title: Text(query, style: const TextStyle(fontSize: 14)),
+            title: TrText(query, style: const TextStyle(fontSize: 14)),
             trailing: IconButton(
               icon: const Icon(
                 Icons.close,
@@ -517,7 +518,7 @@ class _SuggestionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ActionChip(
-      label: Text(label),
+      label: TrText(label),
       onPressed: onTap,
       backgroundColor: AppColors.primarySurface,
       labelStyle: AppText.label.copyWith(color: AppColors.primary),

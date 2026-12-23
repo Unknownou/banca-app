@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ class SellerProfileScreen extends ConsumerWidget {
     final user = authState.user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Perfil do Vendedor')),
+      appBar: AppBar(title: const TrText('Perfil do Vendedor')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -43,7 +44,7 @@ class SellerProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TrText(
                         'Banca de ${user?.name ?? 'Vendedor'}',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 19,
@@ -61,7 +62,7 @@ class SellerProfileScreen extends ConsumerWidget {
                             size: 14,
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          TrText(
                             'Vendedor Verificado',
                             style: TextStyle(
                               fontSize: 13,
@@ -80,7 +81,7 @@ class SellerProfileScreen extends ConsumerWidget {
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
+                        child: const TrText(
                           'Vendedor',
                           style: TextStyle(
                             fontSize: 11,
@@ -145,11 +146,11 @@ class SellerProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             icon: const Icon(Icons.logout),
-            label: const Text('Sair'),
+            label: const TrText('Sair'),
           ),
           const SizedBox(height: 20),
           const Center(
-            child: Text(
+            child: TrText(
               'BANCA v2.0.0',
               style: TextStyle(fontSize: 12, color: AppColors.textHint),
             ),
@@ -188,7 +189,7 @@ class _ModeCard extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 6),
-            Text(
+            TrText(
               label,
               style: TextStyle(
                 color: color,
@@ -212,7 +213,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
+      child: TrText(
         label,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 14,
@@ -241,7 +242,7 @@ class _MenuItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondary),
-        title: Text(label),
+        title: TrText(label),
         trailing: const Icon(
           Icons.chevron_right,
           size: 20,

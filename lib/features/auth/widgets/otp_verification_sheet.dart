@@ -1,3 +1,5 @@
+import 'package:banca_app/core/l10n/tr.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -187,7 +189,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            Text(
+            TrText(
               'Verificação e Senha',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 22,
@@ -196,7 +198,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            TrText(
               'Enviámos um código para',
               style: GoogleFonts.inter(
                 fontSize: 14,
@@ -207,7 +209,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
+                TrText(
                   formattedPhone,
                   style: GoogleFonts.inter(
                     fontSize: 15,
@@ -226,7 +228,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
                       color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
+                    child: TrText(
                       operatorInfo.shortName,
                       style: const TextStyle(
                         fontSize: 11,
@@ -281,7 +283,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
               focusNode: _passwordFocusNode,
               obscureText: _obscurePassword,
               decoration: InputDecoration(
-                hintText: 'Criar senha (mín. 6 caracteres)',
+                hint: TrText('Criar senha (mín. 6 caracteres)'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -299,7 +301,7 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
               controller: _confirmPasswordController,
               obscureText: _obscureConfirm,
               decoration: InputDecoration(
-                hintText: 'Confirmar senha',
+                hint: TrText('Confirmar senha'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -321,13 +323,13 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _verifyAndRegister,
-                  child: const Text('Criar Conta'),
+                  child: const TrText('Criar Conta'),
                 ),
               ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: _canResend ? _resendOtp : null,
-              child: Text(
+              child: TrText(
                 _canResend
                     ? 'Reenviar código'
                     : 'Reenviar em $_resendSeconds s',

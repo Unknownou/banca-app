@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -37,7 +38,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Editar Perfil')),
+      appBar: AppBar(title: const TrText('Editar Perfil')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -48,7 +49,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   CircleAvatar(
                     radius: 50,
                     backgroundColor: AppColors.primarySurface,
-                    child: Text(
+                    child: TrText(
                       _nameController.text.isNotEmpty
                           ? _nameController.text[0].toUpperCase()
                           : 'U',
@@ -82,7 +83,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             TextField(
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Nome completo',
+                label: TrText('Nome completo'),
                 prefixIcon: Icon(Icons.person_outline),
               ),
             ),
@@ -90,7 +91,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             TextField(
               controller: _emailController,
               decoration: const InputDecoration(
-                labelText: 'Email',
+                label: TrText('Email'),
                 prefixIcon: Icon(Icons.email_outlined),
               ),
               keyboardType: TextInputType.emailAddress,
@@ -99,7 +100,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             TextField(
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'Telefone',
+                label: TrText('Telefone'),
                 prefixIcon: Icon(Icons.phone_outlined),
                 prefixText: '+258 ',
               ),
@@ -112,13 +113,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Perfil atualizado com sucesso!'),
+                      content: TrText('Perfil atualizado com sucesso!'),
                       backgroundColor: AppColors.success,
                     ),
                   );
                   Navigator.pop(context);
                 },
-                child: const Text('Guardar Alterações'),
+                child: const TrText('Guardar Alterações'),
               ),
             ),
           ],

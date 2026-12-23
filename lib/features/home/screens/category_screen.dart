@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,7 +56,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     final produtosAsync = ref.watch(productsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Categorias')),
+      appBar: AppBar(title: const TrText('Categorias')),
       body: Column(
         children: [
           const SizedBox(height: AppSpacing.md),
@@ -101,9 +102,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       ),
                       child: Row(
                         children: [
-                          Text(_headerTitle, style: AppText.title),
+                          TrText(_headerTitle, style: AppText.title),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(
+                          TrText(
                             '(${filteredProducts.length})',
                             style: AppText.bodyMuted,
                           ),

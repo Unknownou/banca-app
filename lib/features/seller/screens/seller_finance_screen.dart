@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,10 +15,10 @@ class SellerFinanceScreen extends ConsumerWidget {
     final ordersAsync = ref.watch(sellerOrdersProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Finanças')),
+      appBar: AppBar(title: const TrText('Finanças')),
       body: ordersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro: $e')),
+        error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (orders) {
           final totalSales = orders.fold<double>(
             0,
@@ -42,12 +43,12 @@ class SellerFinanceScreen extends ConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      const Text(
+                      const TrText(
                         'Saldo Disponível',
                         style: TextStyle(fontSize: 14, color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      TrText(
                         formatMt(balance),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 32,
@@ -61,7 +62,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
+                              content: TrText(
                                 'Funcionalidade de levantamento em breve!',
                               ),
                               backgroundColor: AppColors.primary,
@@ -72,7 +73,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.primary,
                         ),
-                        child: const Text('Pedir Levantamento'),
+                        child: const TrText('Pedir Levantamento'),
                       ),
                     ],
                   ),
@@ -100,7 +101,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
+                TrText(
                   'Extrato Recente',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
@@ -195,7 +196,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 22),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             value,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
@@ -203,7 +204,7 @@ class _InfoCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
+          TrText(
             label,
             style: const TextStyle(
               fontSize: 12,
@@ -265,14 +266,14 @@ class _TransactionItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TrText(
                     title,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                   ),
-                  Text(
+                  TrText(
                     subtitle,
                     style: const TextStyle(
                       fontSize: 12,
@@ -287,14 +288,14 @@ class _TransactionItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                TrText(
                   amount,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: isCredit ? AppColors.success : AppColors.error,
                   ),
                 ),
-                Text(
+                TrText(
                   date,
                   style: const TextStyle(
                     fontSize: 11,

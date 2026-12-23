@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -98,9 +99,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const BancaLogoTile(size: 84, animate: true),
                       const SizedBox(height: 20),
-                      Text('Bem-vindo ao BANCA', style: AppText.display),
+                      TrText('Bem-vindo ao BANCA', style: AppText.display),
                       const SizedBox(height: 8),
-                      Text(
+                      TrText(
                         'Entre com o seu número e senha',
                         style: AppText.bodyLarge.copyWith(
                           color: AppColors.textSecondary,
@@ -116,7 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: Validators.phone,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: InputDecoration(
-                    hintText: 'ex.: 84 123 4567',
+                    hintText: tr(context, 'ex.: 84 123 4567'),
                     // O indicativo vai dentro do ícone do prefixo, sempre
                     // visível. Com `prefixText`, o Flutter só o desenha com o
                     // campo focado mas reserva o espaço sempre, e a dica
@@ -134,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             size: AppSizes.iconMd,
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(
+                          TrText(
                             '+258',
                             style: AppText.label.copyWith(
                               color: AppColors.textSecondary,
@@ -156,7 +157,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ? Padding(
                             padding: const EdgeInsets.only(right: 12),
                             child: Chip(
-                              label: Text(
+                              label: TrText(
                                 _detectedOperator!.shortName,
                                 style: const TextStyle(fontSize: 11),
                               ),
@@ -176,7 +177,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: (v) =>
                       v == null || v.isEmpty ? 'Digite a sua senha' : null,
                   decoration: InputDecoration(
-                    hintText: 'Senha',
+                    hint: TrText('Senha'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -204,7 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Entrar'),
+                        : const TrText('Entrar'),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -213,7 +214,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
+                      child: TrText(
                         'ou',
                         style: TextStyle(
                           color: AppColors.textHint,
@@ -229,7 +230,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () => context.push('/register'),
-                    child: const Text('Criar conta de comprador'),
+                    child: const TrText('Criar conta de comprador'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -238,7 +239,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/register-seller'),
                     icon: const Icon(Icons.storefront_outlined),
-                    label: const Text('Abrir minha banca'),
+                    label: const TrText('Abrir minha banca'),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -250,7 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       context.go('/');
                     },
                     icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('Explorar como visitante'),
+                    label: const TrText('Explorar como visitante'),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.textHint,
                       padding: const EdgeInsets.symmetric(vertical: 12),

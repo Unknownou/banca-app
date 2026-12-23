@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
@@ -39,7 +40,7 @@ class StatusChip extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(color: fundo, borderRadius: AppRadius.smAll),
-      child: Text(
+      child: TrText(
         label,
         style: AppText.small.copyWith(
           color: texto,

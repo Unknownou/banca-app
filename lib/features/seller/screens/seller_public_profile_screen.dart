@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,11 +21,11 @@ class SellerPublicProfileScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: AppBar(title: TrText(name)),
       body: products.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
-            const Center(child: Text('Não foi possível carregar.')),
+            const Center(child: TrText('Não foi possível carregar.')),
         data: (all) {
           final mine = all.where((p) => p.sellerId == sellerId).toList();
           if (mine.isEmpty) {

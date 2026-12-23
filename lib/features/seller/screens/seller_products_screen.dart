@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,15 +18,15 @@ class SellerProductsScreen extends ConsumerWidget {
     final productsAsync = ref.watch(mySellerProductsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Os Meus Produtos')),
+      appBar: AppBar(title: const TrText('Os Meus Produtos')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/seller/products/add'),
         icon: const Icon(Icons.add),
-        label: const Text('Novo Produto'),
+        label: const TrText('Novo Produto'),
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro: $e')),
+        error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (products) {
           if (products.isEmpty) {
             return EmptyState(
@@ -88,7 +89,7 @@ class SellerProductsScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               product.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -98,7 +99,7 @@ class SellerProductsScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            TrText(
                               product.formattedPrice,
                               style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.primary,
@@ -125,7 +126,7 @@ class SellerProductsScreen extends ConsumerWidget {
                                             ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: Text(
+                                    child: TrText(
                                       product.stock == 0
                                           ? 'Esgotado'
                                           : 'Stock baixo',
@@ -138,7 +139,7 @@ class SellerProductsScreen extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                Text(
+                                TrText(
                                   'Stock: ${product.stock}',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -183,7 +184,7 @@ class SellerProductsScreen extends ConsumerWidget {
                                     : AppColors.textHint.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Text(
+                              child: TrText(
                                 product.isActive ? 'Activo' : 'Inactivo',
                                 style: TextStyle(
                                   fontSize: 11,
@@ -231,12 +232,12 @@ class SellerProductsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar Produto'),
-        content: Text('Tem certeza que deseja eliminar "$name"?'),
+        title: const TrText('Eliminar Produto'),
+        content: TrText('Tem certeza que deseja eliminar "$name"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: const TrText('Cancelar'),
           ),
           TextButton(
             onPressed: () async {
@@ -248,7 +249,7 @@ class SellerProductsScreen extends ConsumerWidget {
               }
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Eliminar'),
+            child: const TrText('Eliminar'),
           ),
         ],
       ),

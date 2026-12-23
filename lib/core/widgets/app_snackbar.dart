@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -33,7 +34,7 @@ class AppSnackbar {
             Icon(icon, color: Colors.white, size: 20),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: TrText(
                 message,
                 style: const TextStyle(color: Colors.white, fontSize: 14),
               ),

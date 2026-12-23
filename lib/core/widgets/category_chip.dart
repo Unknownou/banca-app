@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../models/category.dart';
@@ -80,7 +81,7 @@ class CategoryChip extends StatelessWidget {
               // uma Column sem altura limite tenta ocupar altura infinita.)
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
+                child: TrText(
                   category.name,
                   maxLines: 1,
                   softWrap: false,

@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -58,7 +59,7 @@ class SellerBanner extends StatelessWidget {
                   color: AppColors.warmAccent,
                   borderRadius: AppRadius.xsAll,
                 ),
-                child: Text(
+                child: TrText(
                   'NOVO',
                   style: AppText.micro.copyWith(
                     color: Colors.white,
@@ -68,12 +69,12 @@ class SellerBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
+              TrText(
                 'Abre a tua banca\nonline hoje',
                 style: AppText.headline.copyWith(color: Colors.white),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
+              TrText(
                 'Vende para todo Moçambique',
                 style: AppText.body.copyWith(
                   color: Colors.white.withValues(alpha: 0.8),
@@ -94,7 +95,7 @@ class SellerBanner extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Começar agora'),
+                    TrText('Começar agora'),
                     SizedBox(width: AppSpacing.sm),
                     Icon(Icons.arrow_forward, size: AppSizes.iconSm),
                   ],

@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -16,7 +17,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: TrText(
               title,
               style: AppText.title,
               maxLines: 1,
@@ -43,7 +44,7 @@ class SectionHeader extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        TrText(
                           'Ver tudo',
                           style: AppText.label.copyWith(
                             color: AppColors.primary,

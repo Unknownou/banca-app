@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -118,7 +119,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
     final authState = ref.watch(authProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Criar Conta')),
+      appBar: AppBar(title: const TrText('Criar Conta')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -126,7 +127,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TrText(
                 'Registo de Comprador',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
@@ -136,7 +137,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 'Preencha os dados para criar a sua conta',
                 style: GoogleFonts.inter(
                   fontSize: 15,
@@ -147,7 +148,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'Nome completo',
+                  hint: TrText('Nome completo'),
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (v) => Validators.minLength(v, 3, 'Nome'),
@@ -158,7 +159,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
-                  hintText: 'Número de telefone',
+                  hint: TrText('Número de telefone'),
                   prefixIcon: const Icon(Icons.phone_outlined),
                   prefixText: '+258 ',
                   suffixIcon:
@@ -167,7 +168,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                       ? Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: Chip(
-                            label: Text(
+                            label: TrText(
                               _detectedOperator!.shortName,
                               style: const TextStyle(fontSize: 11),
                             ),
@@ -185,11 +186,11 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedProvince,
                 decoration: const InputDecoration(
-                  hintText: 'Provincia',
+                  hint: TrText('Provincia'),
                   prefixIcon: Icon(Icons.location_on_outlined),
                 ),
                 items: _provinces
-                    .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                    .map((p) => DropdownMenuItem(value: p, child: TrText(p)))
                     .toList(),
                 onChanged: (v) => setState(() => _selectedProvince = v!),
               ),
@@ -242,7 +243,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Criar Conta'),
+                      : const TrText('Criar Conta'),
                 ),
               ),
             ],

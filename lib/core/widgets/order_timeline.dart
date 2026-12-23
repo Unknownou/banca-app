@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -69,7 +70,7 @@ class OrderTimeline extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    TrText(
                       status.label,
                       style: TextStyle(
                         fontSize: 15,
@@ -83,7 +84,7 @@ class OrderTimeline extends StatelessWidget {
                     ),
                     if (update != null) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      TrText(
                         dateFormat.format(update.timestamp),
                         style: const TextStyle(
                           fontSize: 13,
@@ -93,7 +94,7 @@ class OrderTimeline extends StatelessWidget {
                     ],
                     if (update?.description != null) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      TrText(
                         update!.description!,
                         style: const TextStyle(
                           fontSize: 13,
@@ -103,7 +104,7 @@ class OrderTimeline extends StatelessWidget {
                       ),
                     ],
                     if (!isCompleted && status == OrderStatus.delivered)
-                      const Text(
+                      const TrText(
                         'Em breve',
                         style: TextStyle(
                           fontSize: 13,

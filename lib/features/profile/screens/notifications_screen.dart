@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,18 +18,18 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notificações'),
+        title: const TrText('Notificações'),
         actions: [
           TextButton(
             onPressed: () =>
                 ref.read(notificationActionsProvider).markAllRead(),
-            child: const Text('Marcar todas lidas'),
+            child: const TrText('Marcar todas lidas'),
           ),
         ],
       ),
       body: notificationsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro: $e')),
+        error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (notifications) {
           if (notifications.isEmpty) {
             return const Center(
@@ -41,7 +42,7 @@ class NotificationsScreen extends ConsumerWidget {
                     color: AppColors.textHint,
                   ),
                   SizedBox(height: 16),
-                  Text(
+                  TrText(
                     'Sem notificações',
                     style: TextStyle(
                       fontSize: 16,
@@ -120,7 +121,7 @@ class _NotificationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TrText(
                     notification.title,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: notification.isRead
@@ -130,7 +131,7 @@ class _NotificationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  TrText(
                     notification.body,
                     style: const TextStyle(
                       fontSize: 13,
@@ -138,7 +139,7 @@ class _NotificationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  TrText(
                     notification.createdAt.timeAgo,
                     style: const TextStyle(
                       fontSize: 12,

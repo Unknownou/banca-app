@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,18 +20,18 @@ class WishlistScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Favoritos'),
+        title: const TrText('Favoritos'),
         actions: [
           if (wishlistIds.isNotEmpty)
             TextButton(
               onPressed: () => ref.read(wishlistProvider.notifier).clear(),
-              child: const Text('Limpar'),
+              child: const TrText('Limpar'),
             ),
         ],
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro: $e')),
+        error: (e, _) => Center(child: TrText('Erro: $e')),
         data: (allProducts) {
           final wishlistProducts = allProducts
               .where((p) => wishlistIds.contains(p.id))

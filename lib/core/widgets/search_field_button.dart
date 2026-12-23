@@ -1,3 +1,4 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -20,7 +21,7 @@ class SearchFieldButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Pesquisar produtos',
+      label: tr(context, 'Pesquisar produtos'),
       child: Material(
         color: AppColors.surface,
         borderRadius: AppRadius.mdAll,
@@ -44,7 +45,7 @@ class SearchFieldButton extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: Text(
+                  child: TrText(
                     hint,
                     style: AppText.body.copyWith(color: AppColors.textHint),
                     maxLines: 1,
