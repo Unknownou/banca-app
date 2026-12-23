@@ -27,7 +27,8 @@ class SupabaseNotificationRepository implements NotificationRepository {
   Future<void> markRead(String id) async {
     await ApiClient.client
         .from('notifications')
-        .update({'is_read': true}).eq('id', id);
+        .update({'is_read': true})
+        .eq('id', id);
   }
 
   @override
@@ -36,7 +37,8 @@ class SupabaseNotificationRepository implements NotificationRepository {
     if (id == null) return;
     await ApiClient.client
         .from('notifications')
-        .update({'is_read': true}).eq('user_id', id);
+        .update({'is_read': true})
+        .eq('user_id', id);
   }
 
   // notifications are created by the server only

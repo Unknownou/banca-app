@@ -7,25 +7,23 @@ extension AdTypeX on AdType {
   String get dbValue => name;
 
   String get label => switch (this) {
-        AdType.product => 'Produto em destaque',
-        AdType.store => 'Loja em destaque',
-        AdType.banner => 'Banner publicitário',
-      };
+    AdType.product => 'Produto em destaque',
+    AdType.store => 'Loja em destaque',
+    AdType.banner => 'Banner publicitário',
+  };
 
   String get description => switch (this) {
-        AdType.product =>
-          'O seu produto aparece com maior visibilidade nas pesquisas e categorias.',
-        AdType.store =>
-          'A sua loja ganha destaque na lista de lojas do marketplace.',
-        AdType.banner =>
-          'Um banner seu aparece na página inicial da BANCA.',
-      };
+    AdType.product => 'O seu produto aparece com maior visibilidade nas pesquisas e categorias.',
+    AdType.store =>
+      'A sua loja ganha destaque na lista de lojas do marketplace.',
+    AdType.banner => 'Um banner seu aparece na página inicial da BANCA.',
+  };
 
   static AdType parse(String? value) => switch (value) {
-        'store' => AdType.store,
-        'banner' => AdType.banner,
-        _ => AdType.product,
-      };
+    'store' => AdType.store,
+    'banner' => AdType.banner,
+    _ => AdType.product,
+  };
 }
 
 /// Where a request stands. The seller only ever creates one and watches it;
@@ -43,51 +41,50 @@ enum AdRequestStatus {
 
 extension AdRequestStatusX on AdRequestStatus {
   String get label => switch (this) {
-        AdRequestStatus.pending => 'Pedido enviado',
-        AdRequestStatus.reviewing => 'Em análise',
-        AdRequestStatus.quoted => 'Proposta enviada',
-        AdRequestStatus.awaitingPayment => 'Aguarda pagamento',
-        AdRequestStatus.paid => 'Pagamento confirmado',
-        AdRequestStatus.published => 'Publicado',
-        AdRequestStatus.rejected => 'Recusado',
-        AdRequestStatus.cancelled => 'Cancelado',
-      };
+    AdRequestStatus.pending => 'Pedido enviado',
+    AdRequestStatus.reviewing => 'Em análise',
+    AdRequestStatus.quoted => 'Proposta enviada',
+    AdRequestStatus.awaitingPayment => 'Aguarda pagamento',
+    AdRequestStatus.paid => 'Pagamento confirmado',
+    AdRequestStatus.published => 'Publicado',
+    AdRequestStatus.rejected => 'Recusado',
+    AdRequestStatus.cancelled => 'Cancelado',
+  };
 
   /// What the seller should do next, in plain words.
   String get hint => switch (this) {
-        AdRequestStatus.pending =>
-          'A nossa equipa comercial vai analisar o seu pedido.',
-        AdRequestStatus.reviewing =>
-          'Estamos a analisar o produto e a disponibilidade.',
-        AdRequestStatus.quoted =>
-          'Veja a proposta no suporte e diga-nos se aceita.',
-        AdRequestStatus.awaitingPayment =>
-          'Efectue o pagamento e avise-nos pelo suporte.',
-        AdRequestStatus.paid =>
-          'Pagamento recebido. O anúncio será publicado em breve.',
-        AdRequestStatus.published => 'O seu anúncio está no ar.',
-        AdRequestStatus.rejected => 'Veja o motivo abaixo.',
-        AdRequestStatus.cancelled => 'Este pedido foi cancelado.',
-      };
+    AdRequestStatus.pending =>
+      'A nossa equipa comercial vai analisar o seu pedido.',
+    AdRequestStatus.reviewing =>
+      'Estamos a analisar o produto e a disponibilidade.',
+    AdRequestStatus.quoted =>
+      'Veja a proposta no suporte e diga-nos se aceita.',
+    AdRequestStatus.awaitingPayment =>
+      'Efectue o pagamento e avise-nos pelo suporte.',
+    AdRequestStatus.paid =>
+      'Pagamento recebido. O anúncio será publicado em breve.',
+    AdRequestStatus.published => 'O seu anúncio está no ar.',
+    AdRequestStatus.rejected => 'Veja o motivo abaixo.',
+    AdRequestStatus.cancelled => 'Este pedido foi cancelado.',
+  };
 
   bool get isOpen => switch (this) {
-        AdRequestStatus.rejected ||
-        AdRequestStatus.cancelled ||
-        AdRequestStatus.published =>
-          false,
-        _ => true,
-      };
+    AdRequestStatus.rejected ||
+    AdRequestStatus.cancelled ||
+    AdRequestStatus.published => false,
+    _ => true,
+  };
 
   static AdRequestStatus parse(String? value) => switch (value) {
-        'reviewing' => AdRequestStatus.reviewing,
-        'quoted' => AdRequestStatus.quoted,
-        'awaiting_payment' => AdRequestStatus.awaitingPayment,
-        'paid' => AdRequestStatus.paid,
-        'published' => AdRequestStatus.published,
-        'rejected' => AdRequestStatus.rejected,
-        'cancelled' => AdRequestStatus.cancelled,
-        _ => AdRequestStatus.pending,
-      };
+    'reviewing' => AdRequestStatus.reviewing,
+    'quoted' => AdRequestStatus.quoted,
+    'awaiting_payment' => AdRequestStatus.awaitingPayment,
+    'paid' => AdRequestStatus.paid,
+    'published' => AdRequestStatus.published,
+    'rejected' => AdRequestStatus.rejected,
+    'cancelled' => AdRequestStatus.cancelled,
+    _ => AdRequestStatus.pending,
+  };
 }
 
 class AdRequest {

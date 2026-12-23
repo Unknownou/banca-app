@@ -39,8 +39,10 @@ class PushService {
   static Future<void> _register(String token) async {
     if (ApiClient.auth.currentUser == null) return;
     try {
-      await ApiClient.client.rpc('register_device_token',
-          params: {'p_token': token, 'p_platform': 'android'});
+      await ApiClient.client.rpc(
+        'register_device_token',
+        params: {'p_token': token, 'p_platform': 'android'},
+      );
     } catch (e) {
       debugPrint('Registo push: $e');
     }
@@ -52,8 +54,10 @@ class PushService {
     try {
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
-        await ApiClient.client
-            .rpc('unregister_device_token', params: {'p_token': token});
+        await ApiClient.client.rpc(
+          'unregister_device_token',
+          params: {'p_token': token},
+        );
       }
     } catch (e) {
       debugPrint('Remover push: $e');

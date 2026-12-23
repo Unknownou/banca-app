@@ -124,8 +124,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount:
-                              '-${formatMt(order.totalAmount * 0.15)}',
+                          amount: '-${formatMt(order.totalAmount * 0.15)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),

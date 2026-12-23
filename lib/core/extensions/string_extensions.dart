@@ -2,10 +2,10 @@ extension StringX on String {
   String get initials => isEmpty
       ? ''
       : split(' ')
-          .where((w) => w.isNotEmpty)
-          .take(2)
-          .map((w) => w[0].toUpperCase())
-          .join();
+            .where((w) => w.isNotEmpty)
+            .take(2)
+            .map((w) => w[0].toUpperCase())
+            .join();
 
   String get capitalizeFirst =>
       isEmpty ? '' : '${this[0].toUpperCase()}${substring(1)}';

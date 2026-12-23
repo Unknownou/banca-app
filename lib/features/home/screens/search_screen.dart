@@ -11,7 +11,8 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
-import '../../../data/mock/mock_categories.dart';
+
+import 'package:banca_app/core/data/categories.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -111,7 +112,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onSelected: (_) =>
                             setModalState(() => tempCategory = null),
                       ),
-                      ...mockCategories.map(
+                      ...appCategories.map(
                         (cat) => FilterChip(
                           label: Text(cat.name),
                           selected: tempCategory == cat.id,

@@ -20,7 +20,11 @@ class SellerPromotionsScreen extends ConsumerWidget {
         appBar: AppBar(
           title: const Text('Descontos da minha loja'),
           bottom: const TabBar(
-              tabs: [Tab(text: 'Promoções'), Tab(text: 'Cupões')]),
+            tabs: [
+              Tab(text: 'Promoções'),
+              Tab(text: 'Cupões'),
+            ],
+          ),
         ),
         body: const TabBarView(children: [_Promotions(), _Coupons()]),
       ),
@@ -29,7 +33,10 @@ class SellerPromotionsScreen extends ConsumerWidget {
 }
 
 Future<bool> _run(
-    BuildContext context, Future<void> Function() action, String done) async {
+  BuildContext context,
+  Future<void> Function() action,
+  String done,
+) async {
   try {
     await action();
     if (context.mounted) AppSnackbar.success(context, done);
@@ -46,8 +53,7 @@ class _Promotions extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final uid = ref.read(authProvider).user?.id;
     if (uid == null) return;
-    final products =
-        await ref.read(productRepositoryProvider).getBySeller(uid);
+    final products = await ref.read(productRepositoryProvider).getBySeller(uid);
     if (!context.mounted) return;
     String? productId;
     final price = TextEditingController();
@@ -65,17 +71,21 @@ class _Promotions extends ConsumerWidget {
               items: [
                 for (final p in products)
                   DropdownMenuItem(
-                      value: p.id,
-                      child: Text('${p.name} (${p.price.toStringAsFixed(0)} MT)',
-                          overflow: TextOverflow.ellipsis)),
+                    value: p.id,
+                    child: Text(
+                      '${p.name} (${p.price.toStringAsFixed(0)} MT)',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
               ],
               onChanged: (v) => productId = v,
             ),
             TextField(
               controller: price,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Preço promocional (MT)'),
+              decoration: const InputDecoration(
+                labelText: 'Preço promocional (MT)',
+              ),
             ),
             TextField(
               controller: days,
@@ -86,11 +96,13 @@ class _Promotions extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Publicar')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Publicar'),
+          ),
         ],
       ),
     );
@@ -102,11 +114,17 @@ class _Promotions extends ConsumerWidget {
       return;
     }
     await _run(context, () async {
-      await ApiClient.client.rpc('set_promotion', params: {
-        'p_product': productId,
-        'p_price': value,
-        'p_ends': DateTime.now().toUtc().add(Duration(days: n)).toIso8601String(),
-      });
+      await ApiClient.client.rpc(
+        'set_promotion',
+        params: {
+          'p_product': productId,
+          'p_price': value,
+          'p_ends': DateTime.now()
+              .toUtc()
+              .add(Duration(days: n))
+              .toIso8601String(),
+        },
+      );
     }, 'Promoção publicada');
     ref.invalidate(myPromotionsProvider);
   }
@@ -128,18 +146,22 @@ class _Promotions extends ConsumerWidget {
           icon: const Icon(Icons.add),
           label: const Text('Nova promoção'),
         ),
-        for (final p in ref.watch(myPromotionsProvider).valueOrNull ?? <DbRow>[])
+        for (final p
+            in ref.watch(myPromotionsProvider).valueOrNull ?? <DbRow>[])
           Card(
             child: ListTile(
               title: Text((p['product'] as Map?)?['name'] as String? ?? ''),
               subtitle: Text(
-                  '${p['original_price']} MT → ${p['promo_price']} MT · ${labels[p['status']]}'),
+                '${p['original_price']} MT → ${p['promo_price']} MT · ${labels[p['status']]}',
+              ),
               trailing: ['scheduled', 'active'].contains(p['status'])
                   ? TextButton(
                       onPressed: () async {
                         await _run(context, () async {
-                          await ApiClient.client.rpc('stop_promotion',
-                              params: {'p_id': p['id']});
+                          await ApiClient.client.rpc(
+                            'stop_promotion',
+                            params: {'p_id': p['id']},
+                          );
                         }, 'Promoção cancelada');
                         ref.invalidate(myPromotionsProvider);
                       },
@@ -183,10 +205,14 @@ class _Coupons extends ConsumerWidget {
                 decoration: const InputDecoration(labelText: 'Tipo'),
                 items: const [
                   DropdownMenuItem(
-                      value: 'percentage', child: Text('Percentagem')),
+                    value: 'percentage',
+                    child: Text('Percentagem'),
+                  ),
                   DropdownMenuItem(value: 'fixed', child: Text('Valor fixo')),
                   DropdownMenuItem(
-                      value: 'free_delivery', child: Text('Entrega grátis')),
+                    value: 'free_delivery',
+                    child: Text('Entrega grátis'),
+                  ),
                 ],
                 onChanged: (v) => type = v ?? type,
               ),
@@ -204,11 +230,13 @@ class _Coupons extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Enviar')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Enviar'),
+          ),
         ],
       ),
     );
@@ -229,8 +257,10 @@ class _Coupons extends ConsumerWidget {
         'discount_value': amount,
         'min_purchase': double.tryParse(min.text) ?? 0,
         'max_uses': int.tryParse(uses.text),
-        'valid_until':
-            DateTime.now().toUtc().add(Duration(days: n)).toIso8601String(),
+        'valid_until': DateTime.now()
+            .toUtc()
+            .add(Duration(days: n))
+            .toIso8601String(),
       });
     }, 'Cupão enviado para aprovação');
     ref.invalidate(myStoreCouponsProvider);
@@ -252,18 +282,21 @@ class _Coupons extends ConsumerWidget {
           icon: const Icon(Icons.add),
           label: const Text('Novo cupão'),
         ),
-        for (final c in ref.watch(myStoreCouponsProvider).valueOrNull ?? <DbRow>[])
+        for (final c
+            in ref.watch(myStoreCouponsProvider).valueOrNull ?? <DbRow>[])
           Card(
             child: SwitchListTile(
               title: Text('${c['code']} · ${couponHeadline(c)}'),
               subtitle: Text(
-                  '${labels[c['approval_status']]} · usado ${c['used_count']} vez(es)'),
+                '${labels[c['approval_status']]} · usado ${c['used_count']} vez(es)',
+              ),
               value: c['active'] as bool? ?? false,
               onChanged: (on) async {
                 await _run(context, () async {
                   await ApiClient.client
                       .from('coupons')
-                      .update({'active': on}).eq('id', c['id'] as Object);
+                      .update({'active': on})
+                      .eq('id', c['id'] as Object);
                 }, on ? 'Cupão activado' : 'Cupão suspenso');
                 ref.invalidate(myStoreCouponsProvider);
               },

@@ -9,10 +9,7 @@ abstract class AuthRepository {
     String? name,
     String? province,
   });
-  Future<User> login({
-    required String phone,
-    required String password,
-  });
+  Future<User> login({required String phone, required String password});
   Future<void> logout();
   Future<User?> getCurrentUser();
   Future<User> updateProfile(User user);

@@ -26,10 +26,7 @@ class TermsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Última actualização: Dezembro 2026',
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                color: AppColors.textHint,
-              ),
+              style: GoogleFonts.inter(fontSize: 13, color: AppColors.textHint),
             ),
             const SizedBox(height: 24),
             _buildSection(

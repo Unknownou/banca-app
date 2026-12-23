@@ -10,7 +10,8 @@ import '../../../core/widgets/category_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
-import '../../../data/mock/mock_categories.dart';
+
+import 'package:banca_app/core/data/categories.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
   /// A categoria com que o ecrã abre, vinda de `/categories?categoria=<id>`.
@@ -36,14 +37,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     // pode deixar o ecrã a filtrar por uma categoria que não há, com o título
     // a dizer "Todos os produtos" e a lista vazia.
     final pedida = widget.categoriaInicial;
-    if (pedida != null && mockCategories.any((c) => c.id == pedida)) {
+    if (pedida != null && appCategories.any((c) => c.id == pedida)) {
       _selectedCategoryId = pedida;
     }
   }
 
   String get _headerTitle {
     if (_selectedCategoryId == null) return 'Todos os produtos';
-    final cat = mockCategories.where((c) => c.id == _selectedCategoryId);
+    final cat = appCategories.where((c) => c.id == _selectedCategoryId);
     return cat.isNotEmpty ? cat.first.name : 'Todos os produtos';
   }
 
@@ -62,10 +63,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               scrollDirection: Axis.horizontal,
-              itemCount: mockCategories.length,
+              itemCount: appCategories.length,
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
-                final cat = mockCategories[index];
+                final cat = appCategories[index];
                 return CategoryChip(
                   category: cat,
                   isSelected: cat.id == _selectedCategoryId,

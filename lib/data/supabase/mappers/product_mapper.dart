@@ -1,5 +1,5 @@
 import '../../../core/models/product.dart';
-import '../../mock/mock_categories.dart';
+import '../../../core/data/categories.dart';
 
 /// Traduz entre a tabela `product` real e o modelo `Product` da aplicação.
 ///
@@ -16,8 +16,7 @@ class ProductMapper {
 
   /// As colunas a pedir ao PostgREST, com o nome da loja vindo de
   /// `seller_profile` (product.seller_id -> seller_profile.profile_id).
-  static const String selection =
-      '*, seller_profile(store_name, verified)';
+  static const String selection = '*, seller_profile(store_name, verified)';
 
   static Product fromRow(Map<String, dynamic> row) {
     final seller = row['seller_profile'] as Map<String, dynamic>?;

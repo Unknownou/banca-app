@@ -128,11 +128,13 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       return;
     }
 
-    await ref.read(authProvider.notifier).requestOtp(
-      phone: OperatorDetector.normalize(phone),
-      name: _nameController.text.trim(),
-      province: _selectedProvince,
-    );
+    await ref
+        .read(authProvider.notifier)
+        .requestOtp(
+          phone: OperatorDetector.normalize(phone),
+          name: _nameController.text.trim(),
+          province: _selectedProvince,
+        );
 
     if (!mounted) return;
     final authState = ref.read(authProvider);
@@ -156,7 +158,9 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
         onVerified: () async {
           Navigator.of(context).pop();
 
-          await ref.read(authProvider.notifier).submitKyc(
+          await ref
+              .read(authProvider.notifier)
+              .submitKyc(
                 nuit: _nuitController.text.trim(),
                 biNumber: _biNumberController.text.trim(),
                 biPhotoFrontUrl: _biPhotoFrontPath ?? '',
@@ -270,7 +274,8 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
               hintText: 'Numero de telefone',
               prefixIcon: const Icon(Icons.phone_outlined),
               prefixText: '+258 ',
-              suffixIcon: _detectedOperator != null &&
+              suffixIcon:
+                  _detectedOperator != null &&
                       _detectedOperator!.operator_ != MobileOperator.unknown
                   ? Padding(
                       padding: const EdgeInsets.only(right: 12),
@@ -279,8 +284,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                           _detectedOperator!.shortName,
                           style: const TextStyle(fontSize: 11),
                         ),
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                       ),
                     )
@@ -386,16 +390,14 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             label: 'BI - Frente',
             icon: Icons.credit_card,
             isSelected: _biPhotoFrontPath != null,
-            onTap: () =>
-                _pickImage('bi_frente', (p) => _biPhotoFrontPath = p),
+            onTap: () => _pickImage('bi_frente', (p) => _biPhotoFrontPath = p),
           ),
           const SizedBox(height: 12),
           _PhotoUploadCard(
             label: 'BI - Verso',
             icon: Icons.credit_card,
             isSelected: _biPhotoBackPath != null,
-            onTap: () =>
-                _pickImage('bi_verso', (p) => _biPhotoBackPath = p),
+            onTap: () => _pickImage('bi_verso', (p) => _biPhotoBackPath = p),
           ),
           const SizedBox(height: 12),
           _PhotoUploadCard(
@@ -410,7 +412,9 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             icon: Icons.storefront,
             isSelected: _establishmentPhotoPath != null,
             onTap: () => _pickImage(
-                'estabelecimento', (p) => _establishmentPhotoPath = p),
+              'estabelecimento',
+              (p) => _establishmentPhotoPath = p,
+            ),
           ),
         ],
       ),
@@ -499,8 +503,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
             children: [
               Checkbox(
                 value: _acceptedTerms,
-                onChanged: (v) =>
-                    setState(() => _acceptedTerms = v ?? false),
+                onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
               ),
               Expanded(
                 child: GestureDetector(
@@ -679,9 +682,7 @@ class _PhotoUploadCard extends StatelessWidget {
                 : AppColors.border,
           ),
           borderRadius: BorderRadius.circular(12),
-          color: isSelected
-              ? AppColors.success.withValues(alpha: 0.05)
-              : null,
+          color: isSelected ? AppColors.success.withValues(alpha: 0.05) : null,
         ),
         child: Row(
           children: [

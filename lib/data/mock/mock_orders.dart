@@ -9,7 +9,8 @@ final List<Order> mockOrders = [
       OrderItem(
         productId: '2',
         productName: 'Mala Feminina Elegante',
-        productImageUrl: 'https://placehold.co/400x400/FCE7F3/9D174D/png?text=Mala+1',
+        productImageUrl:
+            'https://placehold.co/400x400/FCE7F3/9D174D/png?text=Mala+1',
         price: 1999,
         quantity: 1,
         sellerName: 'Moda Maputo',
@@ -47,7 +48,8 @@ final List<Order> mockOrders = [
       OrderItem(
         productId: '1',
         productName: 'Ténis Esportivos Unissexo',
-        productImageUrl: 'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
+        productImageUrl:
+            'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
         price: 1499,
         quantity: 2,
         sellerName: 'Loja do João',
@@ -86,7 +88,8 @@ final List<Order> mockOrders = [
       OrderItem(
         productId: '4',
         productName: 'Fones Bluetooth Sem Fio',
-        productImageUrl: 'https://placehold.co/400x400/DCFCE7/166534/png?text=Fones',
+        productImageUrl:
+            'https://placehold.co/400x400/DCFCE7/166534/png?text=Fones',
         price: 2499,
         quantity: 1,
         sellerName: 'Loja do João',
@@ -95,7 +98,8 @@ final List<Order> mockOrders = [
       OrderItem(
         productId: '6',
         productName: 'Creme Hidratante Corporal',
-        productImageUrl: 'https://placehold.co/400x400/FFE4E6/9F1239/png?text=Creme',
+        productImageUrl:
+            'https://placehold.co/400x400/FFE4E6/9F1239/png?text=Creme',
         price: 599,
         quantity: 3,
         sellerName: 'Loja do João',
@@ -123,7 +127,8 @@ final List<Order> mockOrders = [
       OrderItem(
         productId: '1',
         productName: 'Ténis Esportivos Unissexo',
-        productImageUrl: 'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
+        productImageUrl:
+            'https://placehold.co/400x400/DBEAFE/1E3A8A/png?text=T%C3%A9nis+1',
         price: 1499,
         quantity: 1,
         sellerName: 'Loja do João',

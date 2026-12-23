@@ -8,7 +8,8 @@ import '../../../data/di/repositories_module.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../../../data/mock/mock_categories.dart';
+
+import 'package:banca_app/core/data/categories.dart';
 
 class AddEditProductScreen extends ConsumerStatefulWidget {
   final String? productId;
@@ -245,8 +246,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedCategoryId,
                 decoration: const InputDecoration(labelText: 'Categoria'),
-                items: mockCategories
-                    .where((c) => c.id != '8')
+                items: appCategories
                     .map(
                       (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
                     )

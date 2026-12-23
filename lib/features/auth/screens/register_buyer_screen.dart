@@ -77,11 +77,13 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
       return;
     }
 
-    await ref.read(authProvider.notifier).requestOtp(
-      phone: OperatorDetector.normalize(phone),
-      name: _nameController.text.trim(),
-      province: _selectedProvince,
-    );
+    await ref
+        .read(authProvider.notifier)
+        .requestOtp(
+          phone: OperatorDetector.normalize(phone),
+          name: _nameController.text.trim(),
+          province: _selectedProvince,
+        );
 
     if (!mounted) return;
     final authState = ref.read(authProvider);
@@ -159,9 +161,9 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                   hintText: 'Número de telefone',
                   prefixIcon: const Icon(Icons.phone_outlined),
                   prefixText: '+258 ',
-                  suffixIcon: _detectedOperator != null &&
-                          _detectedOperator!.operator_ !=
-                              MobileOperator.unknown
+                  suffixIcon:
+                      _detectedOperator != null &&
+                          _detectedOperator!.operator_ != MobileOperator.unknown
                       ? Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: Chip(

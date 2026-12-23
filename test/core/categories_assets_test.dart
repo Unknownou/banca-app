@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:banca_app/data/mock/mock_categories.dart';
+import 'package:banca_app/core/data/categories.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Guardas entre as categorias, os ficheiros no disco e a base de dados.
@@ -11,13 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('ilustrações das categorias', () {
     test('cada categoria tem uma ilustração', () {
-      for (final c in mockCategories) {
+      for (final c in appCategories) {
         expect(c.assetPath, isNotNull, reason: '${c.id} ficou sem assetPath');
       }
     });
 
     test('cada ilustração existe mesmo no disco', () {
-      for (final c in mockCategories) {
+      for (final c in appCategories) {
         expect(
           File(c.assetPath!).existsSync(),
           isTrue,
@@ -28,7 +28,7 @@ void main() {
 
     test('o nome do ficheiro é o id da categoria', () {
       // É o que impede o ficheiro e o id de divergirem sem se dar por isso.
-      for (final c in mockCategories) {
+      for (final c in appCategories) {
         expect(c.assetPath, 'assets/categories/${c.id}.png');
       }
     });
@@ -43,7 +43,7 @@ void main() {
     });
 
     test('cada id é aceite pela base de dados', () {
-      for (final c in mockCategories) {
+      for (final c in appCategories) {
         expect(categoriasValidas, contains(c.id));
       }
     });
@@ -57,7 +57,7 @@ void main() {
           .map((f) => f.uri.pathSegments.last)
           .where((n) => n.endsWith('.png'))
           .toSet();
-      final esperados = mockCategories.map((c) => '${c.id}.png').toSet();
+      final esperados = appCategories.map((c) => '${c.id}.png').toSet();
       expect(naPasta, esperados);
     });
   });

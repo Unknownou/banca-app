@@ -14,7 +14,11 @@ class LoginRequiredDialog extends StatelessWidget {
   static Future<bool> show(BuildContext context, {String? message}) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (_) => LoginRequiredDialog(message: message ?? 'Precisa de uma conta para aceder a esta funcionalidade.'),
+      builder: (_) => LoginRequiredDialog(
+        message:
+            message ??
+            'Precisa de uma conta para aceder a esta funcionalidade.',
+      ),
     );
     return result ?? false;
   }

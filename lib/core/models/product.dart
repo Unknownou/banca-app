@@ -106,8 +106,7 @@ class Product {
       : null;
 
   String get formattedPrice => priceMT.formatted;
-  String get formattedOriginalPrice =>
-      originalPriceMT?.formatted ?? '';
+  String get formattedOriginalPrice => originalPriceMT?.formatted ?? '';
 
   Product copyWith({
     String? id,

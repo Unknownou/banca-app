@@ -130,7 +130,8 @@ class User {
       biPhotoFrontUrl: biPhotoFrontUrl ?? this.biPhotoFrontUrl,
       biPhotoBackUrl: biPhotoBackUrl ?? this.biPhotoBackUrl,
       selfieUrl: selfieUrl ?? this.selfieUrl,
-      establishmentPhotoUrl: establishmentPhotoUrl ?? this.establishmentPhotoUrl,
+      establishmentPhotoUrl:
+          establishmentPhotoUrl ?? this.establishmentPhotoUrl,
       kycRejectionReason: kycRejectionReason ?? this.kycRejectionReason,
       walletId: walletId ?? this.walletId,
     );

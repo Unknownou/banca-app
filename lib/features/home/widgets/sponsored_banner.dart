@@ -5,8 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/ad.dart';
 import '../../../data/di/repositories_module.dart';
 
-final _homeBannersProvider =
-    FutureProvider.autoDispose<List<SponsoredAd>>((ref) {
+final _homeBannersProvider = FutureProvider.autoDispose<List<SponsoredAd>>((
+  ref,
+) {
   return ref.watch(adsRepositoryProvider).sponsoredFor('home_banner', limit: 1);
 });
 
@@ -62,8 +63,10 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(20),

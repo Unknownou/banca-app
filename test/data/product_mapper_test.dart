@@ -1,5 +1,5 @@
 import 'package:banca_app/core/models/product.dart';
-import 'package:banca_app/data/mock/mock_categories.dart';
+import 'package:banca_app/core/data/categories.dart';
 import 'package:banca_app/data/supabase/mappers/product_mapper.dart';
 import 'package:banca_app/data/supabase/repositories/supabase_product_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -254,7 +254,7 @@ void main() {
         contains('Categoria'),
       );
       expect(
-        ProductMapper.validate(com(categoryId: 'desporto')),
+        ProductMapper.validate(com(categoryId: 'nao-existe')),
         contains('Categoria'),
       );
     });
@@ -265,10 +265,15 @@ void main() {
     // de dados. Este teste existe para que ninguém acrescente uma categoria na
     // aplicação sem a acrescentar também na base de dados — que foi exactamente
     // a divergência que partiu a publicação de produtos.
-    const naBaseDeDados = {'moda', 'eletronicos', 'casa', 'beleza', 'outros'};
+    const naBaseDeDados = {
+      'moda', 'eletronicos', 'computadores', 'casa', 'beleza', 'saude',
+      'alimentacao', 'desporto', 'brinquedos', 'livros', 'automoveis',
+      'construcao', 'agricultura', 'animais', 'acessorios', 'artesanato',
+      'servicos', 'outros',
+    };
 
     test('as categorias mostradas são as que a base de dados aceita', () {
-      final mostradas = mockCategories.map((c) => c.id).toSet();
+      final mostradas = appCategories.map((c) => c.id).toSet();
       expect(mostradas, naBaseDeDados);
     });
 
@@ -277,7 +282,7 @@ void main() {
     });
 
     test('nenhuma categoria repetida, senão o menu suspenso rebenta', () {
-      final ids = mockCategories.map((c) => c.id).toList();
+      final ids = appCategories.map((c) => c.id).toList();
       expect(ids.toSet().length, ids.length);
     });
   });

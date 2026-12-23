@@ -95,10 +95,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         children: [
           Text(
             'Saldo Disponivel',
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: Colors.white70,
-            ),
+            style: GoogleFonts.inter(fontSize: 14, color: Colors.white70),
           ),
           const SizedBox(height: 8),
           walletAsync.when(
@@ -257,10 +254,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textHint,
-            ),
+            style: GoogleFonts.inter(fontSize: 13, color: AppColors.textHint),
           ),
         ],
       ),
@@ -336,7 +330,9 @@ class _TransactionTile extends StatelessWidget {
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
@@ -442,9 +438,9 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     });
 
     try {
-      final result = await ref.read(walletRepositoryProvider).deposit(
-            amountCents: (amount * 100).round(),
-          );
+      final result = await ref
+          .read(walletRepositoryProvider)
+          .deposit(amountCents: (amount * 100).round());
 
       if (!mounted) return;
 
@@ -531,11 +527,15 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
               ),
               child: Column(
                 children: [
-                  _SummaryRow(label: 'Valor', value: '${amount.toStringAsFixed(0)} MT'),
                   _SummaryRow(
-                      label: 'Taxa Paysuite (3%)',
-                      value: '$fee MT',
-                      isNegative: true),
+                    label: 'Valor',
+                    value: '${amount.toStringAsFixed(0)} MT',
+                  ),
+                  _SummaryRow(
+                    label: 'Taxa Paysuite (3%)',
+                    value: '$fee MT',
+                    isNegative: true,
+                  ),
                   const Divider(),
                   _SummaryRow(
                     label: 'Recebera na carteira',
@@ -554,14 +554,17 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed:
-                  amount >= 100 && !_submitting ? () => _submit(amount) : null,
+              onPressed: amount >= 100 && !_submitting
+                  ? () => _submit(amount)
+                  : null,
               child: _submitting
                   ? const SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Text('Depositar'),
             ),
@@ -602,9 +605,9 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
     });
 
     try {
-      final result = await ref.read(walletRepositoryProvider).withdraw(
-            amountCents: (amount * 100).round(),
-          );
+      final result = await ref
+          .read(walletRepositoryProvider)
+          .withdraw(amountCents: (amount * 100).round());
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -712,8 +715,9 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
               child: Column(
                 children: [
                   _SummaryRow(
-                      label: 'Valor a levantar',
-                      value: '${amount.toStringAsFixed(0)} MT'),
+                    label: 'Valor a levantar',
+                    value: '${amount.toStringAsFixed(0)} MT',
+                  ),
                   _SummaryRow(label: 'Taxa', value: '0 MT (gratis!)'),
                   const Divider(),
                   _SummaryRow(
@@ -737,7 +741,8 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: amount >= 100 &&
+              onPressed:
+                  amount >= 100 &&
                       amount <= 50000 &&
                       !overBalance &&
                       !_submitting
@@ -748,7 +753,9 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Text('Levantar'),
             ),

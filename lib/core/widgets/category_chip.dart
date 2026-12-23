@@ -38,7 +38,9 @@ class CategoryChip extends StatelessWidget {
                   // A ilustração fica sempre sobre fundo claro. Antes, escolher
                   // pintava o quadrado de azul sólido — com um ícone 3D também
                   // azul, a figura desaparecia dentro do próprio destaque.
-                  color: isSelected ? Colors.white : chipColor.withValues(alpha: 0.08),
+                  color: isSelected
+                      ? Colors.white
+                      : chipColor.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: chipColor.withValues(alpha: isSelected ? 1 : 0.18),

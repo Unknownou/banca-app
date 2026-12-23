@@ -32,10 +32,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> login({
-    required String phone,
-    required String password,
-  }) async {
+  Future<User> login({required String phone, required String password}) async {
     await Future.delayed(const Duration(seconds: 1));
     _currentUser = User(
       id: 'u1',

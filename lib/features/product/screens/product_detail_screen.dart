@@ -9,7 +9,6 @@ import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
 import '../../../core/providers/auth_provider.dart';
-import '../../../core/providers/chat_provider.dart';
 import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/login_required_dialog.dart';
@@ -126,265 +125,249 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Hero(
-                  tag: 'product-image-${product.id}',
-                  child: SizedBox(
-                    height: 320,
-                    child: PageView.builder(
-                      itemCount: product.imageUrls.length,
-                      onPageChanged: (i) => setState(() => _currentImage = i),
-                      itemBuilder: (context, index) {
-                        return Container(
-                          color: AppColors.surfaceVariant,
-                          child: CachedNetworkImage(
-                            imageUrl: product.imageUrls[index],
-                            fit: BoxFit.cover,
-                            placeholder: (_, __) => const Center(
-                              child: SizedBox(
-                                width: 32,
-                                height: 32,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            ),
-                            errorWidget: (_, __, ___) => const Center(
-                              child: Icon(
-                                Icons.image,
-                                size: 64,
-                                color: AppColors.textHint,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                if (product.imageUrls.length > 1)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        product.imageUrls.length,
-                        (i) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          width: i == _currentImage ? 24 : 8,
-                          height: 8,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color: i == _currentImage
-                                ? AppColors.primary
-                                : AppColors.border,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        product.name,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.3,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      RatingStars(
-                        rating: product.rating,
-                        reviewCount: product.reviewCount,
-                        size: 18,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          PriceTag(
-                            price: product.price,
-                            originalPrice: product.originalPrice,
-                            fontSize: 22,
-                          ),
-                          if (product.discountPercent != null) ...[
-                            const SizedBox(width: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primarySurface,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                '-${product.discountPercent}%',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Icon(
-                                    Icons.local_shipping_outlined,
-                                    size: 18,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Entrega estimada',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 12,
-                                          color: AppColors.textSecondary,
-                                        ),
+                      Hero(
+                        tag: 'product-image-${product.id}',
+                        child: SizedBox(
+                          height: 320,
+                          child: PageView.builder(
+                            itemCount: product.imageUrls.length,
+                            onPageChanged: (i) =>
+                                setState(() => _currentImage = i),
+                            itemBuilder: (context, index) {
+                              return Container(
+                                color: AppColors.surfaceVariant,
+                                child: CachedNetworkImage(
+                                  imageUrl: product.imageUrls[index],
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, __) => const Center(
+                                    child: SizedBox(
+                                      width: 32,
+                                      height: 32,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${product.deliveryDaysMin}–${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              child: Divider(height: 1),
-                            ),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondary.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Icon(
-                                    Icons.storefront_outlined,
-                                    size: 18,
-                                    color: AppColors.secondary,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        product.sellerName,
-                                        style: GoogleFonts.inter(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                      if (product.sellerVerified) ...[
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                          Icons.verified,
-                                          size: 16,
-                                          color: AppColors.verified,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: () async {
-                                    final user = ref.read(authProvider).user;
-                                    if (user == null) return;
-                                    final chat = await ref
-                                        .read(chatProvider.notifier)
-                                        .startConversation(
-                                          buyerId: user.id,
-                                          buyerName: user.name,
-                                          sellerId: product.sellerId,
-                                          sellerName: product.sellerName,
-                                          productId: product.id,
-                                          productName: product.name,
-                                        );
-                                    if (context.mounted)
-                                      context.push('/chat/${chat.id}');
-                                  },
-                                  icon: const Icon(Icons.chat_outlined, size: 16),
-                                  label: const Text(
-                                    'Contactar',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                                  errorWidget: (_, __, ___) => const Center(
+                                    child: Icon(
+                                      Icons.image,
+                                      size: 64,
+                                      color: AppColors.textHint,
                                     ),
                                   ),
                                 ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      if (product.imageUrls.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(
+                              product.imageUrls.length,
+                              (i) => AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                width: i == _currentImage ? 24 : 8,
+                                height: 8,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: i == _currentImage
+                                      ? AppColors.primary
+                                      : AppColors.border,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              product.name,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                                letterSpacing: -0.3,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            RatingStars(
+                              rating: product.rating,
+                              reviewCount: product.reviewCount,
+                              size: 18,
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                PriceTag(
+                                  price: product.price,
+                                  originalPrice: product.originalPrice,
+                                  fontSize: 22,
+                                ),
+                                if (product.discountPercent != null) ...[
+                                  const SizedBox(width: 10),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primarySurface,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '-${product.discountPercent}%',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
+                            const SizedBox(height: 20),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primarySurface,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.local_shipping_outlined,
+                                          size: 18,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Entrega estimada',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 12,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${product.deliveryDaysMin}–${product.deliveryDaysMax} dias úteis em ${product.deliveryCity}',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    child: Divider(height: 1),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.secondary.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.storefront_outlined,
+                                          size: 18,
+                                          color: AppColors.secondary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              product.sellerName,
+                                              style: GoogleFonts.inter(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                            if (product.sellerVerified) ...[
+                                              const SizedBox(width: 4),
+                                              const Icon(
+                                                Icons.verified,
+                                                size: 16,
+                                                color: AppColors.verified,
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              product.description,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                                height: 1.6,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            _ReviewsSection(productId: widget.productId),
+                            const SizedBox(height: 24),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Text(
-                        product.description,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _ReviewsSection(productId: widget.productId),
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
               ),
               Container(
                 padding: EdgeInsets.fromLTRB(
-                  16, 12, 16, 12 + MediaQuery.of(context).padding.bottom,
+                  16,
+                  12,
+                  16,
+                  12 + MediaQuery.of(context).padding.bottom,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -444,9 +427,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             child: const SizedBox(
                               width: 38,
                               height: 38,
-                              child: Center(
-                                child: Icon(Icons.add, size: 18),
-                              ),
+                              child: Center(child: Icon(Icons.add, size: 18)),
                             ),
                           ),
                         ],
@@ -458,7 +439,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         onPressed: () {
                           final authState = ref.read(authProvider);
                           if (authState.isGuest && !authState.isAuthenticated) {
-                            LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                            LoginRequiredDialog.show(
+                              context,
+                              message: 'Crie uma conta para adicionar produtos ao carrinho.',
+                            );
                             return;
                           }
                           ref
@@ -476,7 +460,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                           );
                         },
-                        icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+                        icon: const Icon(
+                          Icons.shopping_cart_outlined,
+                          size: 18,
+                        ),
                         label: const Text('Carrinho'),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -492,7 +479,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         onPressed: () {
                           final authState = ref.read(authProvider);
                           if (authState.isGuest && !authState.isAuthenticated) {
-                            LoginRequiredDialog.show(context, message: 'Crie uma conta para comprar produtos.');
+                            LoginRequiredDialog.show(
+                              context,
+                              message: 'Crie uma conta para comprar produtos.',
+                            );
                             return;
                           }
                           ref

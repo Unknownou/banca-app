@@ -28,7 +28,8 @@ class SupabaseAdsRepository implements AdsRepository {
         .insert({
           'user_id': userId,
           'subject': 'Pedido de anúncio patrocinado — ${adType.label}',
-          'description': goal + (notes != null && notes.isNotEmpty ? '\n\n$notes' : ''),
+          'description':
+              goal + (notes != null && notes.isNotEmpty ? '\n\n$notes' : ''),
           'category': 'publicidade',
           'status': 'open',
           'priority': 'normal',
@@ -70,7 +71,10 @@ class SupabaseAdsRepository implements AdsRepository {
   }
 
   @override
-  Future<List<SponsoredAd>> sponsoredFor(String placement, {int limit = 10}) async {
+  Future<List<SponsoredAd>> sponsoredFor(
+    String placement, {
+    int limit = 10,
+  }) async {
     final data = await _client.rpc(
       'get_sponsored_ads',
       params: {'p_placement': placement, 'p_limit': limit},

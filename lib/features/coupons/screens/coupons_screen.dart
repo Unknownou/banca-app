@@ -13,7 +13,11 @@ class CouponsScreen extends ConsumerWidget {
   const CouponsScreen({super.key});
 
   Future<void> _toggle(
-      BuildContext context, WidgetRef ref, String id, bool saved) async {
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    bool saved,
+  ) async {
     try {
       final table = ApiClient.client.from('saved_coupons');
       if (saved) {
@@ -41,7 +45,8 @@ class CouponsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Centro de Cupões')),
       body: coupons.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => const Center(child: Text('Não foi possível carregar.')),
+        error: (e, _) =>
+            const Center(child: Text('Não foi possível carregar.')),
         data: (list) => list.isEmpty
             ? const EmptyState(
                 icon: Icons.local_offer_outlined,
@@ -76,29 +81,41 @@ class CouponsScreen extends ConsumerWidget {
                               ),
                               IconButton(
                                 tooltip: 'Guardar',
-                                icon: Icon(isSaved
-                                    ? Icons.bookmark
-                                    : Icons.bookmark_border),
+                                icon: Icon(
+                                  isSaved
+                                      ? Icons.bookmark
+                                      : Icons.bookmark_border,
+                                ),
                                 onPressed: () => _toggle(
-                                    context, ref, c['id'] as String, isSaved),
+                                  context,
+                                  ref,
+                                  c['id'] as String,
+                                  isSaved,
+                                ),
                               ),
                             ],
                           ),
-                          Text(c['seller_id'] == null
-                              ? 'Cupão BANCA'
-                              : 'Só na loja ${store ?? ''}'),
+                          Text(
+                            c['seller_id'] == null
+                                ? 'Cupão BANCA'
+                                : 'Só na loja ${store ?? ''}',
+                          ),
                           const SizedBox(height: 4),
-                          Text(couponTerms(c),
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary)),
+                          Text(
+                            couponTerms(c),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           OutlinedButton.icon(
                             icon: const Icon(Icons.copy, size: 16),
                             label: Text(c['code'] as String),
                             onPressed: () {
                               Clipboard.setData(
-                                  ClipboardData(text: c['code'] as String));
+                                ClipboardData(text: c['code'] as String),
+                              );
                               AppSnackbar.success(context, 'Código copiado');
                             },
                           ),

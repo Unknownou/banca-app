@@ -9,5 +9,5 @@ final walletProvider = FutureProvider.autoDispose<Wallet>((ref) async {
 
 final walletTransactionsProvider =
     FutureProvider.autoDispose<List<WalletTransaction>>((ref) async {
-  return ref.watch(walletRepositoryProvider).getTransactions(limit: 50);
-});
+      return ref.watch(walletRepositoryProvider).getTransactions(limit: 50);
+    });

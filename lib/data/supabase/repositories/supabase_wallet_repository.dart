@@ -44,9 +44,7 @@ class SupabaseWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<DepositResult> deposit({
-    required int amountCents,
-  }) async {
+  Future<DepositResult> deposit({required int amountCents}) async {
     final response = await _client.functions.invoke(
       'paysuite-deposit',
       body: {'amount_cents': amountCents},

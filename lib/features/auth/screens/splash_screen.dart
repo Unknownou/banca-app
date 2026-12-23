@@ -114,70 +114,70 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             const Positioned.fill(child: LiquidWaves()),
             Center(
               child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedBuilder(
-                animation: Listenable.merge([
-                  _logoController,
-                  _pulseController,
-                ]),
-                builder: (context, child) {
-                  return Opacity(
-                    opacity: _logoOpacity.value,
-                    child: Transform.scale(
-                      scale: _logoScale.value * _pulseScale.value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: const BancaLogoTile(size: 118, animate: true),
-              ),
-              const SizedBox(height: 28),
-              SlideTransition(
-                position: _textSlide,
-                child: FadeTransition(
-                  opacity: _textOpacity,
-                  child: Column(
-                    children: [
-                      Text(
-                        'BANCA',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: 8,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedBuilder(
+                    animation: Listenable.merge([
+                      _logoController,
+                      _pulseController,
+                    ]),
+                    builder: (context, child) {
+                      return Opacity(
+                        opacity: _logoOpacity.value,
+                        child: Transform.scale(
+                          scale: _logoScale.value * _pulseScale.value,
+                          child: child,
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Abra a tua banca online.',
-                        style: GoogleFonts.inter(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white.withValues(alpha: 0.8),
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ],
+                      );
+                    },
+                    child: const BancaLogoTile(size: 118, animate: true),
                   ),
-                ),
-              ),
-              const SizedBox(height: 60),
-              FadeTransition(
-                opacity: _textOpacity,
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Colors.white.withValues(alpha: 0.6),
+                  const SizedBox(height: 28),
+                  SlideTransition(
+                    position: _textSlide,
+                    child: FadeTransition(
+                      opacity: _textOpacity,
+                      child: Column(
+                        children: [
+                          Text(
+                            'BANCA',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 42,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 8,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Abra a tua banca online.',
+                            style: GoogleFonts.inter(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 60),
+                  FadeTransition(
+                    opacity: _textOpacity,
+                    child: SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
             ),
           ],
         ),

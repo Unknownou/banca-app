@@ -5,7 +5,10 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 
-const NOMES = ['moda', 'eletronicos', 'casa', 'beleza', 'outros'];
+const NOMES = [
+  'moda', 'eletronicos', 'casa', 'beleza', 'outros',
+  'alimentacao', 'desporto', 'livros', 'automoveis', 'servicos', 'computadores', 'brinquedos', 'saude', 'agricultura', 'construcao', 'animais', 'artesanato', 'acessorios',
+];
 const SAIDA = process.argv[2] || path.join(__dirname, 'saida');
 
 /**

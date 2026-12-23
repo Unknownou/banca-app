@@ -18,8 +18,11 @@ import '../../../core/widgets/product_carousel.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/store_card.dart';
-import '../../../data/mock/mock_categories.dart';
-import '../../../data/mock/mock_stores.dart';
+
+import 'package:banca_app/core/data/categories.dart';
+
+import '../../../core/providers/store_provider.dart';
+import '../widgets/sponsored_banner.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -65,21 +68,15 @@ class HomeScreen extends ConsumerWidget {
                           const Spacer(),
                           IconButton(
                             onPressed: () {
-                              final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                              final isGuest =
+                                  ref.read(authProvider).isGuest &&
+                                  !ref.read(authProvider).isAuthenticated;
                               if (isGuest) {
-                                LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder às mensagens.');
-                                return;
-                              }
-                              context.push('/chats');
-                            },
-                            tooltip: 'Mensagens',
-                            icon: const Icon(Icons.chat_outlined, size: 22),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
-                              if (isGuest) {
-                                LoginRequiredDialog.show(context, message: 'Crie uma conta para ver notificações.');
+                                LoginRequiredDialog.show(
+                                  context,
+                                  message:
+                                      'Crie uma conta para ver notificações.',
+                                );
                                 return;
                               }
                               context.push('/notifications');
@@ -165,11 +162,11 @@ class HomeScreen extends ConsumerWidget {
                         height: 90,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          itemCount: mockCategories.length,
+                          itemCount: appCategories.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(width: 16),
                           itemBuilder: (context, index) {
-                            final categoria = mockCategories[index];
+                            final categoria = appCategories[index];
                             return CategoryChip(
                               category: categoria,
                               onTap: () => context.go(
@@ -345,9 +342,14 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => context.push('/product/${product.id}'),
                         onAddToCart: product.stock > 0
                             ? () {
-                                final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                                final isGuest =
+                                    ref.read(authProvider).isGuest &&
+                                    !ref.read(authProvider).isAuthenticated;
                                 if (isGuest) {
-                                  LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                                  LoginRequiredDialog.show(
+                                    context,
+                                    message: 'Crie uma conta para adicionar produtos ao carrinho.',
+                                  );
                                   return;
                                 }
                                 ref
@@ -365,33 +367,36 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              // === Lojas Populares ===
-              const SliverToBoxAdapter(child: SizedBox(height: 36)),
-              SliverToBoxAdapter(
-                child: SectionHeader(
-                  title: 'Lojas Populares',
-                  onSeeAll: () => context.go('/categories'),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 180,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: mockStores.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final store = mockStores[index];
-                      return StoreCard(
-                        store: store,
-                        onTap: () => context.push('/store/${store.id}'),
-                      );
-                    },
+              // === Lojas ===
+              if ((ref.watch(storesProvider).valueOrNull ?? const [])
+                  .isNotEmpty) ...[
+                const SliverToBoxAdapter(child: SizedBox(height: 36)),
+                SliverToBoxAdapter(
+                  child: SectionHeader(
+                    title: 'Lojas',
+                    onSeeAll: () => context.go('/categories'),
                   ),
                 ),
-              ),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 180,
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final store in ref.watch(storesProvider).value!)
+                          StoreCard(
+                            store: store,
+                            onTap: () => context.push('/store/${store.id}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              const SliverToBoxAdapter(child: SponsoredBanner()),
 
               // === Produtos Recomendados ===
               const SliverToBoxAdapter(child: SizedBox(height: 36)),
@@ -406,23 +411,6 @@ class HomeScreen extends ConsumerWidget {
                 child: ProductCarousel(
                   productsAsync: productsAsync,
                   heroTagPrefix: 'recommended',
-                ),
-              ),
-
-              // === Mais Vendidos ===
-              const SliverToBoxAdapter(child: SizedBox(height: 40)),
-              SliverToBoxAdapter(
-                child: SectionHeader(
-                  title: 'Mais Vendidos',
-                  onSeeAll: () => context.go('/categories'),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              SliverToBoxAdapter(
-                child: ProductCarousel(
-                  productsAsync: productsAsync,
-                  heroTagPrefix: 'bestseller',
-                  reversed: true,
                 ),
               ),
 
@@ -456,9 +444,14 @@ class HomeScreen extends ConsumerWidget {
                             onTap: () => context.push('/product/${product.id}'),
                             onAddToCart: product.stock > 0
                                 ? () {
-                                    final isGuest = ref.read(authProvider).isGuest && !ref.read(authProvider).isAuthenticated;
+                                    final isGuest =
+                                        ref.read(authProvider).isGuest &&
+                                        !ref.read(authProvider).isAuthenticated;
                                     if (isGuest) {
-                                      LoginRequiredDialog.show(context, message: 'Crie uma conta para adicionar produtos ao carrinho.');
+                                      LoginRequiredDialog.show(
+                                        context,
+                                        message: 'Crie uma conta para adicionar produtos ao carrinho.',
+                                      );
                                       return;
                                     }
                                     ref

@@ -41,13 +41,9 @@ import '../../features/seller/screens/seller_settings_screen.dart';
 import '../../features/seller/screens/seller_profile_screen.dart';
 import '../../features/seller/screens/seller_public_profile_screen.dart';
 import 'seller_shell.dart';
-import '../../features/chat/screens/chat_list_screen.dart';
-import '../../features/chat/screens/chat_detail_screen.dart';
 import '../../features/coupons/screens/coupons_screen.dart';
 import '../../features/reviews/screens/reviews_screen.dart';
-import '../../features/tracking/screens/tracking_screen.dart';
 import '../../features/addresses/screens/addresses_screen.dart';
-import '../../features/loyalty/screens/loyalty_screen.dart';
 import '../../features/wallet/screens/wallet_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -96,8 +92,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/addresses',
         '/notifications',
         '/coupons',
-        '/loyalty',
-        '/chat',
       ];
 
       if (path == '/splash') return null;
@@ -152,10 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-      GoRoute(
-        path: '/terms',
-        builder: (context, state) => const TermsScreen(),
-      ),
+      GoRoute(path: '/terms', builder: (context, state) => const TermsScreen()),
       GoRoute(
         path: '/kyc-pending',
         builder: (context, state) => const KycPendingScreen(),
@@ -244,19 +235,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
-        path: '/chats',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const ChatListScreen(),
-      ),
-      GoRoute(
-        path: '/chat/:id',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
-          final chatId = state.pathParameters['id']!;
-          return ChatDetailScreen(chatId: chatId);
-        },
-      ),
-      GoRoute(
         path: '/coupons',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const CouponsScreen(),
@@ -271,22 +249,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: '/tracking/:orderId',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
-          final orderId = state.pathParameters['orderId']!;
-          return TrackingScreen(orderId: orderId);
-        },
-      ),
-      GoRoute(
         path: '/addresses',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AddressesScreen(),
-      ),
-      GoRoute(
-        path: '/loyalty',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const LoyaltyScreen(),
       ),
       GoRoute(
         path: '/wallet',
@@ -421,7 +386,8 @@ class MainShell extends ConsumerWidget {
           ),
           child: NavigationBar(
             selectedIndex: _calculateSelectedIndex(context),
-            onDestinationSelected: (index) => _onItemTapped(index, context, ref),
+            onDestinationSelected: (index) =>
+                _onItemTapped(index, context, ref),
             destinations: [
               const NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -482,7 +448,10 @@ class MainShell extends ConsumerWidget {
         break;
       case 2:
         if (isGuest) {
-          LoginRequiredDialog.show(context, message: 'Crie uma conta para aceder ao carrinho.');
+          LoginRequiredDialog.show(
+            context,
+            message: 'Crie uma conta para aceder ao carrinho.',
+          );
           return;
         }
         context.go('/cart');

@@ -73,10 +73,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier(this._ref) : super(const AuthState());
 
   void enterGuestMode() {
-    state = state.copyWith(
-      hasCompletedOnboarding: true,
-      isGuest: true,
-    );
+    state = state.copyWith(hasCompletedOnboarding: true, isGuest: true);
   }
 
   void completeOnboarding() {
@@ -104,10 +101,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> login({
-    required String phone,
-    required String password,
-  }) async {
+  Future<bool> login({required String phone, required String password}) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final repo = _ref.read(authRepositoryProvider);

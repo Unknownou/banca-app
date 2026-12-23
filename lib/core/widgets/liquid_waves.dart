@@ -35,10 +35,10 @@ class _LiquidWavesState extends State<LiquidWaves>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: RepaintBoundary(
-          child: CustomPaint(size: Size.infinite, painter: _WavePainter(_c)),
-        ),
-      );
+    child: RepaintBoundary(
+      child: CustomPaint(size: Size.infinite, painter: _WavePainter(_c)),
+    ),
+  );
 }
 
 class _WavePainter extends CustomPainter {
@@ -58,7 +58,8 @@ class _WavePainter extends CustomPainter {
       final base = size.height * (1 - height);
       final path = Path()..moveTo(0, size.height);
       for (double x = 0; x <= size.width + 8; x += 8) {
-        final angle = x / size.width * 2 * math.pi + phase.value * 2 * math.pi * speed;
+        final angle =
+            x / size.width * 2 * math.pi + phase.value * 2 * math.pi * speed;
         path.lineTo(x, base + math.sin(angle) * amp);
       }
       path
@@ -66,9 +67,11 @@ class _WavePainter extends CustomPainter {
         ..close();
       canvas.drawPath(path, Paint()..color = colour);
       if (speed == 2) {
-        final crest = Path()..moveTo(0, base + math.sin(phase.value * 4 * math.pi) * amp);
+        final crest = Path()
+          ..moveTo(0, base + math.sin(phase.value * 4 * math.pi) * amp);
         for (double x = 8; x <= size.width + 8; x += 8) {
-          final angle = x / size.width * 2 * math.pi + phase.value * 4 * math.pi;
+          final angle =
+              x / size.width * 2 * math.pi + phase.value * 4 * math.pi;
           crest.lineTo(x, base + math.sin(angle) * amp);
         }
         canvas.drawPath(

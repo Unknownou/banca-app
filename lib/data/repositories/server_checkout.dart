@@ -32,10 +32,10 @@ class Quote {
   });
 
   factory Quote.fromJson(Map<String, dynamic> j) => Quote(
-        subtotal: (j['subtotal'] as num).toDouble(),
-        deliveryFee: (j['delivery_fee'] as num).toDouble(),
-        discount: (j['discount'] as num).toDouble(),
-        total: (j['total'] as num).toDouble(),
-        code: j['code'] as String?,
-      );
+    subtotal: (j['subtotal'] as num).toDouble(),
+    deliveryFee: (j['delivery_fee'] as num).toDouble(),
+    discount: (j['discount'] as num).toDouble(),
+    total: (j['total'] as num).toDouble(),
+    code: j['code'] as String?,
+  );
 }

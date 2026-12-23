@@ -31,8 +31,11 @@ class SupabaseAddressRepository implements AddressRepository {
   Future<Address> add(Address address) async {
     final first = (await getAll()).isEmpty;
     final row = _row(address)..['is_default'] = first || address.isDefault;
-    final data =
-        await ApiClient.client.from('addresses').insert(row).select().single();
+    final data = await ApiClient.client
+        .from('addresses')
+        .insert(row)
+        .select()
+        .single();
     return Address.fromJson(data);
   }
 
@@ -58,9 +61,11 @@ class SupabaseAddressRepository implements AddressRepository {
     if (user == null) return;
     await ApiClient.client
         .from('addresses')
-        .update({'is_default': false}).eq('user_id', user);
+        .update({'is_default': false})
+        .eq('user_id', user);
     await ApiClient.client
         .from('addresses')
-        .update({'is_default': true}).eq('id', id);
+        .update({'is_default': true})
+        .eq('id', id);
   }
 }

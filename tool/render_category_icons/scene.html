@@ -230,7 +230,123 @@ function outros() {
   return g;
 }
 
-const OBJECTOS = { moda, eletronicos, casa, beleza, outros };
+const AMARELO = 0xfacc15;
+const esfera = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 40, 30), m);
+const toro = (r, t, m, arco = Math.PI * 2) => new THREE.Mesh(new THREE.TorusGeometry(r, t, 20, 60, arco), m);
+function em(g, malha, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  malha.position.set(x, y, z); malha.rotation.set(rx, ry, rz); malha.castShadow = true; g.add(malha); return malha;
+}
+function alimentacao() {
+  const g = new THREE.Group();
+  const maca = em(g, esfera(0.55, mat(0xdc2626, { rugosidade: 0.35 })), -0.3, 0, 0.1); maca.scale.y = 0.92;
+  em(g, cilindro(0.03, 0.03, 0.22, mat(0x7c4a21)), -0.3, 0.6, 0.1);
+  em(g, esfera(0.12, mat(0x16a34a)), -0.14, 0.62, 0.1).scale.set(1.3, 0.35, 0.8);
+  em(g, esfera(0.38, mat(AMARELO)), 0.55, -0.16, 0.25);
+  return g;
+}
+function desporto() {
+  const g = new THREE.Group();
+  em(g, esfera(0.62, mat(BRANCO, { rugosidade: 0.3 })));
+  for (const [x, y, z] of [[0,0,1],[0.8,0.45,0.4],[-0.8,0.4,0.45],[0.45,-0.75,0.5],[-0.5,-0.7,0.5],[0,0.9,0.4]]) {
+    const v = new THREE.Vector3(x, y, z).normalize().multiplyScalar(0.6);
+    em(g, esfera(0.15, mat(AZUL)), v.x, v.y, v.z).lookAt(0, 0, 0);
+    g.children[g.children.length - 1].scale.z = 0.3;
+  }
+  return g;
+}
+function livros() {
+  const g = new THREE.Group();
+  [[AZUL, -0.42, 0.1], [AMARELO, -0.1, -0.14], [AZUL_ESC, 0.22, 0.06]].forEach(([cor, y, r]) => {
+    em(g, caixa(1.3, 0.28, 0.95, 0.05, mat(cor)), 0, y, 0, 0, r, 0);
+    em(g, caixa(1.22, 0.19, 0.97, 0.02, mat(BRANCO)), 0.07, y, 0, 0, r, 0);
+  });
+  return g;
+}
+function automoveis() {
+  const g = new THREE.Group();
+  em(g, caixa(1.7, 0.42, 0.85, 0.18, mat(AZUL, { rugosidade: 0.25 })), 0, -0.1, 0);
+  em(g, caixa(0.95, 0.42, 0.78, 0.18, mat(AZUL_CLARO, { rugosidade: 0.15 })), -0.08, 0.26, 0);
+  for (const x of [-0.52, 0.52]) for (const z of [-0.44, 0.44]) {
+    em(g, cilindro(0.22, 0.22, 0.14, mat(0x1f2937)), x, -0.34, z, Math.PI / 2);
+    em(g, cilindro(0.1, 0.1, 0.16, mat(CINZA, { metal: 0.5 })), x, -0.34, z, Math.PI / 2);
+  }
+  em(g, esfera(0.08, mat(AMARELO)), 0.86, -0.06, 0.24);
+  g.rotation.y = VIRADO_PARA_CAMARA * 0.4;
+  return g;
+}
+function servicos() {
+  const g = new THREE.Group();
+  em(g, caixa(1.5, 0.8, 0.6, 0.1, mat(AZUL)), 0, -0.2, 0);
+  em(g, caixa(1.52, 0.1, 0.62, 0.03, mat(AZUL_ESC)), 0, 0.02, 0);
+  em(g, toro(0.32, 0.07, mat(AZUL_ESC), Math.PI), 0, 0.2, 0);
+  em(g, caixa(0.26, 0.2, 0.08, 0.03, mat(AMARELO)), 0, 0.0, 0.33);
+  return g;
+}
+function computadores() {
+  const g = new THREE.Group();
+  em(g, caixa(1.45, 0.92, 0.07, 0.05, mat(AZUL_ESC)), 0, 0.22, -0.4, -0.14);
+  em(g, caixa(1.3, 0.77, 0.02, 0.02, mat(AZUL_CLARO, { rugosidade: 0.15 })), 0, 0.22, -0.355, -0.14);
+  em(g, caixa(1.55, 0.09, 0.9, 0.04, mat(CINZA, { metal: 0.3 })), 0, -0.28, 0.05);
+  em(g, caixa(1.1, 0.03, 0.4, 0.01, mat(AZUL_ESC)), 0, -0.22, -0.05);
+  return g;
+}
+function brinquedos() {
+  const g = new THREE.Group();
+  em(g, caixa(0.6, 0.6, 0.6, 0.08, mat(AZUL)), -0.34, -0.3, 0, 0, 0.2);
+  em(g, caixa(0.6, 0.6, 0.6, 0.08, mat(AMARELO)), 0.34, -0.3, 0, 0, -0.15);
+  em(g, caixa(0.56, 0.56, 0.56, 0.08, mat(0xdc2626)), 0.0, 0.3, 0, 0, 0.5);
+  return g;
+}
+function saude() {
+  const g = new THREE.Group();
+  em(g, caixa(1.3, 1.1, 0.5, 0.16, mat(BRANCO)), 0, -0.1, 0);
+  em(g, toro(0.24, 0.06, mat(AZUL_ESC), Math.PI), 0, 0.45, 0);
+  em(g, caixa(0.6, 0.2, 0.08, 0.03, mat(0xdc2626)), 0, -0.1, 0.27);
+  em(g, caixa(0.2, 0.6, 0.08, 0.03, mat(0xdc2626)), 0, -0.1, 0.27);
+  return g;
+}
+function agricultura() {
+  const g = new THREE.Group();
+  em(g, cilindro(0.5, 0.36, 0.55, mat(AZUL)), 0, -0.45, 0);
+  em(g, cilindro(0.55, 0.55, 0.12, mat(AZUL_ESC)), 0, -0.15, 0);
+  em(g, cilindro(0.05, 0.05, 0.75, mat(0x16a34a)), 0, 0.25, 0);
+  for (const s of [-1, 1]) em(g, esfera(0.3, mat(0x22c55e)), s * 0.28, 0.45 + s * 0.08, 0, 0, 0, s * 0.5).scale.set(1, 0.42, 0.6);
+  em(g, esfera(0.18, mat(AMARELO)), 0, 0.72, 0);
+  return g;
+}
+function construcao() {
+  const g = new THREE.Group();
+  em(g, cilindro(0.09, 0.09, 1.4, mat(0xa16207)), -0.05, -0.1, 0, 0, 0, -0.55);
+  em(g, caixa(0.85, 0.36, 0.36, 0.08, mat(AZUL_ESC, { metal: 0.5, rugosidade: 0.3 })), 0.33, 0.5, 0, 0, 0, -0.55);
+  em(g, caixa(0.55, 0.26, 0.4, 0.04, mat(AMARELO)), 0.42, -0.55, 0.1);
+  return g;
+}
+function animais() {
+  const g = new THREE.Group();
+  const almofada = em(g, esfera(0.42, mat(AZUL)), 0, -0.25, 0); almofada.scale.set(1.15, 0.95, 0.55);
+  [[-0.55, 0.18], [-0.2, 0.5], [0.2, 0.5], [0.55, 0.18]].forEach(([x, y]) => em(g, esfera(0.19, mat(AZUL)), x, y, 0).scale.z = 0.6);
+  return g;
+}
+function artesanato() {
+  const g = new THREE.Group();
+  const bojo = em(g, esfera(0.55, mat(0xc2410c, { rugosidade: 0.7 })), 0, -0.2, 0); bojo.scale.y = 0.95;
+  em(g, cilindro(0.26, 0.2, 0.34, mat(0xc2410c)), 0, 0.42, 0);
+  em(g, toro(0.26, 0.05, mat(AMARELO)), 0, 0.6, 0, Math.PI / 2);
+  em(g, toro(0.55, 0.035, mat(AMARELO)), 0, -0.14, 0, Math.PI / 2);
+  em(g, toro(0.48, 0.03, mat(BRANCO)), 0, -0.45, 0, Math.PI / 2);
+  return g;
+}
+function acessorios() {
+  const g = new THREE.Group();
+  em(g, caixa(0.42, 0.55, 0.14, 0.05, mat(AZUL_ESC)), 0, 0.55, -0.04);
+  em(g, caixa(0.42, 0.55, 0.14, 0.05, mat(AZUL_ESC)), 0, -0.55, -0.04);
+  em(g, cilindro(0.5, 0.5, 0.18, mat(AMARELO, { metal: 0.6, rugosidade: 0.25 })), 0, 0, 0, Math.PI / 2);
+  em(g, cilindro(0.41, 0.41, 0.2, mat(BRANCO)), 0, 0, 0, Math.PI / 2);
+  em(g, caixa(0.05, 0.28, 0.03, 0.01, mat(AZUL_ESC)), 0, 0.11, 0.12);
+  em(g, caixa(0.22, 0.05, 0.03, 0.01, mat(AZUL_ESC)), 0.08, 0, 0.12);
+  return g;
+}
+const OBJECTOS = { moda, eletronicos, casa, beleza, outros, alimentacao, desporto, livros, automoveis, servicos, computadores, brinquedos, saude, agricultura, construcao, animais, artesanato, acessorios };
 
 const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderizador.setSize(TAM, TAM);

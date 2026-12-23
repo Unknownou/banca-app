@@ -9,13 +9,15 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../data/di/repositories_module.dart';
 
-final myAdRequestsProvider =
-    FutureProvider.autoDispose<List<AdRequest>>((ref) async {
+final myAdRequestsProvider = FutureProvider.autoDispose<List<AdRequest>>((
+  ref,
+) async {
   return ref.watch(adsRepositoryProvider).myRequests();
 });
 
-final _mySellerProductsProvider =
-    FutureProvider.autoDispose<List<Product>>((ref) async {
+final _mySellerProductsProvider = FutureProvider.autoDispose<List<Product>>((
+  ref,
+) async {
   final sellerId = ref.watch(authProvider).user?.id;
   if (sellerId == null) return [];
   return ref.watch(productRepositoryProvider).getBySeller(sellerId);
@@ -75,11 +77,12 @@ class SellerAdvertisingScreen extends ConsumerWidget {
                   ? const _InfoBox(
                       icon: Icons.campaign_outlined,
                       colour: AppColors.textSecondary,
-                      text:
-                          'Ainda não fez nenhum pedido. Fale com a nossa equipa comercial para conhecer os planos.',
+                      text: 'Ainda não fez nenhum pedido. Fale com a nossa equipa comercial para conhecer os planos.',
                     )
                   : Column(
-                      children: list.map((r) => _RequestCard(request: r)).toList(),
+                      children: list
+                          .map((r) => _RequestCard(request: r))
+                          .toList(),
                     ),
             ),
             const SizedBox(height: 32),
@@ -164,8 +167,11 @@ class _PitchCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.info_outline,
-                  size: 14, color: Colors.white.withValues(alpha: 0.7)),
+              Icon(
+                Icons.info_outline,
+                size: 14,
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -255,12 +261,14 @@ class _RequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (colour, bg) = switch (request.status) {
-      AdRequestStatus.published ||
-      AdRequestStatus.paid =>
-        (AppColors.success, AppColors.success.withValues(alpha: 0.1)),
-      AdRequestStatus.rejected ||
-      AdRequestStatus.cancelled =>
-        (AppColors.error, AppColors.error.withValues(alpha: 0.1)),
+      AdRequestStatus.published || AdRequestStatus.paid => (
+        AppColors.success,
+        AppColors.success.withValues(alpha: 0.1),
+      ),
+      AdRequestStatus.rejected || AdRequestStatus.cancelled => (
+        AppColors.error,
+        AppColors.error.withValues(alpha: 0.1),
+      ),
       _ => (AppColors.warning, AppColors.warning.withValues(alpha: 0.12)),
     };
 
@@ -287,8 +295,7 @@ class _RequestCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(20),
@@ -307,10 +314,7 @@ class _RequestCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             request.adType.label,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: AppColors.textHint,
-            ),
+            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textHint),
           ),
           const SizedBox(height: 10),
           Text(
@@ -331,8 +335,11 @@ class _RequestCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.sell_outlined,
-                      size: 16, color: AppColors.primary),
+                  const Icon(
+                    Icons.sell_outlined,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -379,7 +386,11 @@ class _InfoBox extends StatelessWidget {
   final Color colour;
   final String text;
 
-  const _InfoBox({required this.icon, required this.colour, required this.text});
+  const _InfoBox({
+    required this.icon,
+    required this.colour,
+    required this.text,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -434,7 +445,10 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
   Future<void> _send() async {
     final goal = _goalController.text.trim();
     if (goal.length < 10) {
-      setState(() => _error = 'Descreva o objectivo da campanha em pelo menos 10 caracteres');
+      setState(
+        () => _error =
+            'Descreva o objectivo da campanha em pelo menos 10 caracteres',
+      );
       return;
     }
     if (_adType == AdType.product && _productId == null) {
@@ -448,7 +462,9 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
     });
 
     try {
-      await ref.read(adsRepositoryProvider).requestPromotion(
+      await ref
+          .read(adsRepositoryProvider)
+          .requestPromotion(
             adType: _adType,
             productId: _adType == AdType.product ? _productId : null,
             goal: goal,
@@ -519,14 +535,21 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            Text('Tipo de destaque',
-                style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(
+              'Tipo de destaque',
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 8),
             ...AdType.values.map(
               (t) => RadioListTile<AdType>(
                 value: t,
                 groupValue: _adType,
-                onChanged: _sending ? null : (v) => setState(() => _adType = v!),
+                onChanged: _sending
+                    ? null
+                    : (v) => setState(() => _adType = v!),
                 title: Text(t.label, style: GoogleFonts.inter(fontSize: 14)),
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -538,13 +561,18 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text(
                   'Não foi possível carregar os seus produtos.',
-                  style: GoogleFonts.inter(fontSize: 13, color: AppColors.error),
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppColors.error,
+                  ),
                 ),
                 data: (list) => list.isEmpty
                     ? Text(
                         'Ainda não tem produtos publicados para destacar.',
                         style: GoogleFonts.inter(
-                            fontSize: 13, color: AppColors.textSecondary),
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       )
                     : DropdownButtonFormField<String>(
                         initialValue: _productId,
@@ -554,11 +582,15 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                           prefixIcon: Icon(Icons.inventory_2_outlined),
                         ),
                         items: list
-                            .map((p) => DropdownMenuItem(
-                                  value: p.id,
-                                  child: Text(p.name,
-                                      overflow: TextOverflow.ellipsis),
-                                ))
+                            .map(
+                              (p) => DropdownMenuItem(
+                                value: p.id,
+                                child: Text(
+                                  p.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
                             .toList(),
                         onChanged: _sending
                             ? null
@@ -597,14 +629,19 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline,
-                        color: AppColors.error, size: 18),
+                    const Icon(
+                      Icons.error_outline,
+                      color: AppColors.error,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _error!,
                         style: const TextStyle(
-                            color: AppColors.error, fontSize: 13),
+                          color: AppColors.error,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -621,7 +658,9 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text('Enviar pedido ao suporte'),
               ),

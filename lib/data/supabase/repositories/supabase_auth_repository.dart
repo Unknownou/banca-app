@@ -15,10 +15,7 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> requestOtp(String phone) async {
     final response = await _client.functions.invoke(
       'send-otp',
-      body: {
-        'phone': phone,
-        'purpose': 'login',
-      },
+      body: {'phone': phone, 'purpose': 'login'},
     );
     if (response.status != 200) {
       final data = response.data as Map<String, dynamic>?;
@@ -73,10 +70,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> login({
-    required String phone,
-    required String password,
-  }) async {
+  Future<User> login({required String phone, required String password}) async {
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     final localPhone = digits.startsWith('258') ? digits.substring(3) : digits;
     final fakeEmail = 'banca.$localPhone@banca.app';
@@ -109,11 +103,14 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<User> updateProfile(User user) async {
-    await _client.from('profile').update({
-      'full_name': user.name,
-      'province': user.province,
-      'avatar_url': user.avatarUrl,
-    }).eq('id', user.id);
+    await _client
+        .from('profile')
+        .update({
+          'full_name': user.name,
+          'province': user.province,
+          'avatar_url': user.avatarUrl,
+        })
+        .eq('id', user.id);
     return _fetchProfile(user.id);
   }
 
@@ -197,10 +194,8 @@ class SupabaseAuthRepository implements AuthRepository {
       biPhotoFrontUrl: sellerKyc?['bi_photo_front_url'] as String?,
       biPhotoBackUrl: sellerKyc?['bi_photo_back_url'] as String?,
       selfieUrl: sellerKyc?['selfie_url'] as String?,
-      establishmentPhotoUrl:
-          sellerKyc?['establishment_photo_url'] as String?,
-      kycRejectionReason:
-          sellerKyc?['rejection_reason'] as String?,
+      establishmentPhotoUrl: sellerKyc?['establishment_photo_url'] as String?,
+      kycRejectionReason: sellerKyc?['rejection_reason'] as String?,
       walletId: wallet?['id'] as String?,
     );
   }

@@ -75,7 +75,14 @@ abstract final class AppFontSize {
   static const double hero = 32;
 
   static const List<double> scale = [
-    micro, small, body, large, title, headline, display, hero,
+    micro,
+    small,
+    body,
+    large,
+    title,
+    headline,
+    display,
+    hero,
   ];
 }
 
@@ -154,10 +161,8 @@ abstract final class AppText {
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get smallStrong => small.copyWith(
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get smallStrong =>
+      small.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary);
 
   /// Etiquetas, selos e legendas mínimas.
   static TextStyle get micro => GoogleFonts.inter(

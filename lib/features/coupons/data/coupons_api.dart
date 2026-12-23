@@ -8,7 +8,9 @@ typedef DbRow = Map<String, dynamic>;
 String? _uid(Ref ref) => ref.watch(authProvider.select((a) => a.user?.id));
 
 /// Coupons anyone can use now.
-final openCouponsProvider = FutureProvider.autoDispose<List<DbRow>>((ref) async {
+final openCouponsProvider = FutureProvider.autoDispose<List<DbRow>>((
+  ref,
+) async {
   final now = DateTime.now().toUtc().toIso8601String();
   return ApiClient.client
       .from('coupons')
@@ -19,8 +21,9 @@ final openCouponsProvider = FutureProvider.autoDispose<List<DbRow>>((ref) async 
       .order('created_at', ascending: false);
 });
 
-final savedCouponsProvider =
-    FutureProvider.autoDispose<Set<String>>((ref) async {
+final savedCouponsProvider = FutureProvider.autoDispose<Set<String>>((
+  ref,
+) async {
   final uid = _uid(ref);
   if (uid == null) return {};
   final rows = await ApiClient.client
@@ -30,8 +33,9 @@ final savedCouponsProvider =
   return {for (final r in rows) r['coupon_id'] as String};
 });
 
-final myStoreCouponsProvider =
-    FutureProvider.autoDispose<List<DbRow>>((ref) async {
+final myStoreCouponsProvider = FutureProvider.autoDispose<List<DbRow>>((
+  ref,
+) async {
   final uid = _uid(ref);
   if (uid == null) return [];
   return ApiClient.client
@@ -41,8 +45,9 @@ final myStoreCouponsProvider =
       .order('created_at', ascending: false);
 });
 
-final myPromotionsProvider =
-    FutureProvider.autoDispose<List<DbRow>>((ref) async {
+final myPromotionsProvider = FutureProvider.autoDispose<List<DbRow>>((
+  ref,
+) async {
   final uid = _uid(ref);
   if (uid == null) return [];
   return ApiClient.client

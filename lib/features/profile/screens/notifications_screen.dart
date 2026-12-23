@@ -200,5 +200,4 @@ class _NotificationCard extends StatelessWidget {
         return AppColors.warning;
     }
   }
-
 }

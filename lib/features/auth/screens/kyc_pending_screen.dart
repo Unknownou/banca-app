@@ -76,28 +76,30 @@ class KycPendingScreen extends ConsumerWidget {
         _InfoCard(
           icon: Icons.verified_user_outlined,
           title: 'Verificação de Identidade',
-          description: 'Estamos a confirmar os seus dados pessoais e documentos.',
+          description:
+              'Estamos a confirmar os seus dados pessoais e documentos.',
         ),
         const SizedBox(height: 12),
         _InfoCard(
           icon: Icons.store_outlined,
           title: 'Aprovação da Loja',
-          description:
-              'A sua banca será activada assim que a verificação estiver completa.',
+          description: 'A sua banca será activada assim que a verificação estiver completa.',
         ),
         const SizedBox(height: 12),
         _InfoCard(
           icon: Icons.notifications_outlined,
           title: 'Notificação',
-          description:
-              'Receberá um SMS quando a sua conta for aprovada ou se precisarmos de mais informações.',
+          description: 'Receberá um SMS quando a sua conta for aprovada ou se precisarmos de mais informações.',
         ),
       ],
     );
   }
 
   Widget _buildRejected(
-      BuildContext context, WidgetRef ref, AuthState authState) {
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
     final reason =
         authState.user?.kycRejectionReason ?? 'Motivo não especificado';
 
@@ -144,16 +146,14 @@ class KycPendingScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Colors.red.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
-            border:
-                Border.all(color: Colors.red.withValues(alpha: 0.2)),
+            border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      color: Colors.red, size: 20),
+                  const Icon(Icons.info_outline, color: Colors.red, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     'Motivo da rejeição',
@@ -182,7 +182,10 @@ class KycPendingScreen extends ConsumerWidget {
   }
 
   Widget _buildBottomActions(
-      BuildContext context, WidgetRef ref, KycStatus? kycStatus) {
+    BuildContext context,
+    WidgetRef ref,
+    KycStatus? kycStatus,
+  ) {
     return Column(
       children: [
         if (kycStatus == KycStatus.rejected)

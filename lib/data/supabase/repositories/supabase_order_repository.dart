@@ -63,30 +63,37 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
     double discountAmount = 0,
     required String deliveryAddress,
     required String paymentMethod,
-  }) =>
-      throw UnsupportedError('Use placeOrder');
+  }) => throw UnsupportedError('Use placeOrder');
 
   List<Map<String, dynamic>> _lines(List<CartLine> lines) => [
-        for (final l in lines)
-          {'product_id': l.productId, 'quantity': l.quantity},
-      ];
+    for (final l in lines) {'product_id': l.productId, 'quantity': l.quantity},
+  ];
 
   @override
   Future<Quote> quote(List<CartLine> lines, String? code) async {
-    final data = await _client.rpc('quote_order',
-        params: {'p_items': _lines(lines), 'p_code': code});
+    final data = await _client.rpc(
+      'quote_order',
+      params: {'p_items': _lines(lines), 'p_code': code},
+    );
     return Quote.fromJson(data as Map<String, dynamic>);
   }
 
   @override
-  Future<void> placeOrder(List<CartLine> lines, String address, String? code,
-      double expectedTotal) async {
-    await _client.rpc('place_order', params: {
-      'p_items': _lines(lines),
-      'p_address': address,
-      'p_code': code,
-      'p_expected_total': expectedTotal,
-    });
+  Future<void> placeOrder(
+    List<CartLine> lines,
+    String address,
+    String? code,
+    double expectedTotal,
+  ) async {
+    await _client.rpc(
+      'place_order',
+      params: {
+        'p_items': _lines(lines),
+        'p_address': address,
+        'p_code': code,
+        'p_expected_total': expectedTotal,
+      },
+    );
   }
 
   @override
@@ -140,7 +147,8 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
       return OrderItem(
         productId: pi['product_id'] as String? ?? '',
         productName: pi['name'] as String? ?? '',
-        productImageUrl: ((pi['product'] as Map?)?['photos'] as List?)?.firstOrNull
+        productImageUrl:
+            ((pi['product'] as Map?)?['photos'] as List?)?.firstOrNull
                 as String? ??
             '',
         price: (pi['unit_price'] as num?)?.toDouble() ?? 0,

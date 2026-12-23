@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -115,10 +116,9 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
 
     setState(() => _isSubmitting = true);
 
-    final ok = await ref.read(authProvider.notifier).verifyOtpAndRegister(
-          code: code,
-          password: password,
-        );
+    final ok = await ref
+        .read(authProvider.notifier)
+        .verifyOtpAndRegister(code: code, password: password);
 
     if (mounted) setState(() => _isSubmitting = false);
 
@@ -218,8 +218,10 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
                 if (operatorInfo.operator_ != MobileOperator.unknown) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(8),

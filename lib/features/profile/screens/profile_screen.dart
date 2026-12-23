@@ -196,9 +196,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        user?.phone != null
-                            ? '+258 ${user!.phone}'
-                            : '',
+                        user?.phone != null ? '+258 ${user!.phone}' : '',
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           color: Colors.white.withValues(alpha: 0.8),
@@ -325,20 +323,9 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/wishlist'),
           ),
           _MenuItem(
-            icon: Icons.chat_outlined,
-            label: 'Mensagens',
-            onTap: () => context.push('/chats'),
-          ),
-          _MenuItem(
             icon: Icons.local_offer_outlined,
-            label: 'Meus Cupões',
+            label: 'Centro de Cupões',
             onTap: () => context.push('/coupons'),
-          ),
-          _MenuItem(
-            icon: Icons.stars_outlined,
-            label: 'Programa de Fidelidade',
-            color: AppColors.warning,
-            onTap: () => context.push('/loyalty'),
           ),
           const SizedBox(height: 8),
           _SectionLabel(label: 'Conta'),
@@ -346,11 +333,6 @@ class ProfileScreen extends ConsumerWidget {
             icon: Icons.location_on_outlined,
             label: 'Endereços',
             onTap: () => context.push('/addresses'),
-          ),
-          _MenuItem(
-            icon: Icons.payment_outlined,
-            label: 'Métodos de Pagamento',
-            onTap: () {},
           ),
           _MenuItem(
             icon: Icons.notifications_outlined,
@@ -456,9 +438,7 @@ class ProfileScreen extends ConsumerWidget {
               onPressed: () => _showDeleteAccountDialog(context, ref),
               icon: const Icon(Icons.delete_forever, size: 18),
               label: const Text('Apagar minha conta'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red[400],
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red[400]),
             ),
           ),
           const SizedBox(height: 20),
