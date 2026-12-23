@@ -1,7 +1,7 @@
 /// Orders whose prices, discounts and payment are handled by the server.
 abstract class ServerCheckout {
   /// Prices the cart. With no [code] the best eligible coupon is applied.
-  Future<Quote> quote(List<CartLine> lines, String? code);
+  Future<Quote> quote(List<CartLine> lines, String? code, String fulfilment);
 
   /// Pays from the wallet and creates one order per seller.
   Future<void> placeOrder(
@@ -9,9 +9,8 @@ abstract class ServerCheckout {
     String address,
     String? code,
     double expectedTotal,
+    String fulfilment,
   );
-
-  Future<void> confirmDelivery(String orderId);
 }
 
 typedef CartLine = ({String productId, int quantity});

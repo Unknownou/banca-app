@@ -9,6 +9,7 @@ import '../../../core/providers/wallet_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/di/repositories_module.dart';
 import '../../../data/repositories/server_checkout.dart';
+import '../../logistics/logistics_api.dart';
 
 /// The code the buyer typed; null lets the server pick the best coupon.
 final couponCodeProvider = StateProvider.autoDispose<String?>((ref) => null);
@@ -19,7 +20,11 @@ final quoteProvider = FutureProvider.autoDispose<Quote>((ref) {
     for (final i in ref.watch(cartProvider))
       (productId: i.product.id, quantity: i.quantity),
   ];
-  return repo.quote(lines, ref.watch(couponCodeProvider));
+  return repo.quote(
+    lines,
+    ref.watch(couponCodeProvider),
+    ref.watch(fulfilmentProvider),
+  );
 });
 
 /// Payment is always from the wallet, topped up through Paysuite.

@@ -38,6 +38,7 @@ class ProductMapper {
       rating: _toDouble(row['rating']) ?? 0,
       reviewCount: (row['review_count'] as int?) ?? 0,
       stock: (row['stock'] as int?) ?? 0,
+      weightKg: _toDouble(row['weight_kg']) ?? 1,
       // Prazos, cidade e variantes não têm coluna. Ficam com o valor por
       // omissão do modelo, para não aparecerem como dados verdadeiros.
       createdAt: DateTime.parse(row['created_at'] as String),
@@ -89,6 +90,7 @@ class ProductMapper {
       'price': product.price,
       'compare_at_price': product.originalPrice,
       'stock': product.stock,
+      'weight_kg': product.weightKg,
       'photos': product.imageUrls,
       'category': product.categoryId,
       'active': product.isActive,

@@ -111,23 +111,23 @@ class OrderActions {
     required String deliveryAddress,
     required String? couponCode,
     required double expectedTotal,
+    required String fulfilment,
   }) async {
     final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
     final lines = [
       for (final i in ref.read(cartProvider))
         (productId: i.product.id, quantity: i.quantity),
     ];
-    await repo.placeOrder(lines, deliveryAddress, couponCode, expectedTotal);
+    await repo.placeOrder(
+      lines,
+      deliveryAddress,
+      couponCode,
+      expectedTotal,
+      fulfilment,
+    );
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
-  }
-
-  Future<void> confirmDelivery(String orderId) async {
-    final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
-    await repo.confirmDelivery(orderId);
-    ref.invalidate(buyerOrdersProvider);
-    ref.invalidate(orderDetailProvider(orderId));
   }
 
   Future<Order> updateOrderStatus(

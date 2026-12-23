@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/logistics/courier_screen.dart';
+
 import '../models/user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
@@ -95,6 +97,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/notifications',
         '/coupons',
         '/support',
+        '/courier',
       ];
 
       if (path == '/splash') return null;
@@ -123,6 +126,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/product/',
             '/reviews/',
             '/orders/',
+            '/order/',
           ];
           final allowed =
               path == '/seller' ||
@@ -343,6 +347,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/seller/advertising',
         builder: (context, state) => const SellerAdvertisingScreen(),
+      ),
+      GoRoute(
+        path: '/courier',
+        builder: (context, state) => const CourierScreen(),
       ),
       GoRoute(
         path: '/seller/settings',

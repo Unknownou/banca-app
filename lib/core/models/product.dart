@@ -14,6 +14,7 @@ class Product {
   final double rating;
   final int reviewCount;
   final int stock;
+  final double weightKg;
   final int deliveryDaysMin;
   final int deliveryDaysMax;
   final String deliveryCity;
@@ -35,6 +36,7 @@ class Product {
     this.rating = 0,
     this.reviewCount = 0,
     required this.stock,
+    this.weightKg = 1,
     this.deliveryDaysMin = 2,
     this.deliveryDaysMax = 5,
     this.deliveryCity = 'Maputo',
@@ -60,6 +62,7 @@ class Product {
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       reviewCount: json['review_count'] as int? ?? 0,
       stock: json['stock'] as int,
+      weightKg: (json['weightKg'] as num?)?.toDouble() ?? 1,
       deliveryDaysMin: json['delivery_days_min'] as int? ?? 2,
       deliveryDaysMax: json['delivery_days_max'] as int? ?? 5,
       deliveryCity: json['delivery_city'] as String? ?? 'Maputo',
@@ -88,6 +91,7 @@ class Product {
       'rating': rating,
       'review_count': reviewCount,
       'stock': stock,
+      'weightKg': weightKg,
       'delivery_days_min': deliveryDaysMin,
       'delivery_days_max': deliveryDaysMax,
       'delivery_city': deliveryCity,
@@ -122,6 +126,7 @@ class Product {
     double? rating,
     int? reviewCount,
     int? stock,
+    double? weightKg,
     int? deliveryDaysMin,
     int? deliveryDaysMax,
     String? deliveryCity,
@@ -143,6 +148,7 @@ class Product {
       rating: rating ?? this.rating,
       reviewCount: reviewCount ?? this.reviewCount,
       stock: stock ?? this.stock,
+      weightKg: weightKg ?? this.weightKg,
       deliveryDaysMin: deliveryDaysMin ?? this.deliveryDaysMin,
       deliveryDaysMax: deliveryDaysMax ?? this.deliveryDaysMax,
       deliveryCity: deliveryCity ?? this.deliveryCity,

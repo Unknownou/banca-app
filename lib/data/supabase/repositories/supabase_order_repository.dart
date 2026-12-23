@@ -70,10 +70,18 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
   ];
 
   @override
-  Future<Quote> quote(List<CartLine> lines, String? code) async {
+  Future<Quote> quote(
+    List<CartLine> lines,
+    String? code,
+    String fulfilment,
+  ) async {
     final data = await _client.rpc(
       'quote_order',
-      params: {'p_items': _lines(lines), 'p_code': code},
+      params: {
+        'p_items': _lines(lines),
+        'p_code': code,
+        'p_fulfilment': fulfilment,
+      },
     );
     return Quote.fromJson(data as Map<String, dynamic>);
   }
@@ -84,6 +92,7 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
     String address,
     String? code,
     double expectedTotal,
+    String fulfilment,
   ) async {
     await _client.rpc(
       'place_order',
@@ -92,13 +101,9 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
         'p_address': address,
         'p_code': code,
         'p_expected_total': expectedTotal,
+        'p_fulfilment': fulfilment,
       },
     );
-  }
-
-  @override
-  Future<void> confirmDelivery(String orderId) async {
-    await _client.rpc('confirm_delivery', params: {'p_id': orderId});
   }
 
   // A seller can only ship or cancel; delivery is confirmed by the buyer.

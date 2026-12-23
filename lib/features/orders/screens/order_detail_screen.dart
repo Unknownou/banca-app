@@ -4,10 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
-import '../../../core/models/order.dart';
-import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/order_timeline.dart';
+import '../../logistics/tracking_card.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
   final String orderId;
@@ -98,69 +96,8 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                TrText(
-                  'Estado do Pedido',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
                 const SizedBox(height: 16),
-                OrderTimeline(
-                  statusHistory: order.statusHistory,
-                  currentStatus: order.status,
-                ),
-                if (order.status == OrderStatus.inTransit &&
-                    ref.watch(authProvider).user?.id == order.buyerId) ...[
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Icons.check_circle_outline),
-                      label: const TrText('Confirmar que recebi'),
-                      onPressed: () async {
-                        try {
-                          await ref
-                              .read(orderActionsProvider)
-                              .confirmDelivery(order.id);
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: TrText('Erro: $e')),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.local_shipping,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TrText(
-                          'Entrega estimada: ${order.estimatedDeliveryDaysMin} a ${order.estimatedDeliveryDaysMax} dias úteis',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                TrackingCard(orderId: order.id),
                 const SizedBox(height: 16),
                 TrText(
                   'Itens do Pedido',

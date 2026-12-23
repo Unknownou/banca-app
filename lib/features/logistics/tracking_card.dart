@@ -1,0 +1,174 @@
+import 'package:banca_app/core/l10n/tr.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/providers/order_provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_snackbar.dart';
+import 'code_entry.dart';
+import 'logistics_api.dart';
+
+/// Where the order is, who has it, and the code that proves each handover.
+class TrackingCard extends ConsumerWidget {
+  final String orderId;
+
+  const TrackingCard({super.key, required this.orderId});
+
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    String fn,
+    Map<String, dynamic> params,
+    String done,
+  ) async {
+    final error = await logisticsCall(fn, params);
+    ref.invalidate(trackingProvider(orderId));
+    ref.invalidate(orderDetailProvider(orderId));
+    ref.invalidate(buyerOrdersProvider);
+    ref.invalidate(sellerOrdersProvider);
+    if (!context.mounted) return;
+    if (error == null) {
+      AppSnackbar.success(context, done);
+    } else {
+      AppSnackbar.error(context, error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracking = ref.watch(trackingProvider(orderId));
+    final t = tracking.value;
+    if (t == null) {
+      return tracking.isLoading
+          ? const LinearProgressIndicator()
+          : const SizedBox.shrink();
+    }
+    final pickup = t['fulfilment'] == 'pickup';
+    final buyer = t['is_buyer'] == true;
+    final status = t['order_status'] as String;
+    final job = t['job'] as Map<String, dynamic>?;
+    final courier = t['courier'] as Map<String, dynamic>?;
+    final store = t['store'] as Map<String, dynamic>?;
+    final code = t['code'] as String?;
+    final events = (t['events'] as List? ?? []).cast<Map<String, dynamic>>();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  pickup ? Icons.storefront : Icons.local_shipping,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TrText(
+                    pickup
+                        ? 'Recolha no local'
+                        : deliveryStatusLabels[job?['status']] ?? 'Entrega',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (pickup && store != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                [
+                  store['name'],
+                  store['address'],
+                  store['phone'],
+                ].where((v) => v != null && '$v'.isNotEmpty).join(' · '),
+              ),
+            ],
+            if (job?['eta'] != null && status != 'delivered') ...[
+              const SizedBox(height: 8),
+              TrText('Chegada prevista: ${formatWhen(job!['eta'] as String)}'),
+            ],
+            if (courier != null) ...[
+              const SizedBox(height: 8),
+              TrText(
+                'Estafeta: ${courier['name']} · ${courier['vehicle']} · ${courier['phone']}',
+              ),
+            ],
+            if (code != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySurface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    TrText(
+                      buyer
+                          ? 'O seu código de recepção'
+                          : 'Código para entregar ao estafeta',
+                    ),
+                    SelectableText(
+                      code,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        letterSpacing: 6,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    TrText(
+                      buyer
+                          ? 'Só o diga quando tiver a encomenda nas mãos. O vendedor só recebe depois disso.'
+                          : 'Diga-o só quando entregar a encomenda ao estafeta.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (pickup && !buyer && status == 'paid') ...[
+              const SizedBox(height: 12),
+              CodeEntry(
+                label: 'Código do cliente',
+                button: 'Confirmar entrega ao cliente',
+                onSubmit: (value) => _run(context, ref, 'confirm_pickup', {
+                  'p_purchase': orderId,
+                  'p_code': value,
+                }, 'Entrega confirmada. O valor está na sua carteira.'),
+              ),
+            ],
+            if (buyer && status == 'paid' && job?['status'] == 'searching') ...[
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => _run(context, ref, 'cancel_unassigned_order', {
+                  'p_purchase': orderId,
+                }, 'Encomenda cancelada. O valor voltou à sua carteira.'),
+                child: const TrText('Cancelar encomenda'),
+              ),
+            ],
+            for (final e in events.reversed)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.circle, size: 10),
+                title: TrText(deliveryStatusLabels[e['status']] ?? ''),
+                subtitle: Text(
+                  [
+                    formatWhen(e['at'] as String),
+                    if (e['note'] != null) e['note'],
+                  ].join(' · '),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
