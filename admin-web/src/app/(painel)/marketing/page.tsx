@@ -2,17 +2,16 @@ import { Badge, Cell, Empty, Metric, Panel, Table } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { MarketingClient } from './marketing-client';
-import { deleteCampaign, reviewCoupon, setCampaignStatus } from './actions';
+import { deleteCampaign, reviewCoupon, setCampaignStatus, updateCampaign } from './actions';
 
 export const metadata = { title: 'Marketing — BANCA Administração' };
 
 export default async function MarketingPage() {
   await requireAdmin();
   const db = supabaseAdmin();
-  const [{ data: campaigns, error: campaignsError }, { data: coupons, error: couponsError }, { data: events }] = await Promise.all([
-    db.from('ad_campaigns').select('id,title,image_url,media_type,placement,status,target_type,starts_at,ends_at,created_at,impressions,clicks').order('created_at',{ascending:false}).limit(100),
+  const [{ data: campaigns, error: campaignsError }, { data: coupons, error: couponsError }] = await Promise.all([
+    db.from('ad_campaigns').select('id,title,image_url,link_url,media_type,placement,priority,status,target_type,starts_at,ends_at,created_at,impressions,clicks').order('created_at',{ascending:false}).limit(100),
     db.from('coupons').select('id,code,discount_type,discount_value,approval_status,active,used_count,max_uses,valid_until,created_at,seller_id').order('created_at',{ascending:false}).limit(100),
-    Promise.resolve({ data: null, error: null }),
   ]);
   if (campaignsError) throw new Error('Falha ao carregar campanhas: '+campaignsError.message);
   if (couponsError) throw new Error('Falha ao carregar cupões: '+couponsError.message);
@@ -45,6 +44,7 @@ export default async function MarketingPage() {
           <Cell><Badge tone={isLive(c)?'success':c.status==='paused'?'warning':'neutral'}>{isLive(c)?'Activa':({draft:'Rascunho',scheduled:'Agendada',active:'Activa',paused:'Pausada',ended:'Terminada'} as Record<string,string>)[c.status] ?? c.status}</Badge></Cell>
           <Cell muted>{new Date(c.starts_at).toLocaleDateString('pt-MZ')} – {c.ends_at?new Date(c.ends_at).toLocaleDateString('pt-MZ'):'Sem fim'}</Cell>
           <Cell><div className="flex flex-wrap gap-2">
+            <details className="relative"><summary className="cursor-pointer text-xs font-medium text-banca-primary">Editar</summary><form action={updateCampaign} className="absolute right-0 z-10 mt-2 grid w-72 gap-2 rounded-lg border border-banca-border bg-white p-3 shadow-lg"><input type="hidden" name="id" value={c.id}/><label className="text-xs">Título<input name="title" defaultValue={c.title ?? ''} required className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"/></label><label className="text-xs">Link<input name="link_url" type="url" defaultValue={c.link_url ?? ''} className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"/></label><label className="text-xs">Posição<select name="placement" defaultValue={c.placement} className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"><option value="home_banner">Home</option><option value="category">Categoria</option><option value="checkout">Checkout</option><option value="popup">Popup</option></select></label><label className="text-xs">Prioridade<input name="priority" type="number" defaultValue={c.priority ?? 0} className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"/></label><label className="text-xs">Início<input name="starts_at" type="datetime-local" defaultValue={c.starts_at ? new Date(c.starts_at).toISOString().slice(0,16) : ''} className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"/></label><label className="text-xs">Fim<input name="ends_at" type="datetime-local" defaultValue={c.ends_at ? new Date(c.ends_at).toISOString().slice(0,16) : ''} className="mt-1 w-full rounded border border-banca-border px-2 py-1 text-xs"/></label><button className="rounded bg-banca-primary px-2 py-1.5 text-xs font-semibold text-white">Guardar alterações</button></form></details>
             <form action={setCampaignStatus}><input type="hidden" name="id" value={c.id}/><input type="hidden" name="status" value={c.status==='active'?'paused':'active'}/><button className="text-xs font-medium text-banca-primary">{c.status==='active'?'Pausar':'Activar'}</button></form>
             <form action={deleteCampaign}><input type="hidden" name="id" value={c.id}/><button className="text-xs font-medium text-banca-error">Eliminar</button></form>
           </div></Cell>
