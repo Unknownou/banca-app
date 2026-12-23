@@ -113,6 +113,7 @@ class OrderActions {
     required String? couponCode,
     required double expectedTotal,
     required String fulfilment,
+    String? addressId,
   }) async {
     final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
     final lines = [
@@ -125,6 +126,7 @@ class OrderActions {
       couponCode,
       expectedTotal,
       fulfilment,
+      addressId: addressId,
     );
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);

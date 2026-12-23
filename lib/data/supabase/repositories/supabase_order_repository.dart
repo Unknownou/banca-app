@@ -73,14 +73,16 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
   Future<Quote> quote(
     List<CartLine> lines,
     String? code,
-    String fulfilment,
-  ) async {
+    String fulfilment, {
+    String? addressId,
+  }) async {
     final data = await _client.rpc(
       'quote_order',
       params: {
         'p_items': _lines(lines),
         'p_code': code,
         'p_fulfilment': fulfilment,
+        'p_address_id': addressId,
       },
     );
     return Quote.fromJson(data as Map<String, dynamic>);
@@ -92,8 +94,9 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
     String address,
     String? code,
     double expectedTotal,
-    String fulfilment,
-  ) async {
+    String fulfilment, {
+    String? addressId,
+  }) async {
     await _client.rpc(
       'place_order',
       params: {
@@ -102,6 +105,7 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
         'p_code': code,
         'p_expected_total': expectedTotal,
         'p_fulfilment': fulfilment,
+        'p_address_id': addressId,
       },
     );
   }

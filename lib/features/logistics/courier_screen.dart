@@ -19,14 +19,14 @@ import 'proof.dart';
 Widget? _home(BuildContext context) => context.canPop()
     ? null
     : IconButton(
-        tooltip: 'Início',
+        tooltip: tr(context, 'Início'),
         icon: const Icon(Icons.home_outlined),
         onPressed: () => context.go('/'),
       );
 
 /// Theme and language for couriers.
 Widget _preferences(BuildContext context) => IconButton(
-  tooltip: 'Tema e idioma',
+  tooltip: tr(context, 'Tema e idioma'),
   icon: const Icon(Icons.tune),
   onPressed: () => showModalBottomSheet<void>(
     context: context,
@@ -411,7 +411,7 @@ class _JobsState extends ConsumerState<_Jobs> {
         'Ganha ${(j['pay'] as num).toStringAsFixed(2)} MT · ${j['total_kg']} kg · ${j['items']} artigo(s)',
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
-      Text('${j['store_name'] ?? ''} · ${j['store_address'] ?? ''}'),
+      TrText('${j['store_name'] ?? ''} · ${j['store_address'] ?? ''}'),
     ],
   );
 
@@ -431,7 +431,7 @@ class _JobsState extends ConsumerState<_Jobs> {
           actions: [
             _preferences(context),
             IconButton(
-              tooltip: 'Ajuda e reclamações',
+              tooltip: tr(context, 'Ajuda e reclamações'),
               icon: const Icon(Icons.support_agent),
               onPressed: () => context.push('/support'),
             ),

@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/location/location_button.dart';
 import '../../../data/di/repositories_module.dart';
 
 class SellerSettingsScreen extends ConsumerStatefulWidget {
@@ -37,6 +38,8 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   static const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   final Set<String> _days = {};
   final _note = TextEditingController();
+  double? _lat;
+  double? _lng;
 
   // the seller's own data, saved together with the store
   final _ownName = TextEditingController();
@@ -122,12 +125,12 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
         items: [
           // keeps a province typed before the list existed
           for (final p in {..._provinces, _ownProvince})
-            DropdownMenuItem(value: p, child: Text(p)),
+            DropdownMenuItem(value: p, child: TrText(p)),
         ],
         onChanged: (v) => setState(() => _ownProvince = v!),
       ),
       const SizedBox(height: 8),
-      Text(
+      TrText(
         'Número da conta: +258 ${user?.phone ?? ''} (não pode ser alterado)',
         style: TextStyle(fontSize: 12, color: AppColors.textHint),
       ),
@@ -195,6 +198,8 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       final hours = row['opening_hours'];
       _hours.text = hours is Map ? (hours['display']?.toString() ?? '') : '';
       _note.text = hours is Map ? (hours['note']?.toString() ?? '') : '';
+      _lat = (row['lat'] as num?)?.toDouble();
+      _lng = (row['lng'] as num?)?.toDouble();
       _days
         ..clear()
         ..addAll(
@@ -293,6 +298,8 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
             'store_email': _email.text.trim(),
             'store_address': _address.text.trim(),
             'store_category': _category.text.trim(),
+            if (_lat != null) 'lat': _lat,
+            if (_lng != null) 'lng': _lng,
             'opening_hours': {
               'display': _hours.text.trim(),
               'days': _weekdays.where(_days.contains).toList(),
@@ -467,6 +474,18 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                       labelText: tr(context, 'Endereço / localização'),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  LocationButton(
+                    recorded: _lat != null,
+                    onLocation: (a, b) {
+                      _lat = a;
+                      _lng = b;
+                    },
+                  ),
+                  const TrText(
+                    'Carregue quando estiver na loja. Sem isto, a distância das entregas não é calculada.',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   const SizedBox(height: 24),
                   _section('Funcionamento'),
                   SwitchListTile(
@@ -485,7 +504,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     children: [
                       for (final day in _weekdays)
                         FilterChip(
-                          label: Text(day),
+                          label: TrText(day),
                           selected: _days.contains(day),
                           onSelected: (on) => setState(
                             () => on ? _days.add(day) : _days.remove(day),
@@ -500,7 +519,10 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     maxLines: 2,
                     decoration: InputDecoration(
                       labelText: tr(context, 'Horário de funcionamento'),
-                      hintText: 'Seg–Sex: 08:00–17:00; Sáb: 08:00–13:00',
+                      hintText: tr(
+                        context,
+                        'Seg–Sex: 08:00–17:00; Sáb: 08:00–13:00',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

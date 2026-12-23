@@ -141,10 +141,7 @@ class _NotificationCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   TrText(
                     notification.createdAt.timeAgo,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textHint),
                   ),
                 ],
               ),

@@ -193,7 +193,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
       router.go('/kyc-pending');
     } else {
       messenger.showSnackBar(
-        SnackBar(content: Text(failure), backgroundColor: AppColors.error),
+        SnackBar(content: TrText(failure), backgroundColor: AppColors.error),
       );
     }
   }
@@ -543,7 +543,10 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 SizedBox(height: 8),
                 TrText(
                   'Apos submeter, a equipa BANCA ira verificar os seus documentos. Receberá uma notificação quando houver resposta.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

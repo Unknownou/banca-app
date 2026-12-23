@@ -32,7 +32,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Actualizar',
+            tooltip: tr(context, 'Actualizar'),
             onPressed: () {
               ref.invalidate(walletProvider);
               ref.invalidate(walletTransactionsProvider);

@@ -117,7 +117,7 @@ class TrackingCard extends ConsumerWidget {
             ),
             if (pickup && store != null) ...[
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 [
                   store['name'],
                   store['address'],
@@ -231,7 +231,7 @@ class TrackingCard extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.circle, size: 10),
                 title: TrText(deliveryStatusLabels[e['status']] ?? ''),
-                subtitle: Text(
+                subtitle: TrText(
                   [
                     formatWhen(e['at'] as String),
                     if (e['note'] != null) e['note'],

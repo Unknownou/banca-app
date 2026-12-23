@@ -26,7 +26,9 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   int _currentStep = 0;
-  String? _selectedAddressId;
+  String? get _selectedAddressId => ref.read(checkoutAddressProvider);
+  set _selectedAddressId(String? id) =>
+      ref.read(checkoutAddressProvider.notifier).state = id;
   bool _isCreatingOrder = false;
 
   @override
@@ -217,6 +219,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             fulfilment: fulfilment,
             couponCode: ref.read(couponCodeProvider),
             expectedTotal: quote.total,
+            addressId: fulfilment == 'delivery' ? _selectedAddressId : null,
           );
 
       if (mounted) {
@@ -502,10 +505,7 @@ class _AddressCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     TrText(
                       address.phone!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textHint,
-                      ),
+                      style: TextStyle(fontSize: 13, color: AppColors.textHint),
                     ),
                   ],
                 ],

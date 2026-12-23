@@ -1,3 +1,5 @@
+import '../../../core/l10n/tr.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +37,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
           return Scaffold(
             appBar: AppBar(),
             body: const Center(
-              child: Text('Não foi possível carregar esta loja.'),
+              child: TrText('Não foi possível carregar esta loja.'),
             ),
           );
         }
@@ -140,7 +142,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (description.isNotEmpty) ...[
-                        Text(
+                        TrText(
                           'Sobre a loja',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 17,
@@ -201,7 +203,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                           ),
                         Padding(
                           padding: EdgeInsets.only(top: 8),
-                          child: Text(
+                          child: TrText(
                             'As condições aplicáveis a uma compra são as registadas na respectiva encomenda.',
                             style: TextStyle(
                               fontSize: 11,
@@ -211,7 +213,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                         ),
                       ]),
                       const SizedBox(height: 22),
-                      Text(
+                      TrText(
                         'Produtos da loja',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
@@ -230,7 +232,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 error: (e, _) => SliverToBoxAdapter(
-                  child: Center(child: Text('Erro ao carregar produtos: $e')),
+                  child: Center(child: TrText('Erro ao carregar produtos: $e')),
                 ),
                 data: (products) {
                   final visible = products.where((p) => p.isActive).toList();
@@ -300,7 +302,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
       color: color.withValues(alpha: .18),
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Text(
+    child: TrText(
       label,
       style: TextStyle(
         color: Colors.white,
@@ -320,7 +322,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        TrText(
           title,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 15,
@@ -341,7 +343,7 @@ class SellerPublicProfileScreen extends ConsumerWidget {
         Icon(icon, size: 17, color: AppColors.textHint),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: TrText(
             text,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),

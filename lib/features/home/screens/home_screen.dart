@@ -84,7 +84,7 @@ class HomeScreen extends ConsumerWidget {
                               }
                               context.push('/notifications');
                             },
-                            tooltip: 'Notificações',
+                            tooltip: tr(context, 'Notificações'),
                             icon: Badge(
                               label: unreadCount.when(
                                 data: (c) => c > 0 ? TrText('$c') : null,

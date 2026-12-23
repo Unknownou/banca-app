@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DeliveryRules from "@/components/DeliveryRules";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
 import { useLive } from "@/lib/useLive";
@@ -173,12 +174,14 @@ export default function LogisticsPage() {
           <h2 className="font-semibold">Preços de entrega</h2>
           <p className="text-sm text-gray-500">O cliente paga a taxa base, mais o valor por cada kg acima do primeiro. A plataforma fica com a percentagem; o resto é do estafeta. Só os Super Admins podem mudar.</p>
           <div className="flex flex-wrap gap-4 items-end">
-            {field("Taxa base (MT)", "base_fee")}
+            {field("Taxa base, mínimo 100 (MT)", "base_fee")}
             {field("Por kg extra (MT)", "per_kg")}
             {field("Plataforma (%)", "platform_percent")}
             <button onClick={saveSettings} className="px-4 py-2 rounded-lg bg-blue-700 text-white text-sm">Guardar</button>
           </div>
         </section>
+
+        <DeliveryRules />
       </div>
     </AdminLayout>
   );

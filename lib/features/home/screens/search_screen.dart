@@ -292,10 +292,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 DropdownButton<String>(
                   value: _sortBy,
                   underline: const SizedBox(),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
                   items: const [
                     DropdownMenuItem(
                       value: 'relevance',
@@ -483,18 +480,10 @@ class _SearchHistory extends ConsumerWidget {
         ),
         ...history.map(
           (query) => ListTile(
-            leading: Icon(
-              Icons.history,
-              color: AppColors.textHint,
-              size: 20,
-            ),
+            leading: Icon(Icons.history, color: AppColors.textHint, size: 20),
             title: TrText(query, style: const TextStyle(fontSize: 14)),
             trailing: IconButton(
-              icon: Icon(
-                Icons.close,
-                size: 16,
-                color: AppColors.textHint,
-              ),
+              icon: Icon(Icons.close, size: 16, color: AppColors.textHint),
               onPressed: () =>
                   ref.read(searchHistoryProvider.notifier).removeSearch(query),
             ),

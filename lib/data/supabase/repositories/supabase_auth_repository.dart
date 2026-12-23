@@ -105,8 +105,11 @@ class SupabaseAuthRepository implements AuthRepository {
     final ext = type.split('/').last;
     final path = '$userId/avatar-${DateTime.now().microsecondsSinceEpoch}.$ext';
     final bucket = _client.storage.from('profile-photos');
-    await bucket.uploadBinary(path, bytes,
-      fileOptions: supa.FileOptions(contentType: type));
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: supa.FileOptions(contentType: type),
+    );
     return bucket.getPublicUrl(path);
   }
 

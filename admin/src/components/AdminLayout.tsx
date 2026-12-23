@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "./Sidebar";
 import { useAlerts } from "@/lib/useAlerts";
+import { useCounters } from "@/lib/useCounters";
 import CompanyCredits from "./CompanyCredits";
 
 export default function AdminLayout({
@@ -17,6 +18,8 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
   const [adminName, setAdminName] = useState("");
   const alert = useAlerts();
+  const counts = useCounters();
+  const waiting = Object.values(counts).reduce((sum, n) => sum + n, 0);
   // on a phone the menu is closed until asked for
   const [menu, setMenu] = useState(false);
 
@@ -56,7 +59,7 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen">
       <div className={menu ? "fixed inset-y-0 left-0 z-40 flex overflow-y-auto shadow-2xl" : "hidden md:flex"}>
-        <Sidebar />
+        <Sidebar counts={counts} />
       </div>
       {menu && <button aria-label="Fechar menu" onClick={() => setMenu(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       {alert && (
@@ -67,7 +70,10 @@ export default function AdminLayout({
       )}
       <main className="flex-1 min-w-0 overflow-auto">
         <header className="h-16 border-b border-[var(--border)] bg-white flex items-center justify-between px-4 md:px-8">
-          <button aria-label="Abrir menu" onClick={() => setMenu(true)} className="md:hidden text-2xl px-2">☰</button>
+          <button aria-label="Abrir menu" onClick={() => setMenu(true)} className="md:hidden text-2xl px-2 relative">
+            ☰
+            {waiting > 0 && <span className="absolute -top-1 -right-1 min-w-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-bold">{waiting}</span>}
+          </button>
           <h2 className="hidden md:block text-lg font-semibold text-[var(--foreground)]">
             Painel de Administração
           </h2>

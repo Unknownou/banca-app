@@ -324,7 +324,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                         Expanded(
                                           child: Row(
                                             children: [
-                                              Text(
+                                              TrText(
                                                 product.sellerName,
                                                 style: GoogleFonts.inter(
                                                   fontSize: 14,
@@ -394,7 +394,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                             color: AppColors.primary,
                                           ),
                                           const SizedBox(width: 8),
-                                          Text(
+                                          TrText(
                                             'Política de devolução',
                                             style: GoogleFonts.plusJakartaSans(
                                               fontWeight: FontWeight.w800,
@@ -403,7 +403,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                         ],
                                       ),
                                       const SizedBox(height: 6),
-                                      Text(
+                                      TrText(
                                         accepted
                                             ? 'Pedidos de devolução até $days dias após a entrega.'
                                             : 'Esta loja não aceita pedidos de devolução.',

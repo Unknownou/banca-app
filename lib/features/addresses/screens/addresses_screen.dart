@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/models/address.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/location/location_button.dart';
 
 class AddressesScreen extends ConsumerWidget {
   const AddressesScreen({super.key});
@@ -86,6 +87,9 @@ class AddressesScreen extends ConsumerWidget {
     );
     final phoneController = TextEditingController(text: existing?.phone ?? '');
 
+    var lat = existing?.lat;
+    var lng = existing?.lng;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -123,6 +127,17 @@ class AddressesScreen extends ConsumerWidget {
               ),
               _buildField('Referência (opcional)', refController),
               _buildField('Telefone', phoneController),
+              LocationButton(
+                recorded: lat != null,
+                onLocation: (a, b) {
+                  lat = a;
+                  lng = b;
+                },
+              ),
+              const TrText(
+                'Carregue quando estiver no local de entrega. Serve para calcular o preço pela distância.',
+                style: TextStyle(fontSize: 11),
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -147,6 +162,8 @@ class AddressesScreen extends ConsumerWidget {
                           ? phoneController.text
                           : null,
                       isDefault: existing?.isDefault ?? false,
+                      lat: lat,
+                      lng: lng,
                     );
 
                     final actions = ref.read(addressActionsProvider);
@@ -287,10 +304,7 @@ class _AddressCard extends ConsumerWidget {
           TrText(address.fullAddress, style: const TextStyle(fontSize: 13)),
           TrText(
             '${address.city}, ${address.province}',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           if (address.reference != null)
             TrText(
@@ -300,10 +314,7 @@ class _AddressCard extends ConsumerWidget {
           if (address.phone != null)
             TrText(
               address.phone!,
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
         ],
       ),

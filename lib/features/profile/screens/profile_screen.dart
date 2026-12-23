@@ -362,10 +362,7 @@ class ProfileScreen extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: Icon(
-                    Icons.language,
-                    color: AppColors.textSecondary,
-                  ),
+                  leading: Icon(Icons.language, color: AppColors.textSecondary),
                   title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -378,10 +375,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textHint,
-                      ),
+                      Icon(Icons.chevron_right, color: AppColors.textHint),
                     ],
                   ),
                   shape: RoundedRectangleBorder(
@@ -600,10 +594,7 @@ class _GuestProfileView extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
-                  leading: Icon(
-                    Icons.language,
-                    color: AppColors.textSecondary,
-                  ),
+                  leading: Icon(Icons.language, color: AppColors.textSecondary),
                   title: const TrText('Idioma'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -616,10 +607,7 @@ class _GuestProfileView extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textHint,
-                      ),
+                      Icon(Icons.chevron_right, color: AppColors.textHint),
                     ],
                   ),
                   shape: RoundedRectangleBorder(

@@ -81,7 +81,7 @@ class CouponsScreen extends ConsumerWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Guardar',
+                                tooltip: tr(context, 'Guardar'),
                                 icon: Icon(
                                   isSaved
                                       ? Icons.bookmark
@@ -99,7 +99,7 @@ class CouponsScreen extends ConsumerWidget {
                           TrText(
                             c['seller_id'] == null
                                 ? 'Cupão BANCA'
-                                : 'Só na loja ${store ?? ''}',
+                                : 'Só na loja ${store ?? ''}'.trim(),
                           ),
                           const SizedBox(height: 4),
                           TrText(

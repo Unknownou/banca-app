@@ -1,3 +1,5 @@
+import '../../../core/l10n/tr.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,23 +59,25 @@ class _SellerReturnRequestsScreenState
     final response = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(
+        title: TrText(
           status == 'approved' ? 'Aceitar devolução' : 'Rejeitar devolução',
         ),
         content: TextField(
           controller: controller,
           maxLength: 1000,
           maxLines: 4,
-          decoration: const InputDecoration(labelText: 'Resposta ao comprador'),
+          decoration: InputDecoration(
+            labelText: tr(context, 'Resposta ao comprador'),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: const TrText('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Enviar resposta'),
+            child: const TrText('Enviar resposta'),
           ),
         ],
       ),
@@ -87,14 +91,14 @@ class _SellerReturnRequestsScreenState
           .eq('id', item['id']);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Resposta enviada ao comprador.')),
+        const SnackBar(content: TrText('Resposta enviada ao comprador.')),
       );
       await _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Não foi possível responder: $e'),
+          content: TrText('Não foi possível responder: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -105,7 +109,7 @@ class _SellerReturnRequestsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pedidos de devolução'),
+        title: const TrText('Pedidos de devolução'),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
         ],
@@ -116,11 +120,13 @@ class _SellerReturnRequestsScreenState
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: Text(_error!),
+                child: TrText(_error!),
               ),
             )
           : _items.isEmpty
-          ? const Center(child: Text('Ainda não existem pedidos de devolução.'))
+          ? const Center(
+              child: TrText('Ainda não existem pedidos de devolução.'),
+            )
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView.separated(
@@ -144,7 +150,7 @@ class _SellerReturnRequestsScreenState
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: TrText(
                                 'Encomenda #${item['purchase_id'].toString().substring(0, 8)}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
@@ -152,24 +158,24 @@ class _SellerReturnRequestsScreenState
                               ),
                             ),
                             Chip(
-                              label: Text(status),
+                              label: TrText(status),
                               visualDensity: VisualDensity.compact,
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        TrText(
                           item['reason']?.toString() ?? '',
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         if ((item['details']?.toString() ?? '').isNotEmpty) ...[
                           const SizedBox(height: 5),
-                          Text(item['details'].toString()),
+                          TrText(item['details'].toString()),
                         ],
                         if ((item['seller_response']?.toString() ?? '')
                             .isNotEmpty) ...[
                           const Divider(height: 20),
-                          Text(
+                          TrText(
                             'A sua resposta: ${item['seller_response']}',
                             style: TextStyle(color: AppColors.textSecondary),
                           ),
@@ -181,11 +187,11 @@ class _SellerReturnRequestsScreenState
                             children: [
                               OutlinedButton(
                                 onPressed: () => _respond(item, 'rejected'),
-                                child: const Text('Rejeitar'),
+                                child: const TrText('Rejeitar'),
                               ),
                               ElevatedButton(
                                 onPressed: () => _respond(item, 'approved'),
-                                child: const Text('Aceitar'),
+                                child: const TrText('Aceitar'),
                               ),
                             ],
                           ),

@@ -31,7 +31,7 @@ class PreferencesTiles extends ConsumerWidget {
               for (final l in supportedLocales)
                 DropdownMenuItem(
                   value: l.code,
-                  child: Text('${l.flag} ${l.name}'),
+                  child: TrText('${l.flag} ${l.name}'),
                 ),
             ],
             onChanged: (code) =>

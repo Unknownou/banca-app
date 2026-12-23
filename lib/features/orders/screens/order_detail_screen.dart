@@ -63,10 +63,8 @@ class OrderDetailScreen extends ConsumerWidget {
                           child: Image.network(
                             order.items.first.productImageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.image,
-                              color: AppColors.textHint,
-                            ),
+                            errorBuilder: (_, __, ___) =>
+                                Icon(Icons.image, color: AppColors.textHint),
                           ),
                         ),
                       ),
@@ -236,7 +234,6 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 }
 
-
 class _ReturnRequestCard extends StatefulWidget {
   final String purchaseId;
   final String buyerId;
@@ -292,7 +289,9 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
       if (!mounted) return;
       setState(() {
         _snapshot = purchase?['return_policy_snapshot'] is Map
-            ? Map<String, dynamic>.from(purchase!['return_policy_snapshot'] as Map)
+            ? Map<String, dynamic>.from(
+                purchase!['return_policy_snapshot'] as Map,
+              )
             : null;
         _request = request;
       });
@@ -306,7 +305,11 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
   Future<void> _submit() async {
     if (_reason.text.trim().length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Explique o motivo da devolução (mínimo 5 caracteres).')),
+        const SnackBar(
+          content: TrText(
+            'Explique o motivo da devolução (mínimo 5 caracteres).',
+          ),
+        ),
       );
       return;
     }
@@ -322,14 +325,14 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pedido de devolução enviado à loja.')),
+        const SnackBar(content: TrText('Pedido de devolução enviado à loja.')),
       );
       await _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Não foi possível enviar: $e'),
+          content: TrText('Não foi possível enviar: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -345,24 +348,39 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 20, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          20,
+          16,
+          MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Solicitar devolução', style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800)),
+            TrText(
+              'Solicitar devolução',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: _reason,
               maxLength: 500,
-              decoration: const InputDecoration(labelText: 'Motivo da devolução'),
+              decoration: InputDecoration(
+                labelText: tr(context, 'Motivo da devolução'),
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _details,
               maxLength: 2000,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Detalhes adicionais (opcional)'),
+              decoration: InputDecoration(
+                labelText: tr(context, 'Detalhes adicionais (opcional)'),
+              ),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -370,8 +388,15 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
               child: ElevatedButton(
                 onPressed: _sending ? null : _submit,
                 child: _sending
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Enviar pedido'),
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const TrText('Enviar pedido'),
               ),
             ),
           ],
@@ -387,7 +412,9 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
     final snapshot = _snapshot ?? const <String, dynamic>{};
     final accepted = snapshot['returns_accepted'] == true;
     final days = (snapshot['return_window_days'] as num?)?.toInt() ?? 0;
-    final policy = snapshot['return_policy']?.toString() ?? 'Não foi registada uma política para esta encomenda.';
+    final policy =
+        snapshot['return_policy']?.toString() ??
+        'Não foi registada uma política para esta encomenda.';
     final status = _request?['status']?.toString();
 
     return Container(
@@ -398,34 +425,68 @@ class _ReturnRequestCardState extends State<_ReturnRequestCard> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.assignment_return_outlined, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text('Devolução', style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 6),
-        Text(accepted ? 'Prazo definido pela loja: $days dias após a entrega.' : 'A loja não aceita pedidos de devolução nesta encomenda.',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        Text(policy, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.45)),
-        if (status != null) ...[
-          const Divider(height: 20),
-          Text('Pedido submetido · Estado: $status', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-          if ((_request?['seller_response']?.toString() ?? '').isNotEmpty)
-            Text(_request!['seller_response'].toString(), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        ] else if (widget.isDelivered && accepted && days > 0) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _openForm,
-            icon: const Icon(Icons.assignment_return),
-            label: const Text('Solicitar devolução'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.assignment_return_outlined,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 8),
+              TrText(
+                'Devolução',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
-        ] else if (!widget.isDelivered) ...[
           const SizedBox(height: 6),
-          Text('A opção de devolução fica disponível após a encomenda ser entregue.', style: TextStyle(fontSize: 11, color: AppColors.textHint)),
+          TrText(
+            accepted
+                ? 'Prazo definido pela loja: $days dias após a entrega.'
+                : 'A loja não aceita pedidos de devolução nesta encomenda.',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            policy,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          if (status != null) ...[
+            const Divider(height: 20),
+            TrText(
+              'Pedido submetido · Estado: $status',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+            if ((_request?['seller_response']?.toString() ?? '').isNotEmpty)
+              TrText(
+                _request!['seller_response'].toString(),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+          ] else if (widget.isDelivered && accepted && days > 0) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _openForm,
+              icon: const Icon(Icons.assignment_return),
+              label: const TrText('Solicitar devolução'),
+            ),
+          ] else if (!widget.isDelivered) ...[
+            const SizedBox(height: 6),
+            TrText(
+              'A opção de devolução fica disponível após a encomenda ser entregue.',
+              style: TextStyle(fontSize: 11, color: AppColors.textHint),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }

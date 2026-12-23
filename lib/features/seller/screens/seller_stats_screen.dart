@@ -1,3 +1,5 @@
+import '../../../core/l10n/tr.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,15 +31,15 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
     final analytics = ref.watch(sellerAnalyticsProvider(_days));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Estatísticas da loja'),
+        title: const TrText('Estatísticas da loja'),
         actions: [
           IconButton(
-            tooltip: 'Actualizar',
+            tooltip: tr(context, 'Actualizar'),
             onPressed: () => ref.invalidate(sellerAnalyticsProvider(_days)),
             icon: const Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'Copiar relatório',
+            tooltip: tr(context, 'Copiar relatório'),
             onPressed: () => analytics.whenData(_copyReport),
             icon: const Icon(Icons.file_download_outlined),
           ),
@@ -52,7 +54,7 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
         data: (data) {
           if (user == null || !user.isSeller)
             return const Center(
-              child: Text(
+              child: TrText(
                 'Apenas vendedores podem consultar estas estatísticas.',
               ),
             );
@@ -86,7 +88,7 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
-                Text(
+                TrText(
                   'Desempenho da sua loja',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
@@ -206,7 +208,7 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
                   '${inventory['stock_units'] ?? 0}',
                 ),
                 const SizedBox(height: 12),
-                Text(
+                TrText(
                   'As vendas brutas correspondem ao subtotal dos produtos em encomendas pagas, enviadas ou entregues. A receita estimada é o valor líquido do vendedor após comissão da plataforma. Taxas de entrega são apresentadas separadamente. Dados consultados directamente no Supabase e limitados à sua conta.',
                   style: TextStyle(
                     fontSize: 11,
@@ -240,7 +242,7 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
                     color: _days == d ? AppColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Text(
+                  child: TrText(
                     d == 365 ? '1 ano' : '$d dias',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -273,7 +275,7 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
     if (mounted)
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Resumo copiado para a área de transferência.'),
+          content: TrText('Resumo copiado para a área de transferência.'),
         ),
       );
   }
@@ -307,7 +309,7 @@ class _Metric extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
+          child: TrText(
             value,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
@@ -316,7 +318,7 @@ class _Metric extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        TrText(
           label,
           style: TextStyle(
             fontSize: 11,
@@ -325,7 +327,7 @@ class _Metric extends StatelessWidget {
           ),
         ),
         if (note != null)
-          Text(
+          TrText(
             note!,
             style: TextStyle(fontSize: 10, color: AppColors.textHint),
           ),
@@ -342,7 +344,7 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      TrText(
         title,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 15,
@@ -350,7 +352,7 @@ class _Heading extends StatelessWidget {
         ),
       ),
       if (subtitle != null)
-        Text(
+        TrText(
           subtitle!,
           style: TextStyle(fontSize: 11, color: AppColors.textHint),
         ),
@@ -388,7 +390,7 @@ class _DailyChart extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text(
+                        TrText(
                           amount == 0
                               ? '—'
                               : NumberFormat.compact().format(amount),
@@ -409,7 +411,7 @@ class _DailyChart extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        TrText(
                           date == null ? '' : DateFormat('dd/MM').format(date),
                           style: TextStyle(
                             fontSize: 8,
@@ -455,7 +457,7 @@ class _StatusPanel extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 125,
-                  child: Text(
+                  child: TrText(
                     s.$2,
                     style: TextStyle(
                       fontSize: 10,
@@ -476,7 +478,7 @@ class _StatusPanel extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 30,
-                  child: Text(
+                  child: TrText(
                     '$count',
                     textAlign: TextAlign.end,
                     style: const TextStyle(
@@ -511,7 +513,7 @@ class _ProductRow extends StatelessWidget {
         CircleAvatar(
           radius: 15,
           backgroundColor: AppColors.primarySurface,
-          child: Text(
+          child: TrText(
             '$rank',
             style: const TextStyle(
               color: AppColors.primary,
@@ -524,7 +526,7 @@ class _ProductRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TrText(
                 item['name']?.toString() ?? 'Produto',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -533,14 +535,14 @@ class _ProductRow extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
+              TrText(
                 '${item['units'] ?? 0} unidade(s)',
                 style: TextStyle(fontSize: 10, color: AppColors.textHint),
               ),
             ],
           ),
         ),
-        Text(
+        TrText(
           formatMt((item['gross_revenue'] as num?)?.toDouble() ?? 0),
           style: const TextStyle(
             fontSize: 11,
@@ -562,12 +564,12 @@ class _Summary extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(
+          child: TrText(
             label,
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
         ),
-        Text(
+        TrText(
           value,
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
         ),
@@ -583,7 +585,7 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(20),
     child: Center(
-      child: Text(
+      child: TrText(
         text,
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 11, color: AppColors.textHint),
@@ -605,14 +607,17 @@ class _ErrorState extends StatelessWidget {
         children: [
           Icon(Icons.cloud_off_outlined, size: 36, color: AppColors.textHint),
           const SizedBox(height: 12),
-          const Text('Não foi possível carregar as estatísticas.'),
+          const TrText('Não foi possível carregar as estatísticas.'),
           const SizedBox(height: 6),
-          Text(
+          TrText(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: AppColors.textHint),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Tentar novamente')),
+          TextButton(
+            onPressed: onRetry,
+            child: const TrText('Tentar novamente'),
+          ),
         ],
       ),
     ),

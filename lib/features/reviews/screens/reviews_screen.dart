@@ -415,10 +415,7 @@ class _ReviewCard extends ConsumerWidget {
                     const SizedBox(width: 4),
                     TrText(
                       'Útil (${review.helpfulCount})',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textHint,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppColors.textHint),
                     ),
                   ],
                 ),
