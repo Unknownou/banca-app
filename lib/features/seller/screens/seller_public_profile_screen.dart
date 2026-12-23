@@ -38,6 +38,10 @@ class SellerPublicProfileScreen extends ConsumerWidget {
         final cover = store['cover_photo_url']?.toString();
         final hours = store['opening_hours'];
         final hoursText = hours is Map ? (hours['display']?.toString() ?? '') : '';
+        final openDays = hours is Map && hours['days'] is List
+            ? (hours['days'] as List).join(', ')
+            : '';
+        final note = hours is Map ? (hours['note']?.toString() ?? '') : '';
         final returns = store['returns_accepted'] as bool? ?? true;
         final days = store['return_window_days'] as int? ?? 7;
         final policy = store['return_policy']?.toString() ?? '';
@@ -99,7 +103,9 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                   ],
                   _infoCard('Informações e contactos', [
                     if (address.isNotEmpty) _infoRow(Icons.location_on_outlined, address),
+                    if (openDays.isNotEmpty) _infoRow(Icons.calendar_today_outlined, openDays),
                     if (hoursText.isNotEmpty) _infoRow(Icons.access_time, hoursText),
+                    if (note.isNotEmpty) _infoRow(Icons.campaign_outlined, note),
                     if (phone.isNotEmpty) _infoRow(Icons.phone_outlined, '+258 $phone'),
                     if (whatsapp.isNotEmpty) _infoRow(Icons.chat_outlined, 'WhatsApp: $whatsapp'),
                     if (email.isNotEmpty) _infoRow(Icons.email_outlined, email),

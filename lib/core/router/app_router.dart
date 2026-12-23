@@ -125,6 +125,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/terms',
             '/edit-profile',
             '/product/',
+            '/store/',
             '/reviews/',
             '/orders/',
             '/order/',

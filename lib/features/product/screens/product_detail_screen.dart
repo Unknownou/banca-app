@@ -299,48 +299,52 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     padding: EdgeInsets.symmetric(vertical: 10),
                                     child: Divider(height: 1),
                                   ),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.secondary.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.storefront_outlined,
-                                          size: 18,
-                                          color: AppColors.secondary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            TrText(
-                                              product.sellerName,
-                                              style: GoogleFonts.inter(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.textPrimary,
-                                              ),
+                                  InkWell(
+                                    onTap: () => context.push(
+                                      '/store/${product.sellerId}',
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.secondary
+                                                .withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
                                             ),
-                                            if (product.sellerVerified) ...[
-                                              const SizedBox(width: 4),
-                                              const Icon(
-                                                Icons.verified,
-                                                size: 16,
-                                                color: AppColors.verified,
-                                              ),
-                                            ],
-                                          ],
+                                          ),
+                                          child: const Icon(
+                                            Icons.storefront_outlined,
+                                            size: 18,
+                                            color: AppColors.secondary,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              TrText(
+                                                product.sellerName,
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                              if (product.sellerVerified) ...[
+                                                const SizedBox(width: 4),
+                                                const Icon(
+                                                  Icons.verified,
+                                                  size: 16,
+                                                  color: AppColors.verified,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -355,47 +359,75 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                      FutureBuilder<Map<String, dynamic>>(
-                        future: ApiClient.client
-                            .from('seller_profile')
-                            .select('store_name, returns_accepted, return_window_days, return_policy')
-                            .eq('profile_id', product.sellerId)
-                            .single(),
-                        builder: (context, snapshot) {
-                          if (!snapshot.hasData) return const SizedBox.shrink();
-                          final policy = snapshot.data!;
-                          final accepted = policy['returns_accepted'] as bool? ?? true;
-                          final days = policy['return_window_days'] as int? ?? 7;
-                          return Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border),
+                            FutureBuilder<Map<String, dynamic>>(
+                              future: ApiClient.client
+                                  .from('seller_profile')
+                                  .select(
+                                    'store_name, returns_accepted, return_window_days, return_policy',
+                                  )
+                                  .eq('profile_id', product.sellerId)
+                                  .single(),
+                              builder: (context, snapshot) {
+                                if (!snapshot.hasData)
+                                  return const SizedBox.shrink();
+                                final policy = snapshot.data!;
+                                final accepted =
+                                    policy['returns_accepted'] as bool? ?? true;
+                                final days =
+                                    policy['return_window_days'] as int? ?? 7;
+                                return Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.assignment_return_outlined,
+                                            color: AppColors.primary,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Política de devolução',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        accepted
+                                            ? 'Pedidos de devolução até $days dias após a entrega.'
+                                            : 'Esta loja não aceita pedidos de devolução.',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        policy['return_policy']?.toString() ??
+                                            '',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.45,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(children: [
-                                  const Icon(Icons.assignment_return_outlined, color: AppColors.primary),
-                                  const SizedBox(width: 8),
-                                  Text('Política de devolução', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800)),
-                                ]),
-                                const SizedBox(height: 6),
-                                Text(
-                                  accepted ? 'Pedidos de devolução até $days dias após a entrega.' : 'Esta loja não aceita pedidos de devolução.',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(policy['return_policy']?.toString() ?? '',
-                                  style: const TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary)),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 20),
+                            const SizedBox(height: 20),
                             _ReviewsSection(productId: widget.productId),
                             const SizedBox(height: 24),
                           ],

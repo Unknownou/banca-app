@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,6 +31,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   final _returnPolicy = TextEditingController();
   final _returnDays = TextEditingController(text: '7');
   final _picker = ImagePicker();
+  static const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  final Set<String> _days = {};
+  final _note = TextEditingController();
 
   bool _isOpen = true;
   bool _returnsAccepted = true;
@@ -51,8 +55,17 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   @override
   void dispose() {
     for (final c in [
-      _name, _description, _phone, _whatsapp, _email, _address, _category,
-      _hours, _returnPolicy, _returnDays,
+      _name,
+      _description,
+      _phone,
+      _whatsapp,
+      _email,
+      _address,
+      _category,
+      _hours,
+      _returnPolicy,
+      _returnDays,
+      _note,
     ]) {
       c.dispose();
     }
@@ -77,6 +90,14 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       _category.text = row['store_category']?.toString() ?? '';
       final hours = row['opening_hours'];
       _hours.text = hours is Map ? (hours['display']?.toString() ?? '') : '';
+      _note.text = hours is Map ? (hours['note']?.toString() ?? '') : '';
+      _days
+        ..clear()
+        ..addAll(
+          hours is Map && hours['days'] is List
+              ? (hours['days'] as List).map((d) => '$d')
+              : const <String>[],
+        );
       _returnPolicy.text = row['return_policy']?.toString() ?? '';
       _returnDays.text = (row['return_window_days'] ?? 7).toString();
       _isOpen = row['is_open'] as bool? ?? true;
@@ -113,7 +134,11 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     });
   }
 
-  Future<String?> _upload(Uint8List? bytes, String? filename, String kind) async {
+  Future<String?> _upload(
+    Uint8List? bytes,
+    String? filename,
+    String kind,
+  ) async {
     if (bytes == null) return kind == 'logo' ? _logoUrl : _coverUrl;
     final user = ref.read(authProvider).user!;
     final ext = (filename ?? 'jpg').split('.').last.toLowerCase();
@@ -121,14 +146,17 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     final contentType = safeExt == 'png'
         ? 'image/png'
         : safeExt == 'webp'
-            ? 'image/webp'
-            : 'image/jpeg';
-    final path = '${user.id}/$kind-${DateTime.now().microsecondsSinceEpoch}.$safeExt';
-    await ApiClient.storage.from('store-media').uploadBinary(
-      path,
-      bytes,
-      fileOptions: FileOptions(contentType: contentType, upsert: false),
-    );
+        ? 'image/webp'
+        : 'image/jpeg';
+    final path =
+        '${user.id}/$kind-${DateTime.now().microsecondsSinceEpoch}.$safeExt';
+    await ApiClient.storage
+        .from('store-media')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType, upsert: false),
+        );
     return ApiClient.storage.from('store-media').getPublicUrl(path);
   }
 
@@ -138,27 +166,40 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     try {
       final user = ref.read(authProvider).user;
       if (user == null || !user.isSeller) {
-        throw StateError('Apenas o titular da loja pode alterar estas definições.');
+        throw StateError(
+          'Apenas o titular da loja pode alterar estas definições.',
+        );
       }
       final logo = await _upload(_logoBytes, _logoName, 'logo');
       final cover = await _upload(_coverBytes, _coverName, 'cover');
       final days = int.parse(_returnDays.text);
-      await ApiClient.client.from('seller_profile').update({
-        'store_name': _name.text.trim(),
-        'store_description': _description.text.trim(),
-        'store_photo_url': logo,
-        'cover_photo_url': cover,
-        'contact_phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-        'whatsapp_phone': _whatsapp.text.trim().isEmpty ? null : _whatsapp.text.trim(),
-        'store_email': _email.text.trim(),
-        'store_address': _address.text.trim(),
-        'store_category': _category.text.trim(),
-        'opening_hours': {'display': _hours.text.trim()},
-        'is_open': _isOpen,
-        'returns_accepted': _returnsAccepted,
-        'return_window_days': days,
-        'return_policy': _returnPolicy.text.trim(),
-      }).eq('profile_id', user.id);
+      await ApiClient.client
+          .from('seller_profile')
+          .update({
+            'store_name': _name.text.trim(),
+            'store_description': _description.text.trim(),
+            'store_photo_url': logo,
+            'cover_photo_url': cover,
+            'contact_phone': _phone.text.trim().isEmpty
+                ? null
+                : _phone.text.trim(),
+            'whatsapp_phone': _whatsapp.text.trim().isEmpty
+                ? null
+                : _whatsapp.text.trim(),
+            'store_email': _email.text.trim(),
+            'store_address': _address.text.trim(),
+            'store_category': _category.text.trim(),
+            'opening_hours': {
+              'display': _hours.text.trim(),
+              'days': _weekdays.where(_days.contains).toList(),
+              'note': _note.text.trim(),
+            },
+            'is_open': _isOpen,
+            'returns_accepted': _returnsAccepted,
+            'return_window_days': days,
+            'return_policy': _returnPolicy.text.trim(),
+          })
+          .eq('profile_id', user.id);
       if (!mounted) return;
       setState(() {
         _logoUrl = logo;
@@ -176,16 +217,31 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
 
   void _message(String value, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(value),
-      backgroundColor: error ? AppColors.error : AppColors.success,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(value),
+        backgroundColor: error ? AppColors.error : AppColors.success,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Definições da Loja')),
+      appBar: AppBar(
+        title: const Text('Definições da Loja'),
+        actions: [
+          // shows what is already saved, exactly as buyers see it
+          IconButton(
+            tooltip: 'Pré-visualizar loja',
+            icon: const Icon(Icons.visibility_outlined),
+            onPressed: () {
+              final id = ref.read(authProvider).user?.id;
+              if (id != null) context.push('/store/$id');
+            },
+          ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Form(
@@ -194,16 +250,28 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   _section('Identidade da loja'),
-                  _imagePicker('Fotografia / logótipo', _logoBytes, _logoUrl,
-                      () => _pickImage(cover: false), height: 110),
+                  _imagePicker(
+                    'Fotografia / logótipo',
+                    _logoBytes,
+                    _logoUrl,
+                    () => _pickImage(cover: false),
+                    height: 110,
+                  ),
                   const SizedBox(height: 12),
-                  _imagePicker('Imagem de capa', _coverBytes, _coverUrl,
-                      () => _pickImage(cover: true), height: 150),
+                  _imagePicker(
+                    'Imagem de capa',
+                    _coverBytes,
+                    _coverUrl,
+                    () => _pickImage(cover: true),
+                    height: 150,
+                  ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _name,
                     maxLength: 80,
-                    decoration: const InputDecoration(labelText: 'Nome da loja'),
+                    decoration: const InputDecoration(
+                      labelText: 'Nome da loja',
+                    ),
                     validator: (v) => (v == null || v.trim().length < 2)
                         ? 'Introduza pelo menos 2 caracteres.'
                         : null,
@@ -213,12 +281,16 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     controller: _description,
                     maxLength: 1500,
                     maxLines: 4,
-                    decoration: const InputDecoration(labelText: 'Descrição da loja'),
+                    decoration: const InputDecoration(
+                      labelText: 'Descrição da loja',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _category,
-                    decoration: const InputDecoration(labelText: 'Categoria da loja'),
+                    decoration: const InputDecoration(
+                      labelText: 'Categoria da loja',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   _section('Contactos comerciais'),
@@ -231,7 +303,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                       prefixText: '+258 ',
                       helperText: 'Contacto da loja, independente do número de registo.',
                     ),
-                    validator: (v) => v != null && v.isNotEmpty &&
+                    validator: (v) =>
+                        v != null &&
+                            v.isNotEmpty &&
                             !RegExp(r'^8[2-7][0-9]{7}$').hasMatch(v)
                         ? 'Use 9 dígitos, começando por 82–87.'
                         : null,
@@ -240,14 +314,20 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                   TextFormField(
                     controller: _whatsapp,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'WhatsApp comercial (+258 opcional)'),
+                    decoration: const InputDecoration(
+                      labelText: 'WhatsApp comercial (+258 opcional)',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email comercial'),
-                    validator: (v) => v != null && v.isNotEmpty &&
+                    decoration: const InputDecoration(
+                      labelText: 'Email comercial',
+                    ),
+                    validator: (v) =>
+                        v != null &&
+                            v.isNotEmpty &&
                             !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)
                         ? 'Email inválido.'
                         : null,
@@ -256,7 +336,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                   TextFormField(
                     controller: _address,
                     maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'Endereço / localização'),
+                    decoration: const InputDecoration(
+                      labelText: 'Endereço / localização',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   _section('Funcionamento'),
@@ -265,14 +347,42 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     value: _isOpen,
                     onChanged: (v) => setState(() => _isOpen = v),
                     title: const Text('Loja aberta'),
-                    subtitle: Text(_isOpen ? 'A loja apresenta-se como aberta' : 'A loja apresenta-se temporariamente fechada'),
+                    subtitle: Text(
+                      _isOpen
+                          ? 'A loja apresenta-se como aberta'
+                          : 'A loja apresenta-se temporariamente fechada',
+                    ),
                   ),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final day in _weekdays)
+                        FilterChip(
+                          label: Text(day),
+                          selected: _days.contains(day),
+                          onSelected: (on) => setState(
+                            () => on ? _days.add(day) : _days.remove(day),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   TextFormField(
+                    maxLength: 150,
                     controller: _hours,
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Horário de funcionamento',
                       hintText: 'Seg–Sex: 08:00–17:00; Sáb: 08:00–13:00',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _note,
+                    maxLength: 250,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Informação adicional para clientes',
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -282,7 +392,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     value: _returnsAccepted,
                     onChanged: (v) => setState(() => _returnsAccepted = v),
                     title: const Text('Aceitar pedidos de devolução'),
-                    subtitle: const Text('Quando desligado, não serão aceites novos pedidos pela plataforma.'),
+                    subtitle: const Text(
+                      'Quando desligado, não serão aceites novos pedidos pela plataforma.',
+                    ),
                   ),
                   TextFormField(
                     controller: _returnDays,
@@ -324,8 +436,14 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                     child: ElevatedButton(
                       onPressed: _saving ? null : _save,
                       child: _saving
-                          ? const SizedBox(width: 20, height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Text('Guardar definições'),
                     ),
                   ),
@@ -336,50 +454,78 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(title, style: const TextStyle(
-          fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary,
-        )),
-      );
-
-  Widget _imagePicker(String title, Uint8List? bytes, String? url,
-      VoidCallback onTap, {required double height}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 8),
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          height: height,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            image: bytes != null
-                ? DecorationImage(image: MemoryImage(bytes), fit: BoxFit.cover)
-                : url != null && url.isNotEmpty
-                    ? DecorationImage(image: NetworkImage(url), fit: BoxFit.cover)
-                    : null,
-          ),
-          child: bytes == null && (url == null || url.isEmpty)
-              ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.add_photo_alternate_outlined, size: 30),
-                  SizedBox(height: 4),
-                  Text('Escolher imagem'),
-                ]))
-              : Align(
-                  alignment: Alignment.bottomRight,
-                  child: Container(
-                    margin: const EdgeInsets.all(8),
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                    child: const Icon(Icons.edit, color: Colors.white, size: 18),
-                  ),
-                ),
-        ),
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: AppColors.textPrimary,
       ),
-    ]);
+    ),
+  );
+
+  Widget _imagePicker(
+    String title,
+    Uint8List? bytes,
+    String? url,
+    VoidCallback onTap, {
+    required double height,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            height: height,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+              image: bytes != null
+                  ? DecorationImage(
+                      image: MemoryImage(bytes),
+                      fit: BoxFit.cover,
+                    )
+                  : url != null && url.isNotEmpty
+                  ? DecorationImage(image: NetworkImage(url), fit: BoxFit.cover)
+                  : null,
+            ),
+            child: bytes == null && (url == null || url.isEmpty)
+                ? const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add_photo_alternate_outlined, size: 30),
+                        SizedBox(height: 4),
+                        Text('Escolher imagem'),
+                      ],
+                    ),
+                  )
+                : Align(
+                    alignment: Alignment.bottomRight,
+                    child: Container(
+                      margin: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.edit,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
   }
 }
