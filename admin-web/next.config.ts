@@ -2,7 +2,6 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  experimental: { serverActions: { bodySizeLimit: '55mb' } },
   // O portal lida com documentos de identificação. Nada aqui deve ser indexado
   // nem embebido noutro sítio.
   async headers() {
