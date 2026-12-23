@@ -137,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 12),
                               TrText(
-                                'O que procuras hoje?',
+                                'O que procura hoje?',
                                 style: GoogleFonts.inter(
                                   color: AppColors.textHint,
                                   fontSize: 15,
@@ -255,7 +255,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 12),
                                 TrText(
-                                  'Abre a tua banca\nonline hoje',
+                                  'Abra a sua banca\nonline hoje',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w800,

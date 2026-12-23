@@ -30,7 +30,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _OnboardingPage(
       icon: Icons.storefront,
       title: 'Venda',
-      subtitle: 'Abra a tua banca online e alcance clientes em todo o país.',
+      subtitle: 'Abra a sua banca online e alcance clientes em todo o país.',
       color: AppColors.secondary,
     ),
     _OnboardingPage(

@@ -2,14 +2,14 @@
 const englishStrings = <String, String>{
   'A Minha Banca': 'My Stall',
   'A Minha Loja': 'My Store',
-  'Abra a tua banca online e alcance clientes em todo o país.':
+  'Abra a sua banca online e alcance clientes em todo o país.':
       'Open your online stall and reach customers across the country.',
-  'Abra a tua banca online.': 'Open your online stall.',
-  'Abre a tua banca\nonline hoje': 'Open your online\nstall today',
+  'Abra a sua banca online.': 'Open your online stall.',
+  'Abra a sua banca\nonline hoje': 'Open your online\nstall today',
   'Vende para todo Moçambique': 'Sell all over Mozambique',
   'Começar agora': 'Get started',
   'NOVO': 'NEW',
-  'O que procuras hoje?': 'What are you looking for today?',
+  'O que procura hoje?': 'What are you looking for today?',
   'Abrir Banca': 'Open Stall',
   'Abrir minha banca': 'Open my stall',
   'Aceitar pedidos automaticamente': 'Accept orders automatically',

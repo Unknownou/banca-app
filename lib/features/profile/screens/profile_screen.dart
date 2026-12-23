@@ -553,6 +553,18 @@ class _GuestProfileView extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/register?as=courier'),
+              icon: const Icon(Icons.delivery_dining_outlined),
+              label: const TrText('Quero ser estafeta'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           _SectionLabel(label: 'Preferências'),
           Builder(

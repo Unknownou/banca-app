@@ -158,7 +158,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           ),
                           const SizedBox(height: 10),
                           TrText(
-                            'Abra a tua banca online.',
+                            'Abra a sua banca online.',
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
