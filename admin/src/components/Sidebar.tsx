@@ -9,7 +9,7 @@ import {
   Package,
   ShoppingCart,
   Wallet, Landmark, Truck,
-  MessageSquare,
+ 
   Star,
   Megaphone,
   BadgeDollarSign,
@@ -46,9 +46,8 @@ const navSections = [
   {
     label: "Moderação",
     items: [
-      { href: "/complaints", label: "Reclamações", icon: MessageSquare },
-      { href: "/reviews", label: "Avaliações", icon: Star },
-      { href: "/support", label: "Suporte", icon: Headphones },
+            { href: "/reviews", label: "Avaliações", icon: Star },
+      { href: "/support", label: "Suporte e Reclamações", icon: Headphones },
     ],
   },
   {

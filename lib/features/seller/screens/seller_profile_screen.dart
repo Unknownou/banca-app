@@ -145,6 +145,12 @@ class SellerProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
+            onPressed: () => context.push('/support'),
+            icon: const Icon(Icons.support_agent),
+            label: const TrText('Ajuda e reclamações'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.error,

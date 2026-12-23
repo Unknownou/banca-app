@@ -44,6 +44,21 @@ export default function SupportPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
+  const [people, setPeople] = useState<Record<string, string>>({});
+
+  // who is writing: name, number and whether they buy, sell or deliver
+  async function loadPeople(ids: string[]) {
+    if (ids.length === 0) return;
+    const [{ data: profiles }, { data: couriers }] = await Promise.all([
+      supabase.from("profile").select("id, full_name, phone, role").in("id", ids),
+      supabase.from("courier").select("profile_id").in("profile_id", ids),
+    ]);
+    const delivering = new Set((couriers ?? []).map((c) => c.profile_id));
+    setPeople(Object.fromEntries((profiles ?? []).map((p) => [
+      p.id,
+      `${p.full_name} · ${p.phone} · ${p.role === "seller" ? "Vendedor" : delivering.has(p.id) ? "Estafeta" : "Cliente"}`,
+    ])));
+  }
 
   useLive(["support_tickets", "ticket_messages"], () => { fetchTickets(); });
   useEffect(() => { fetchTickets(); }, [filter]);
@@ -54,6 +69,7 @@ export default function SupportPage() {
     if (filter !== "all") q = q.eq("status", filter);
     const { data } = await q;
     setTickets(data || []);
+    loadPeople([...new Set((data || []).map((t) => t.user_id as string))]);
     setLoading(false);
   }
 
@@ -90,8 +106,8 @@ export default function SupportPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Suporte</h1>
-          <p className="text-[var(--muted)] mt-1">Tickets e atendimento ao cliente</p>
+          <h1 className="text-2xl font-bold">Suporte e Reclamações</h1>
+          <p className="text-[var(--muted)] mt-1">Reclamações e pedidos de clientes, vendedores e estafetas</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           {[{ v: "all", l: "Todos" }, { v: "open", l: "Abertos" }, { v: "in_progress", l: "Em progresso" }, { v: "waiting_user", l: "Aguarda resposta" }, { v: "resolved", l: "Resolvidos" }].map((f) => (
@@ -114,6 +130,7 @@ export default function SupportPage() {
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm truncate">{t.subject}</p>
+                          <p className="text-xs truncate">{people[t.user_id]}</p>
                           <p className="text-xs text-[var(--muted)] mt-0.5">{categoryLabels[t.category]} · {fmtDate(t.created_at)}</p>
                         </div>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ml-2 ${st.cls}`}>{st.label}</span>
@@ -131,6 +148,7 @@ export default function SupportPage() {
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="font-semibold">{selected.subject}</h3>
+                    <p className="text-sm">{people[selected.user_id]}</p>
                     <p className="text-xs text-[var(--muted)]">{categoryLabels[selected.category]} · {fmtDate(selected.created_at)}</p>
                   </div>
                   <div className="flex gap-1">

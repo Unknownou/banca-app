@@ -13,6 +13,8 @@ type Profile = {
   role: string;
   province: string;
   is_admin: boolean;
+  status: string | null;
+  protected: boolean | null;
   created_at: string;
 };
 
@@ -20,6 +22,16 @@ export default function UsersPage() {
   const [users, setUsers] = useState<Profile[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+
+  async function act(u: Profile, action: "suspend" | "ban" | "reactivate" | "delete", label: string) {
+    const reason = prompt(`${label} ${u.full_name} (${u.phone}). Motivo:`);
+    if (!reason) return;
+    if (action === "delete" && !confirm(`Eliminar ${u.full_name}? Não pode ser desfeito.`)) return;
+    const { data, error } = await supabase.rpc("admin_account_action", { p_user: u.id, p_action: action, p_reason: reason });
+    setMessage(error ? error.message : data);
+    fetchUsers();
+  }
 
   useLive(["profile"], () => { fetchUsers(); });
   useEffect(() => {
@@ -63,6 +75,8 @@ export default function UsersPage() {
           </p>
         </div>
 
+        {message && <p className="rounded-lg bg-blue-50 text-blue-900 p-3 text-sm">{message}</p>}
+
         <div className="relative max-w-md">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
@@ -101,6 +115,8 @@ export default function UsersPage() {
                   <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase tracking-wide px-6 py-3">
                     Registado em
                   </th>
+                  <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase tracking-wide px-6 py-3">Estado</th>
+                  <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase tracking-wide px-6 py-3">Acções</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -123,6 +139,26 @@ export default function UsersPage() {
                     </td>
                     <td className="px-6 py-4 text-sm text-[var(--muted)]">
                       {new Date(u.created_at).toLocaleDateString("pt-MZ")}
+                    </td>
+                    <td className="px-6 py-4 text-sm">
+                      {u.status === "suspended" ? "Suspensa" : u.status === "banned" ? "Banida" : u.status === "blocked" ? "Bloqueada" : "Activa"}
+                    </td>
+                    <td className="px-6 py-4 text-sm">
+                      {u.protected ? (
+                        <span className="text-[var(--muted)]">Protegida</span>
+                      ) : (
+                        <div className="flex gap-2">
+                          {(u.status ?? "active") === "active" ? (
+                            <>
+                              <button onClick={() => act(u, "suspend", "Suspender")} className="text-amber-700 underline">Suspender</button>
+                              <button onClick={() => act(u, "ban", "Banir")} className="text-red-700 underline">Banir</button>
+                            </>
+                          ) : (
+                            <button onClick={() => act(u, "reactivate", "Reactivar")} className="text-green-700 underline">Reactivar</button>
+                          )}
+                          <button onClick={() => act(u, "delete", "Eliminar")} className="text-red-700 underline">Eliminar</button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

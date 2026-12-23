@@ -394,6 +394,13 @@ class _JobsState extends ConsumerState<_Jobs> {
       child: Scaffold(
         appBar: AppBar(
           title: const TrText('Entregas'),
+          actions: [
+            IconButton(
+              tooltip: 'Ajuda e reclamações',
+              icon: const Icon(Icons.support_agent),
+              onPressed: () => context.push('/support'),
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(child: TrText('Disponíveis (${open.length})')),
