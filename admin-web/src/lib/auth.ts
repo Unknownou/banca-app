@@ -37,7 +37,7 @@ export async function requireAdmin(): Promise<AdminUser> {
 
   const { data: profile, error } = await supabaseAdmin()
     .from('profile')
-    .select('id, full_name, is_admin')
+    .select('id, full_name, is_admin, status')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -45,7 +45,7 @@ export async function requireAdmin(): Promise<AdminUser> {
     throw new Error(`Não foi possível verificar as permissões: ${error.message}`);
   }
 
-  if (!profile || profile.is_admin !== true) {
+  if (!profile || profile.is_admin !== true || profile.status !== 'active') {
     redirect('/entrar?erro=sem-permissao');
   }
 
