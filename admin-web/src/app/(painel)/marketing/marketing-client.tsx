@@ -40,8 +40,8 @@ export function MarketingClient() {
         linkUrl:String(data.get('link_url') ?? ''),
         placement:String(data.get('placement') ?? 'home_banner'),
         priority:Number(data.get('priority') ?? 0),
-        startsAt:String(data.get('starts_at') ?? ''),
-        endsAt:String(data.get('ends_at') ?? ''),
+        startsAt:data.get('starts_at') ? new Date(String(data.get('starts_at'))).toISOString() : '',
+        endsAt:data.get('ends_at') ? new Date(String(data.get('ends_at'))).toISOString() : '',
         path:upload.path,
         mediaType:file.type.startsWith('video/')?'video':'image',
       });
