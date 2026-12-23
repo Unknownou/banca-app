@@ -185,19 +185,9 @@ export function TreasuryClient({
                     </p>
                   ) : null}
                   {w.status === 'approved' ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => run(w.id, () => processCommissionPayout(w.id))}
-                        className="rounded-lg bg-banca-primary px-3 py-2 text-sm text-white disabled:opacity-50"
-                      >
-                        Processar via PaySuite
-                      </button>
-                      <span className="text-xs text-banca-muted">
-                        Exige activação segura da integração na função.
-                      </span>
-                    </div>
+                    <p className="text-xs text-amber-700">
+                      Aprovado pelos dois Super Admins. Envio PaySuite bloqueado até validação do endpoint e idempotência. Não clique nem repita o pagamento.
+                    </p>
                   ) : null}
                   {messages[w.id] ? (
                     <p className="text-sm text-banca-muted">{messages[w.id]}</p>
