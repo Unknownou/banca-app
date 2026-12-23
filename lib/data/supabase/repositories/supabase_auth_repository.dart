@@ -98,6 +98,19 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<String> uploadAvatar(Uint8List bytes) async {
+    final userId = _auth.currentUser?.id;
+    if (userId == null) throw Exception('Utilizador não autenticado');
+    final type = _imageType(bytes);
+    final ext = type.split('/').last;
+    final path = '$userId/avatar-${DateTime.now().microsecondsSinceEpoch}.$ext';
+    final bucket = _client.storage.from('profile-photos');
+    await bucket.uploadBinary(path, bytes,
+      fileOptions: supa.FileOptions(contentType: type));
+    return bucket.getPublicUrl(path);
+  }
+
+  @override
   Future<void> submitKyc(SellerApplication a) async {
     final userId = _auth.currentUser?.id;
     if (userId == null) throw Exception('Utilizador não autenticado');
