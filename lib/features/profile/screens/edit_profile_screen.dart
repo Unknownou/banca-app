@@ -1,88 +1,147 @@
+import 'dart:typed_data';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
-import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/di/repositories_module.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
-
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  late TextEditingController _nameController;
-  late TextEditingController _emailController;
-  late TextEditingController _phoneController;
-
+  late final TextEditingController _name;
+  late final TextEditingController _province;
+  Uint8List? _photo;
+  bool _saving = false;
   @override
   void initState() {
     super.initState();
-    final user = ref.read(authProvider).user;
-    _nameController = TextEditingController(text: user?.name ?? '');
-    _emailController = TextEditingController(text: user?.email ?? '');
-    _phoneController = TextEditingController(text: user?.phone ?? '');
+    final u = ref.read(authProvider).user;
+    _name = TextEditingController(text: u?.name ?? '');
+    _province = TextEditingController(text: u?.province ?? '');
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
+    _name.dispose();
+    _province.dispose();
     super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final f = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1200,
+    );
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    if (mounted) setState(() => _photo = bytes);
+  }
+
+  Future<void> _save() async {
+    final u = ref.read(authProvider).user;
+    if (u == null || _saving) return;
+    if (_name.text.trim().length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: TrText('Introduza um nome válido.')),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      var avatar = u.avatarUrl;
+      if (_photo != null)
+        avatar = await ref.read(authRepositoryProvider).uploadAvatar(_photo!);
+      await ref
+          .read(authProvider.notifier)
+          .updateProfile(
+            u.copyWith(
+              name: _name.text.trim(),
+              province: _province.text.trim().isEmpty
+                  ? u.province
+                  : _province.text.trim(),
+              avatarUrl: avatar,
+              id: u.id,
+              phone: u.phone,
+            ),
+          );
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: TrText('Perfil actualizado com sucesso.')),
+      );
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Falha ao guardar: $e')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final u = ref.watch(authProvider).user;
+    ImageProvider? image;
+    if (_photo != null)
+      image = MemoryImage(_photo!);
+    else if (u?.avatarUrl != null)
+      image = NetworkImage(u!.avatarUrl!);
     return Scaffold(
       appBar: AppBar(title: const TrText('Editar Perfil')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+      body: AbsorbPointer(
+        absorbing: _saving,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
           children: [
             Center(
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: AppColors.primarySurface,
-                    child: TrText(
-                      _nameController.text.isNotEmpty
-                          ? _nameController.text[0].toUpperCase()
-                          : 'U',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: AppFontSize.hero,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+              child: GestureDetector(
+                onTap: _pick,
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 54,
+                      backgroundColor: AppColors.primarySurface,
+                      backgroundImage: image,
+                      child: image == null
+                          ? const Icon(
+                              Icons.person,
+                              size: 48,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                    ),
+                    const Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: AppColors.primary,
+                        child: Icon(
+                          Icons.camera_alt,
+                          size: 18,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.camera_alt,
-                        size: 18,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 10),
+            const Center(child: TrText('Toque na fotografia para alterar')),
+            const SizedBox(height: 28),
             TextField(
-              controller: _nameController,
+              controller: _name,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 label: TrText('Nome completo'),
                 prefixIcon: Icon(Icons.person_outline),
@@ -90,38 +149,33 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             const SizedBox(height: 16),
             TextField(
-              controller: _emailController,
+              controller: _province,
               decoration: const InputDecoration(
-                label: TrText('Email'),
-                prefixIcon: Icon(Icons.email_outlined),
+                label: TrText('Província'),
+                prefixIcon: Icon(Icons.location_on_outlined),
               ),
-              keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _phoneController,
+            TextFormField(
+              initialValue: u?.phone ?? '',
+              readOnly: true,
+              enableInteractiveSelection: false,
               decoration: const InputDecoration(
-                label: TrText('Telefone'),
-                prefixIcon: Icon(Icons.phone_outlined),
-                prefixText: '+258 ',
+                label: TrText('Número de cadastro — permanente'),
+                prefixIcon: Icon(Icons.lock_outline),
+                helperText: 'O número identifica a sua conta e a carteira BANCA. Não pode ser alterado.',
               ),
-              keyboardType: TextInputType.phone,
             ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: TrText('Perfil atualizado com sucesso!'),
-                      backgroundColor: AppColors.success,
-                    ),
-                  );
-                  Navigator.pop(context);
-                },
-                child: const TrText('Guardar Alterações'),
-              ),
+            const SizedBox(height: 28),
+            ElevatedButton(
+              onPressed: _save,
+              child: _saving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const TrText('Guardar Alterações'),
             ),
           ],
         ),

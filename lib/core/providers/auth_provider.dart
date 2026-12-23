@@ -198,6 +198,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return failure;
   }
 
+  Future<void> updateProfile(User updatedUser) async {
+    final current = state.user;
+    if (current == null || current.id != updatedUser.id) throw StateError('Sessão inválida.');
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final saved = await _ref.read(authRepositoryProvider).updateProfile(
+        updatedUser.copyWith(id: current.id, phone: current.phone),
+      );
+      state = state.copyWith(user: saved, isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
   void switchMode(AppMode mode) {
     final user = state.user;
     if (user == null) return;

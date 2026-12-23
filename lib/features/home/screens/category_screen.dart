@@ -14,6 +14,7 @@ import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 
 import 'package:banca_app/core/data/categories.dart';
+import '../widgets/sponsored_banner.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
   /// A categoria com que o ecrã abre, vinda de `/categories?categoria=<id>`.
@@ -74,6 +75,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           const Divider(height: 1),
+          const SponsoredBanner(placement: 'category'),
           Expanded(
             child: produtosAsync.when(
               loading: () => const Padding(

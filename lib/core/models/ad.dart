@@ -153,6 +153,7 @@ class SponsoredAd {
   final String sellerId;
   final String? title;
   final String? imageUrl;
+  final String mediaType;
   final String? linkUrl;
   final String placement;
   final int priority;
@@ -164,6 +165,7 @@ class SponsoredAd {
     required this.sellerId,
     this.title,
     this.imageUrl,
+    this.mediaType = 'image',
     this.linkUrl,
     required this.placement,
     this.priority = 0,
@@ -177,6 +179,7 @@ class SponsoredAd {
       sellerId: json['seller_id'] as String,
       title: json['title'] as String?,
       imageUrl: json['image_url'] as String?,
+      mediaType: json['media_type'] as String? ?? 'image',
       linkUrl: json['link_url'] as String?,
       placement: json['placement'] as String? ?? 'search',
       priority: json['priority'] as int? ?? 0,

@@ -13,31 +13,19 @@ export type PlatformMetrics = {
   paidPurchases: number;
   revenue: number;
   commission: number;
+  walletsTotal: number;
+  commissionsAccumulated: number;
 };
 
-/** Encomendas que já foram pagas. Uma encomenda por pagar não é receita. */
 const SETTLED = ['paid', 'shipped', 'delivered'];
 
-/**
- * Os números do painel, lidos da base de dados.
- *
- * Nenhum é inventado: onde não há dados, aparece zero — que é a verdade, não
- * um erro. As contagens pedem só o total (`head: true`) e não trazem linhas.
- */
-export async function platformMetrics(): Promise<PlatformMetrics> {
+export async function platformMetrics(adminId: string): Promise<PlatformMetrics> {
   const db = supabaseAdmin();
   const head = { count: 'exact' as const, head: true };
 
   const [
-    buyers,
-    sellers,
-    verifiedSellers,
-    pendingApplications,
-    products,
-    activeProducts,
-    purchases,
-    paidPurchases,
-    settled,
+    buyers, sellers, verifiedSellers, pendingApplications, products,
+    activeProducts, purchases, paidPurchases, settled, financeSummary,
   ] = await Promise.all([
     db.from('profile').select('*', head).eq('role', 'buyer'),
     db.from('seller_profile').select('*', head),
@@ -48,20 +36,13 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     db.from('purchase').select('*', head),
     db.from('purchase').select('*', head).in('status', SETTLED),
     db.from('purchase').select('total, commission').in('status', SETTLED),
+    db.rpc('banca_finance_staff_summary_for_admin', { p_staff_id: adminId }),
   ]);
 
   const failed = [
-    buyers,
-    sellers,
-    verifiedSellers,
-    pendingApplications,
-    products,
-    activeProducts,
-    purchases,
-    paidPurchases,
-    settled,
+    buyers, sellers, verifiedSellers, pendingApplications, products,
+    activeProducts, purchases, paidPurchases, settled, financeSummary,
   ].find((r) => r.error);
-
   if (failed?.error) {
     throw new Error(`Falha a ler as métricas da plataforma: ${failed.error.message}`);
   }
@@ -70,6 +51,12 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     total: number | null;
     commission: number | null;
   }>;
+  const finance = (financeSummary.data ?? {}) as {
+    wallets_total_cents?: number;
+    commissions_accumulated_cents?: number;
+  };
+  const walletsTotalCents = Number(finance.wallets_total_cents ?? 0);
+  const commissionsTotalCents = Number(finance.commissions_accumulated_cents ?? 0);
 
   return {
     buyers: buyers.count ?? 0,
@@ -82,5 +69,7 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     paidPurchases: paidPurchases.count ?? 0,
     revenue: rows.reduce((sum, r) => sum + Number(r.total ?? 0), 0),
     commission: rows.reduce((sum, r) => sum + Number(r.commission ?? 0), 0),
+    walletsTotal: walletsTotalCents / 100,
+    commissionsAccumulated: commissionsTotalCents / 100,
   };
 }

@@ -2,7 +2,8 @@ import '../../../core/models/notification.dart';
 import '../../../core/network/api_client.dart';
 import '../../repositories/notification_repository.dart';
 
-/// The inbox written by the database; row-level security limits it to the user.
+/// The inbox written by the database; every operation is scoped to the
+/// authenticated user. RLS must enforce the same rule on the server.
 class SupabaseNotificationRepository implements NotificationRepository {
   String? get _userId => ApiClient.auth.currentUser?.id;
 
@@ -24,11 +25,16 @@ class SupabaseNotificationRepository implements NotificationRepository {
       (await getAll()).where((n) => !n.isRead).length;
 
   @override
-  Future<void> markRead(String id) async {
+  Future<void> markRead(String notificationId) async {
+    final userId = _userId;
+    if (userId == null) return;
+    // Never update by notification id alone: a guessed id must not let one
+    // account mark another account's notification as read.
     await ApiClient.client
         .from('notifications')
         .update({'is_read': true})
-        .eq('id', id);
+        .eq('id', notificationId)
+        .eq('user_id', userId);
   }
 
   @override
@@ -41,7 +47,7 @@ class SupabaseNotificationRepository implements NotificationRepository {
         .eq('user_id', id);
   }
 
-  // notifications are created by the server only
+  // Notifications are created by trusted server-side workflows only.
   @override
   void addNotification(AppNotification notification) {}
 }

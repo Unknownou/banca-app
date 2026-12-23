@@ -1,7 +1,10 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
-import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:banca_app/core/theme/design_tokens.dart';
+
+import '../../../core/widgets/empty_state.dart';
+
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +15,7 @@ import '../../../core/providers/cart_provider.dart';
 import '../widgets/checkout_review.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/empty_state.dart';
+import '../../home/widgets/sponsored_banner.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -46,106 +49,122 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Checkout')),
-      body: Stepper(
-        currentStep: _currentStep,
-        onStepContinue: () async {
-          if (_currentStep < 2) {
-            setState(() => _currentStep++);
-          } else {
-            await _createOrder();
-          }
-        },
-        onStepCancel: () {
-          if (_currentStep > 0) setState(() => _currentStep--);
-        },
-        controlsBuilder: (context, details) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isCreatingOrder ? null : details.onStepContinue,
-                    child: _isCreatingOrder
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : TrText(
-                            _currentStep == 2 ? 'Confirmar Pedido' : 'Próximo',
-                          ),
-                  ),
-                ),
-                if (_currentStep > 0) ...[
-                  const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: details.onStepCancel,
-                    child: const TrText('Voltar'),
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
-        steps: [
-          Step(
-            title: const TrText('Endereço de Entrega'),
-            isActive: _currentStep >= 0,
-            state: _currentStep > 0 ? StepState.complete : StepState.indexed,
-            content: addressesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => ErrorState(
-                compact: true,
-                error: e,
-                onRetry: () => ref.invalidate(addressesProvider),
-              ),
-              data: (addresses) {
-                if (_selectedAddressId == null && addresses.isNotEmpty) {
-                  final def = addresses.firstWhere(
-                    (a) => a.isDefault,
-                    orElse: () => addresses.first,
-                  );
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted && _selectedAddressId == null) {
-                      setState(() => _selectedAddressId = def.id);
-                    }
-                  });
+      body: Column(
+        children: [
+          const SponsoredBanner(placement: 'checkout'),
+          Expanded(
+            child: Stepper(
+              currentStep: _currentStep,
+              onStepContinue: () async {
+                if (_currentStep < 2) {
+                  setState(() => _currentStep++);
+                } else {
+                  await _createOrder();
                 }
-                return Column(
-                  children: [
-                    ...addresses.map(
-                      (addr) => _AddressCard(
-                        address: addr,
-                        isSelected: _selectedAddressId == addr.id,
-                        onTap: () =>
-                            setState(() => _selectedAddressId = addr.id),
+              },
+              onStepCancel: () {
+                if (_currentStep > 0) setState(() => _currentStep--);
+              },
+              controlsBuilder: (context, details) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _isCreatingOrder
+                              ? null
+                              : details.onStepContinue,
+                          child: _isCreatingOrder
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : TrText(
+                                  _currentStep == 2
+                                      ? 'Confirmar Pedido'
+                                      : 'Próximo',
+                                ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => _showAddAddressDialog(),
-                      icon: const Icon(Icons.add),
-                      label: const TrText('Adicionar endereço'),
-                    ),
-                  ],
+                      if (_currentStep > 0) ...[
+                        const SizedBox(width: 12),
+                        TextButton(
+                          onPressed: details.onStepCancel,
+                          child: const TrText('Voltar'),
+                        ),
+                      ],
+                    ],
+                  ),
                 );
               },
+              steps: [
+                Step(
+                  title: const TrText('Endereço de Entrega'),
+                  isActive: _currentStep >= 0,
+                  state: _currentStep > 0
+                      ? StepState.complete
+                      : StepState.indexed,
+                  content: addressesAsync.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => ErrorState(
+                      compact: true,
+                      error: e,
+                      onRetry: () => ref.invalidate(addressesProvider),
+                    ),
+                    data: (addresses) {
+                      if (_selectedAddressId == null && addresses.isNotEmpty) {
+                        final def = addresses.firstWhere(
+                          (a) => a.isDefault,
+                          orElse: () => addresses.first,
+                        );
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted && _selectedAddressId == null) {
+                            setState(() => _selectedAddressId = def.id);
+                          }
+                        });
+                      }
+                      return Column(
+                        children: [
+                          ...addresses.map(
+                            (addr) => _AddressCard(
+                              address: addr,
+                              isSelected: _selectedAddressId == addr.id,
+                              onTap: () =>
+                                  setState(() => _selectedAddressId = addr.id),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () => _showAddAddressDialog(),
+                            icon: const Icon(Icons.add),
+                            label: const TrText('Adicionar endereço'),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                Step(
+                  title: const TrText('Pagamento'),
+                  isActive: _currentStep >= 1,
+                  state: _currentStep > 1
+                      ? StepState.complete
+                      : StepState.indexed,
+                  content: const WalletPaymentCard(),
+                ),
+                Step(
+                  title: const TrText('Revisão do Pedido'),
+                  isActive: _currentStep >= 2,
+                  content: const CheckoutReview(),
+                ),
+              ],
             ),
-          ),
-          Step(
-            title: const TrText('Pagamento'),
-            isActive: _currentStep >= 1,
-            state: _currentStep > 1 ? StepState.complete : StepState.indexed,
-            content: const WalletPaymentCard(),
-          ),
-          Step(
-            title: const TrText('Revisão do Pedido'),
-            isActive: _currentStep >= 2,
-            content: const CheckoutReview(),
           ),
         ],
       ),
