@@ -320,4 +320,5 @@ const englishStrings = <String, String>{
   'A sua sessão expirou ou não tem permissão. Entre de novo.': 'Your session expired or you do not have permission. Please sign in again.',
   'Algo correu mal do nosso lado. Tente de novo dentro de instantes.':
       'Something went wrong on our side. Please try again in a moment.',
+  'Adicione pelo menos uma foto do produto.': 'Add at least one product photo.',
 };

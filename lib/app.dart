@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/realtime/live_updates.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/locale_provider.dart';
+
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 class BancaApp extends ConsumerWidget {
   const BancaApp({super.key});
@@ -30,6 +33,9 @@ class BancaApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      scaffoldMessengerKey: _messengerKey,
+      builder: (context, child) =>
+          LiveUpdates(messenger: _messengerKey, child: child!),
     );
   }
 }

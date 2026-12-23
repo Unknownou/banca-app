@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../core/models/product.dart';
 
 abstract class ProductRepository {
@@ -15,4 +17,7 @@ abstract class ProductRepository {
   Future<Product> add(Product product);
   Future<Product> update(Product product);
   Future<void> delete(String id);
+
+  /// Stores a product photo and returns its public address.
+  Future<String> uploadPhoto(Uint8List bytes);
 }

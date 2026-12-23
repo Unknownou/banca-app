@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/models/product.dart';
 import '../../repositories/product_repository.dart';
 import '../mock_products.dart';
@@ -108,4 +110,8 @@ class MockProductRepository implements ProductRepository {
       _products[index] = _products[index].copyWith(isActive: false);
     }
   }
+
+  @override
+  Future<String> uploadPhoto(Uint8List bytes) async =>
+      'mock://photo/${bytes.length}';
 }
