@@ -9,6 +9,9 @@ class User {
   final String province;
   final bool isSeller;
   final bool isAdmin;
+
+  /// The account works as a courier and only sees the courier area.
+  final bool isCourier;
   final DateTime createdAt;
 
   // KYC fields (seller)
@@ -33,6 +36,7 @@ class User {
     required this.province,
     this.isSeller = false,
     this.isAdmin = false,
+    this.isCourier = false,
     required this.createdAt,
     this.kycStatus = KycStatus.none,
     this.nuit,
@@ -55,6 +59,7 @@ class User {
       province: json['province'] as String? ?? 'Maputo',
       isSeller: json['is_seller'] as bool? ?? false,
       isAdmin: json['is_admin'] as bool? ?? false,
+      isCourier: json['is_courier'] as bool? ?? false,
       createdAt: DateTime.parse(json['created_at'] as String),
       kycStatus: KycStatus.values.firstWhere(
         (e) => e.name == (json['kyc_status'] as String? ?? 'none'),
@@ -81,6 +86,7 @@ class User {
       'province': province,
       'is_seller': isSeller,
       'is_admin': isAdmin,
+      'is_courier': isCourier,
       'created_at': createdAt.toIso8601String(),
       'kyc_status': kycStatus.name,
       'nuit': nuit,
@@ -103,6 +109,7 @@ class User {
     String? province,
     bool? isSeller,
     bool? isAdmin,
+    bool? isCourier,
     DateTime? createdAt,
     KycStatus? kycStatus,
     String? nuit,
@@ -123,6 +130,7 @@ class User {
       province: province ?? this.province,
       isSeller: isSeller ?? this.isSeller,
       isAdmin: isAdmin ?? this.isAdmin,
+      isCourier: isCourier ?? this.isCourier,
       createdAt: createdAt ?? this.createdAt,
       kycStatus: kycStatus ?? this.kycStatus,
       nuit: nuit ?? this.nuit,

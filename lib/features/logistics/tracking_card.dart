@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:banca_app/core/l10n/tr.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -134,6 +137,7 @@ class TrackingCard extends ConsumerWidget {
               TrText(
                 'Estafeta: ${courier['name']} · ${courier['vehicle']} · ${courier['phone']}',
               ),
+              CourierLiveInfo(orderId: orderId),
             ],
             if (code != null) ...[
               const SizedBox(height: 12),
@@ -241,6 +245,104 @@ class TrackingCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The courier's photo, code, rating and latest position, and the rating form.
+class CourierLiveInfo extends ConsumerStatefulWidget {
+  const CourierLiveInfo({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  ConsumerState<CourierLiveInfo> createState() => _CourierLiveInfoState();
+}
+
+class _CourierLiveInfoState extends ConsumerState<CourierLiveInfo> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // the position is not streamed, so it is asked for while this is open
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => ref.invalidate(courierLiveProvider(widget.orderId)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _rate(int stars) async {
+    final comment = await askText(context, 'Comentário sobre o estafeta');
+    final error = await logisticsCall('rate_courier', {
+      'p_purchase': widget.orderId,
+      'p_rating': stars,
+      'p_comment': comment,
+    });
+    ref.invalidate(courierLiveProvider(widget.orderId));
+    if (!mounted) return;
+    error == null
+        ? AppSnackbar.success(context, 'Obrigado pela avaliação.')
+        : AppSnackbar.error(context, error);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final live = ref.watch(courierLiveProvider(widget.orderId)).value;
+    if (live == null) return const SizedBox.shrink();
+    final location = live['location'] as Map<String, dynamic>?;
+    final photo = live['photo'] as String?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            CircleAvatar(
+              backgroundImage: photo == null ? null : NetworkImage(photo),
+              child: photo == null ? const Icon(Icons.person) : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TrText(
+                '${live['code'] ?? ''} · ${live['rating'] ?? '—'} ★ (${live['ratings'] ?? 0})',
+              ),
+            ),
+          ],
+        ),
+        if (location != null)
+          TextButton.icon(
+            onPressed: () => launchUrl(
+              Uri.https('www.google.com', '/maps/search/', {
+                'api': '1',
+                'query': '${location['lat']},${location['lng']}',
+              }),
+              mode: LaunchMode.externalApplication,
+            ),
+            icon: const Icon(Icons.location_on_outlined),
+            label: TrText(
+              'Ver onde está (${formatWhen(location['at'] as String)})',
+            ),
+          ),
+        if (live['can_rate'] == true) ...[
+          const TrText('Avalie o estafeta'),
+          Row(
+            children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  tooltip: '$i',
+                  onPressed: () => _rate(i),
+                  icon: const Icon(Icons.star_outline),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

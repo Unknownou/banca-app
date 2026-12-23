@@ -1,6 +1,5 @@
 import '../../core/widgets/preferences_tiles.dart';
 
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -10,29 +9,28 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
-import 'code_entry.dart';
+import '../../core/providers/auth_provider.dart';
+import 'courier_jobs.dart';
 import 'logistics_api.dart';
 import 'proof.dart';
 
 /// Courier area: apply, wait for approval, then take and complete deliveries.
-/// A way out when the screen was reached straight from sign-up.
-Widget? _home(BuildContext context) => context.canPop()
-    ? null
-    : IconButton(
-        tooltip: tr(context, 'Início'),
-        icon: const Icon(Icons.home_outlined),
-        onPressed: () => context.go('/'),
-      );
-
-/// Theme and language for couriers.
-Widget _preferences(BuildContext context) => IconButton(
-  tooltip: tr(context, 'Tema e idioma'),
-  icon: const Icon(Icons.tune),
-  onPressed: () => showModalBottomSheet<void>(
-    context: context,
-    builder: (_) => const SafeArea(child: PreferencesTiles()),
+/// Before approval there are no tabs, so leaving happens from here.
+List<Widget> _leave(BuildContext context, WidgetRef ref) => [
+  IconButton(
+    tooltip: tr(context, 'Tema e idioma'),
+    icon: const Icon(Icons.tune),
+    onPressed: () => showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => const SafeArea(child: PreferencesTiles()),
+    ),
   ),
-);
+  IconButton(
+    tooltip: tr(context, 'Sair'),
+    icon: const Icon(Icons.logout),
+    onPressed: () => ref.read(authProvider.notifier).logout(),
+  ),
+];
 
 class CourierScreen extends ConsumerWidget {
   const CourierScreen({super.key});
@@ -46,9 +44,8 @@ class CourierScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (_, _) => Scaffold(
         appBar: AppBar(
-          leading: _home(context),
           title: const TrText('Fazer entregas'),
-          actions: [_preferences(context)],
+          actions: _leave(context, ref),
         ),
         body: Center(
           child: TextButton(
@@ -62,12 +59,11 @@ class CourierScreen extends ConsumerWidget {
         if (status == null || status == 'rejected') {
           return _ApplyForm(reason: courier?['rejection_reason'] as String?);
         }
-        if (status == 'approved') return const _Jobs();
+        if (status == 'approved') return const CourierJobs();
         return Scaffold(
           appBar: AppBar(
-            leading: _home(context),
             title: const TrText('Fazer entregas'),
-            actions: [_preferences(context)],
+            actions: _leave(context, ref),
           ),
           body: Center(
             child: Padding(
@@ -111,6 +107,19 @@ class _ApplyForm extends ConsumerStatefulWidget {
 }
 
 class _ApplyFormState extends ConsumerState<_ApplyForm> {
+  @override
+  void initState() {
+    super.initState();
+    // whoever is applying now uses the app as a courier, not as a customer
+    final user = ref.read(authProvider).user;
+    if (user != null && !user.isCourier) {
+      final auth = ref.read(authProvider.notifier);
+      logisticsCall('set_courier_account', {'p_on': true}).then((error) {
+        if (error == null) auth.restore();
+      });
+    }
+  }
+
   final _name = TextEditingController();
   final _kg = TextEditingController();
   final _items = TextEditingController();
@@ -231,9 +240,8 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: _home(context),
         title: const TrText('Fazer entregas'),
-        actions: [_preferences(context)],
+        actions: _leave(context, ref),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -318,6 +326,23 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
             onPressed: () => context.push('/terms'),
             child: const TrText('Ver os Termos e Condições'),
           ),
+          if (widget.reason == null)
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final error = await logisticsCall('set_courier_account', {
+                        'p_on': false,
+                      });
+                      if (error == null) {
+                        await ref.read(authProvider.notifier).restore();
+                        if (context.mounted) context.go('/');
+                      } else if (context.mounted) {
+                        AppSnackbar.error(context, error);
+                      }
+                    },
+              child: const TrText('Voltar a usar a conta como cliente'),
+            ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _busy ? null : _send,
@@ -326,214 +351,5 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
         ],
       ),
     );
-  }
-}
-
-class _Jobs extends ConsumerStatefulWidget {
-  const _Jobs();
-
-  @override
-  ConsumerState<_Jobs> createState() => _JobsState();
-}
-
-class _JobsState extends ConsumerState<_Jobs> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    // another courier taking a job sends no event to the rest
-    _timer = Timer.periodic(
-      const Duration(seconds: 15),
-      (_) => ref.invalidate(courierJobsProvider),
-    );
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _run(String fn, Map<String, dynamic> params, String done) async {
-    final error = await logisticsCall(fn, params);
-    ref.invalidate(courierJobsProvider);
-    if (!mounted) return;
-    if (error == null) {
-      AppSnackbar.success(context, done);
-    } else {
-      AppSnackbar.error(context, error);
-    }
-  }
-
-  Future<void> _accept(String job) async {
-    final minutes = await showDialog<int>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: const TrText('Entrego dentro de'),
-        children: [
-          for (final (label, value) in const [
-            ('1 hora', 60),
-            ('3 horas', 180),
-            ('Hoje (8 horas)', 480),
-            ('Amanhã', 1440),
-            ('3 dias', 4320),
-          ])
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(ctx, value),
-              child: TrText(label),
-            ),
-        ],
-      ),
-    );
-    if (minutes == null) return;
-    await _run('accept_job', {
-      'p_job': job,
-      'p_eta_minutes': minutes,
-    }, 'A entrega é sua.');
-  }
-
-  Widget _card(List<Widget> children) => Card(
-    margin: const EdgeInsets.only(bottom: 12),
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
-  );
-
-  Widget _summary(Map<String, dynamic> j) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      TrText(
-        'Ganha ${(j['pay'] as num).toStringAsFixed(2)} MT · ${j['total_kg']} kg · ${j['items']} artigo(s)',
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-      TrText('${j['store_name'] ?? ''} · ${j['store_address'] ?? ''}'),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final jobs = ref.watch(courierJobsProvider);
-    final open = (jobs.value?['open'] as List? ?? [])
-        .cast<Map<String, dynamic>>();
-    final mine = (jobs.value?['mine'] as List? ?? [])
-        .cast<Map<String, dynamic>>();
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: _home(context),
-          title: const TrText('Entregas'),
-          actions: [
-            _preferences(context),
-            IconButton(
-              tooltip: tr(context, 'Ajuda e reclamações'),
-              icon: const Icon(Icons.support_agent),
-              onPressed: () => context.push('/support'),
-            ),
-          ],
-          bottom: TabBar(
-            tabs: [
-              Tab(child: TrText('Disponíveis (${open.length})')),
-              Tab(child: TrText('As minhas')),
-            ],
-          ),
-        ),
-        body: jobs.hasError && !jobs.hasValue
-            ? const Center(child: TrText('Sem ligação. Tente novamente.'))
-            : TabBarView(
-                children: [
-                  ListView(
-                    padding: const EdgeInsets.all(12),
-                    children: [
-                      if (open.isEmpty)
-                        const TrText('Sem entregas disponíveis de momento.'),
-                      for (final j in open)
-                        _card([
-                          _summary(j),
-                          const SizedBox(height: 8),
-                          ElevatedButton(
-                            onPressed: () => _accept(j['id'] as String),
-                            child: const TrText('Aceitar entrega'),
-                          ),
-                        ]),
-                    ],
-                  ),
-                  ListView(
-                    padding: const EdgeInsets.all(12),
-                    children: [
-                      if (mine.isEmpty)
-                        const TrText('Ainda não aceitou nenhuma entrega.'),
-                      for (final j in mine) _mine(j),
-                    ],
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-
-  Widget _mine(Map<String, dynamic> j) {
-    final id = j['id'] as String;
-    final status = j['status'] as String;
-    return _card([
-      TrText(
-        deliveryStatusLabels[status] ?? status,
-        style: const TextStyle(color: AppColors.primary),
-      ),
-      _summary(j),
-      if (j['buyer_name'] != null) ...[
-        TrText('Telefone da loja: ${j['store_phone'] ?? '-'}'),
-        TrText('Cliente: ${j['buyer_name']} · ${j['buyer_phone']}'),
-        TrText('Morada: ${j['address']}'),
-      ],
-      const SizedBox(height: 8),
-      if (status == 'accepted') ...[
-        CodeEntry(
-          key: ValueKey('pick-$id'),
-          label: 'Código do vendedor',
-          button: 'Recebi a encomenda',
-          onSubmit: (code) => _run('courier_pickup', {
-            'p_job': id,
-            'p_code': code,
-          }, 'Recolha confirmada.'),
-        ),
-        TextButton(
-          onPressed: () =>
-              _run('release_job', {'p_job': id}, 'Entrega devolvida à fila.'),
-          child: const TrText('Desistir'),
-        ),
-      ],
-      if (status == 'picked_up' || status == 'in_transit') ...[
-        OutlinedButton(
-          onPressed: () => _run('courier_update', {
-            'p_job': id,
-            'p_note': 'Estou a caminho',
-          }, 'Cliente avisado.'),
-          child: const TrText('Avisar que estou a caminho'),
-        ),
-        CodeEntry(
-          key: ValueKey('done-$id'),
-          label: 'Código do cliente',
-          button: 'Concluir entrega',
-          onSubmit: (code) => _run('complete_delivery', {
-            'p_job': id,
-            'p_code': code,
-          }, 'Entrega concluída. O pagamento está na sua carteira.'),
-        ),
-        TextButton(
-          onPressed: () => claimWithoutCode(
-            context,
-            j['purchase_id'] as String,
-            () => ref.invalidate(courierJobsProvider),
-          ),
-          child: const TrText('O cliente não deu o código'),
-        ),
-      ],
-    ]);
   }
 }

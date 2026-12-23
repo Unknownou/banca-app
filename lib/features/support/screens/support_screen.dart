@@ -7,7 +7,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
 
 class SupportScreen extends StatefulWidget {
-  const SupportScreen({super.key});
+  const SupportScreen({super.key, this.initialSubject});
+
+  /// Opens a new request already titled, e.g. to report an incident.
+  final String? initialSubject;
 
   @override
   State<SupportScreen> createState() => _SupportScreenState();
@@ -28,6 +31,13 @@ class _SupportScreenState extends State<SupportScreen> {
   void initState() {
     super.initState();
     _load();
+    final subject = widget.initialSubject;
+    if (subject != null) {
+      _subject.text = subject;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _newTicket();
+      });
+    }
   }
 
   @override

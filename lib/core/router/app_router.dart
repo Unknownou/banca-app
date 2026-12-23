@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/logistics/courier_area.dart';
+import '../../features/logistics/courier_profile_screen.dart';
 import '../../features/logistics/courier_screen.dart';
 
 import '../models/user.dart';
@@ -135,6 +137,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               path.startsWith('/seller/') ||
               shared.any((s) => path == s || path.startsWith(s));
           return allowed ? null : '/seller';
+        }
+        if (user.isCourier) {
+          // a courier account only ever sees the courier area
+          const shared = ['/wallet', '/notifications', '/support', '/terms'];
+          final allowed =
+              path == '/courier' ||
+              path.startsWith('/courier/') ||
+              shared.contains(path);
+          return allowed ? null : '/courier';
         }
         final kyc = user.kycStatus;
         if (kyc == KycStatus.pending) {
@@ -305,7 +316,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/support',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const SupportScreen(),
+        builder: (context, state) =>
+            SupportScreen(initialSubject: state.uri.queryParameters['assunto']),
       ),
       ShellRoute(
         navigatorKey: _sellerShellNavigatorKey,
@@ -361,9 +373,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/advertising',
         builder: (context, state) => const SellerAdvertisingScreen(),
       ),
-      GoRoute(
-        path: '/courier',
-        builder: (context, state) => const CourierScreen(),
+      ShellRoute(
+        builder: (context, state, child) => CourierShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/courier',
+            builder: (context, state) => const CourierScreen(),
+          ),
+          GoRoute(
+            path: '/courier/deliveries',
+            builder: (context, state) => const CourierHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/courier/earnings',
+            builder: (context, state) => const CourierEarningsScreen(),
+          ),
+          GoRoute(
+            path: '/courier/reviews',
+            builder: (context, state) => const CourierReviewsScreen(),
+          ),
+          GoRoute(
+            path: '/courier/profile',
+            builder: (context, state) => const CourierProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/seller/settings',

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import DeliveryRules from "@/components/DeliveryRules";
+import CourierReview from "@/components/CourierReview";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
 import { useLive } from "@/lib/useLive";
@@ -136,13 +137,11 @@ export default function LogisticsPage() {
               <p className="text-sm"><b>{c.display_name}</b> · {c.kind} · {STATUS[c.status]}</p>
               <p className="text-xs text-gray-500">{c.vehicle} · até {c.max_kg} kg e {c.max_items} artigos · {c.province}{c.plate ? ` · matrícula ${c.plate}` : ""}{c.license_number ? ` · carta ${c.license_number}` : ""}{c.rejection_reason ? ` · ${c.rejection_reason}` : ""}</p>
               <div className="flex flex-wrap gap-2 text-sm">
-                {DOCS.filter(([key]) => c[key]).map(([key, label]) => (
-                  <button key={key} onClick={() => openDocument(c[key]!)} className="underline text-blue-700">{label}</button>
-                ))}
                 {c.status !== "approved" && <button onClick={() => review(c, "approved")} className="px-3 py-1 rounded-lg bg-green-700 text-white">Aprovar</button>}
                 {c.status === "pending" && <button onClick={() => review(c, "rejected")} className="px-3 py-1 rounded-lg border border-gray-300">Recusar</button>}
                 {c.status === "approved" && <button onClick={() => review(c, "suspended")} className="px-3 py-1 rounded-lg border border-gray-300">Suspender</button>}
               </div>
+              <CourierReview courier={c} open={openDocument} done={loadLists} />
             </div>
           ))}
         </section>
