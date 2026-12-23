@@ -39,8 +39,11 @@ using (
   and (storage.foldername(name))[1] = auth.uid()::text
 );
 
--- Signup phone is the permanent account/wallet identity. Reject every attempt
--- to change it, including direct API calls outside the mobile UI.
+-- Signup phone is the permanent account/wallet identity. The repository has
+-- historical schema drift: the initial migration created public.profiles,
+-- while the current application reads and writes public.profile. Attach the
+-- immutable-phone trigger to whichever real table exists, but fail clearly if
+-- neither supported profile table has the phone column.
 create or replace function public.prevent_profile_phone_change()
 returns trigger
 language plpgsql
@@ -53,7 +56,39 @@ begin
 end;
 $$;
 
-drop trigger if exists profile_phone_immutable on public.profile;
-create trigger profile_phone_immutable
-before update of phone on public.profile
-for each row execute function public.prevent_profile_phone_change();
+do $$
+declare
+  target_table text;
+  found_table boolean := false;
+begin
+  foreach target_table in array array['profile', 'profiles'] loop
+    if to_regclass(format('public.%I', target_table)) is not null then
+      found_table := true;
+      if not exists (
+        select 1
+        from information_schema.columns
+        where table_schema = 'public'
+          and table_name = target_table
+          and column_name = 'phone'
+      ) then
+        raise exception 'A tabela public.% não tem a coluna phone; migration interrompida.', target_table;
+      end if;
+
+      execute format(
+        'drop trigger if exists profile_phone_immutable on public.%I',
+        target_table
+      );
+      execute format(
+        'create trigger profile_phone_immutable
+         before update of phone on public.%I
+         for each row execute function public.prevent_profile_phone_change()',
+        target_table
+      );
+    end if;
+  end loop;
+
+  if not found_table then
+    raise exception 'Não existe public.profile nem public.profiles; migration interrompida.';
+  end if;
+end;
+$$;
