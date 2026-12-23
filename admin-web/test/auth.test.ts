@@ -24,7 +24,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 let sessionUser: { id: string; email: string } | null = null;
-let profileRow: { id: string; full_name: string | null; is_admin: boolean } | null = null;
+let profileRow: { id: string; full_name: string | null; is_admin: boolean; status: string } | null = null;
 let profileError: { message: string } | null = null;
 
 vi.mock('@/lib/supabase-session', () => ({
@@ -37,13 +37,14 @@ vi.mock('@/lib/supabase-session', () => ({
 
 vi.mock('@/lib/supabase-admin', () => ({
   supabaseAdmin: () => ({
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          maybeSingle: async () => ({ data: profileRow, error: profileError }),
-        }),
-      }),
-    }),
+    from: () => {
+      const query: any = {
+        select: () => query,
+        eq: () => query,
+        maybeSingle: async () => ({ data: profileRow, error: profileError }),
+      };
+      return query;
+    },
   }),
 }));
 
@@ -80,7 +81,7 @@ describe('requireAdmin', () => {
 
   test('com sessão válida mas is_admin falso, recusa', async () => {
     sessionUser = { id: 'u1', email: 'comprador@exemplo.mz' };
-    profileRow = { id: 'u1', full_name: 'Um Comprador', is_admin: false };
+    profileRow = { id: 'u1', full_name: 'Um Comprador', is_admin: false, status: 'active' };
 
     expect(await redirectFrom(requireAdmin)).toBe('/entrar?erro=sem-permissao');
   });
@@ -94,6 +95,7 @@ describe('requireAdmin', () => {
         id: 'u1',
         full_name: 'Alguém',
         is_admin: valor as unknown as boolean,
+        status: 'active',
       };
       expect(await redirectFrom(requireAdmin)).toBe('/entrar?erro=sem-permissao');
     }
@@ -109,7 +111,7 @@ describe('requireAdmin', () => {
 
   test('com sessão e is_admin verdadeiro, devolve o administrador', async () => {
     sessionUser = { id: 'adm', email: 'admin@banca.co.mz' };
-    profileRow = { id: 'adm', full_name: 'Administradora', is_admin: true };
+    profileRow = { id: 'adm', full_name: 'Administradora', is_admin: true, status: 'active' };
 
     await expect(requireAdmin()).resolves.toEqual({
       id: 'adm',
@@ -121,7 +123,7 @@ describe('requireAdmin', () => {
 
   test('um perfil sem nome não impede a entrada', async () => {
     sessionUser = { id: 'adm', email: 'admin@banca.co.mz' };
-    profileRow = { id: 'adm', full_name: null, is_admin: true };
+    profileRow = { id: 'adm', full_name: null, is_admin: true, status: 'active' };
 
     await expect(requireAdmin()).resolves.toMatchObject({
       fullName: 'Administrador',
