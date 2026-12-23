@@ -155,11 +155,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             isActive: _currentStep >= 2,
             content: const CheckoutReview(),
           ),
-            ),
-          ),
         ],
       ),
-    );
+    ),
+  ],
+),
+);
   }
 
   Future<void> _createOrder() async {
