@@ -525,7 +525,6 @@ class _ReviewsSection extends ConsumerWidget {
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
       data: (reviews) {
-        if (reviews.isEmpty) return const SizedBox.shrink();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -546,7 +545,7 @@ class _ReviewsSection extends ConsumerWidget {
                 TextButton(
                   onPressed: () =>
                       context.push('/reviews/$productId?name=Produto'),
-                  child: const TrText('Ver todas'),
+                  child: const TrText('Avaliar e comentar'),
                 ),
               ],
             ),

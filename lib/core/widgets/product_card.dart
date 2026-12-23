@@ -9,6 +9,10 @@ import '../theme/app_colors.dart';
 import 'price_tag.dart';
 import 'rating_stars.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/wishlist_provider.dart';
+
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
@@ -93,6 +97,11 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: _FavoriteButton(productId: product.id),
                   ),
                   if (product.discountPercent != null)
                     Positioned(
@@ -202,6 +211,28 @@ class ProductCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FavoriteButton extends ConsumerWidget {
+  final String productId;
+
+  const _FavoriteButton({required this.productId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final liked = ref.watch(isWishlistedProvider(productId));
+    return IconButton(
+      tooltip: tr(context, 'Favoritos'),
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(backgroundColor: Colors.white),
+      icon: Icon(
+        liked ? Icons.favorite : Icons.favorite_outline,
+        size: 18,
+        color: liked ? AppColors.error : AppColors.textSecondary,
+      ),
+      onPressed: () => ref.read(wishlistProvider.notifier).toggle(productId),
     );
   }
 }
