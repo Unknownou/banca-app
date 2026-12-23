@@ -10,6 +10,7 @@ import '../../../core/providers/cart_provider.dart';
 import '../widgets/checkout_review.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/widgets/sponsored_banner.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -53,7 +54,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Checkout')),
-      body: Stepper(
+      body: Column(
+        children: [
+          const SponsoredBanner(placement: 'checkout'),
+          Expanded(
+            child: Stepper(
         currentStep: _currentStep,
         onStepContinue: () async {
           if (_currentStep < 2) {
@@ -149,6 +154,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             title: const TrText('Revisão do Pedido'),
             isActive: _currentStep >= 2,
             content: const CheckoutReview(),
+          ),
+            ),
           ),
         ],
       ),
