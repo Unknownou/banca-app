@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 
 type Coupon = {
   id: string; code: string; discount_type: string; discount_value: number; min_purchase: number | null;
@@ -37,6 +38,7 @@ export default function CouponsPage() {
     setPromos((p.data as Promo[]) || []);
     setOrders((o.data as Order[]) || []);
   }
+  useLive(["coupons", "promotions"], () => { load(); });
   useEffect(() => { load(); }, []);
 
   async function audit(action: string, id: string) {

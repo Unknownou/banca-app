@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import {
   Users, Store, ShoppingCart, Clock, CheckCircle, XCircle,
   Package, Wallet, MessageSquare, Headphones, ShieldAlert, AlertTriangle, TrendingUp,
@@ -52,55 +53,55 @@ export default function DashboardPage() {
   const [recentOrders, setRecentOrders] = useState<Array<{ id: string; buyer_name: string; total: number; status: string; created_at: string }>>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchStats() {
-      const [
-        { count: totalUsers },
-        { count: totalSellers },
-        { count: pendingKyc },
-        { count: approvedKyc },
-        { count: rejectedKyc },
-        { count: totalOrders },
-        { count: totalProducts },
-        { count: pendingProducts },
-        { data: orders },
-        { data: kyc },
-        { count: openComplaints },
-        { count: openTickets },
-        { count: criticalAlerts },
-        { data: recentOrd },
-      ] = await Promise.all([
-        supabase.from("profile").select("*", { count: "exact", head: true }),
-        supabase.from("profile").select("*", { count: "exact", head: true }).eq("role", "seller"),
-        supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "approved"),
-        supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "rejected"),
-        supabase.from("purchase").select("*", { count: "exact", head: true }),
-        supabase.from("product").select("*", { count: "exact", head: true }),
-        supabase.from("product").select("*", { count: "exact", head: true }).eq("approval_status", "pending"),
-        supabase.from("purchase").select("total, commission"),
-        supabase.from("seller_kyc").select("id, store_name, status, created_at, nuit").order("created_at", { ascending: false }).limit(5),
-        supabase.from("complaints").select("*", { count: "exact", head: true }).in("status", ["open", "investigating"]),
-        supabase.from("support_tickets").select("*", { count: "exact", head: true }).in("status", ["open", "in_progress"]),
-        supabase.from("security_logs").select("*", { count: "exact", head: true }).eq("severity", "critical"),
-        supabase.from("purchase").select("id, buyer_name, total, status, created_at").order("created_at", { ascending: false }).limit(5),
-      ]);
+  async function fetchStats() {
+    const [
+      { count: totalUsers },
+      { count: totalSellers },
+      { count: pendingKyc },
+      { count: approvedKyc },
+      { count: rejectedKyc },
+      { count: totalOrders },
+      { count: totalProducts },
+      { count: pendingProducts },
+      { data: orders },
+      { data: kyc },
+      { count: openComplaints },
+      { count: openTickets },
+      { count: criticalAlerts },
+      { data: recentOrd },
+    ] = await Promise.all([
+      supabase.from("profile").select("*", { count: "exact", head: true }),
+      supabase.from("profile").select("*", { count: "exact", head: true }).eq("role", "seller"),
+      supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "approved"),
+      supabase.from("seller_kyc").select("*", { count: "exact", head: true }).eq("status", "rejected"),
+      supabase.from("purchase").select("*", { count: "exact", head: true }),
+      supabase.from("product").select("*", { count: "exact", head: true }),
+      supabase.from("product").select("*", { count: "exact", head: true }).eq("approval_status", "pending"),
+      supabase.from("purchase").select("total, commission"),
+      supabase.from("seller_kyc").select("id, store_name, status, created_at, nuit").order("created_at", { ascending: false }).limit(5),
+      supabase.from("complaints").select("*", { count: "exact", head: true }).in("status", ["open", "investigating"]),
+      supabase.from("support_tickets").select("*", { count: "exact", head: true }).in("status", ["open", "in_progress"]),
+      supabase.from("security_logs").select("*", { count: "exact", head: true }).eq("severity", "critical"),
+      supabase.from("purchase").select("id, buyer_name, total, status, created_at").order("created_at", { ascending: false }).limit(5),
+    ]);
 
-      const totalRevenue = (orders || []).reduce((s: number, o: any) => s + (o.total || 0), 0);
-      const totalCommissions = (orders || []).reduce((s: number, o: any) => s + (o.commission || 0), 0);
+    const totalRevenue = (orders || []).reduce((s: number, o: any) => s + (o.total || 0), 0);
+    const totalCommissions = (orders || []).reduce((s: number, o: any) => s + (o.commission || 0), 0);
 
-      setStats({
-        totalUsers: totalUsers || 0, totalSellers: totalSellers || 0,
-        pendingKyc: pendingKyc || 0, approvedKyc: approvedKyc || 0, rejectedKyc: rejectedKyc || 0,
-        totalOrders: totalOrders || 0, totalProducts: totalProducts || 0, pendingProducts: pendingProducts || 0,
-        totalRevenue, totalCommissions, openComplaints: openComplaints || 0, openTickets: openTickets || 0, criticalAlerts: criticalAlerts || 0,
-      });
-      setRecentKyc(kyc || []);
-      setRecentOrders(recentOrd || []);
-      setLoading(false);
-    }
-    fetchStats();
-  }, []);
+    setStats({
+      totalUsers: totalUsers || 0, totalSellers: totalSellers || 0,
+      pendingKyc: pendingKyc || 0, approvedKyc: approvedKyc || 0, rejectedKyc: rejectedKyc || 0,
+      totalOrders: totalOrders || 0, totalProducts: totalProducts || 0, pendingProducts: pendingProducts || 0,
+      totalRevenue, totalCommissions, openComplaints: openComplaints || 0, openTickets: openTickets || 0, criticalAlerts: criticalAlerts || 0,
+    });
+    setRecentKyc(kyc || []);
+    setRecentOrders(recentOrd || []);
+    setLoading(false);
+  }
+
+  useEffect(() => { fetchStats(); }, []);
+  useLive(["seller_kyc", "purchase", "product", "profile"], () => { fetchStats(); });
 
   const fmt = (n: number) => `${n.toLocaleString("pt-MZ", { minimumFractionDigits: 2 })} MT`;
   const fmtDate = (d: string) => new Date(d).toLocaleDateString("pt-MZ", { day: "2-digit", month: "short" });

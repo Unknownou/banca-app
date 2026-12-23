@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import Link from "next/link";
 import {
   Clock,
@@ -30,6 +31,7 @@ export default function SellersPage() {
   const [filter, setFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
 
+  useLive(["seller_kyc"], () => { fetchKyc(); });
   useEffect(() => {
     fetchKyc();
   }, [filter]);

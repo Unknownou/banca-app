@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Headphones, MessageCircle, Clock, CheckCircle, Send } from "lucide-react";
 
 type Ticket = {
@@ -44,6 +45,7 @@ export default function SupportPage() {
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
 
+  useLive(["support_tickets", "ticket_messages"], () => { fetchTickets(); });
   useEffect(() => { fetchTickets(); }, [filter]);
 
   async function fetchTickets() {

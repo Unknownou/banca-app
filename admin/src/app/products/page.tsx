@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Search, Package, CheckCircle, XCircle, Ban, Star } from "lucide-react";
 
 type Product = {
@@ -27,6 +28,7 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
+  useLive(["product"], () => { fetchProducts(); });
   useEffect(() => { fetchProducts(); }, [filter]);
 
   async function fetchProducts() {

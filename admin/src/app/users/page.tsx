@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Search, User, Store, Shield } from "lucide-react";
 
 type Profile = {
@@ -20,6 +21,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
+  useLive(["profile"], () => { fetchUsers(); });
   useEffect(() => {
     fetchUsers();
   }, []);

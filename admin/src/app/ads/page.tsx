@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import {
   Megaphone, Inbox, BarChart3, History, CheckCircle, XCircle, Pause, Play,
   Ban, Clock, Eye, MousePointerClick, Plus, AlertTriangle, Tag, Store, Image as ImageIcon,
@@ -92,6 +93,7 @@ export default function AdsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [createFor, setCreateFor] = useState<AdRequest | null>(null);
 
+  useLive(["ad_requests", "ad_campaigns"], () => { loadAll(); });
   useEffect(() => { loadAll(); }, []);
 
   async function loadAll() {

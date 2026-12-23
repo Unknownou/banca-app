@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Wallet, ArrowUpRight, ArrowDownLeft, Clock, CheckCircle, XCircle, TrendingUp, AlertTriangle, ShieldCheck, ShieldAlert } from "lucide-react";
 
 type WalletTx = {
@@ -57,6 +58,7 @@ export default function FinancesPage() {
   const [txFilter, setTxFilter] = useState("all");
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  useLive(["wallet_transactions", "payout"], () => { loadAll(); });
   useEffect(() => { loadAll(); }, []);
 
   async function loadAll() {

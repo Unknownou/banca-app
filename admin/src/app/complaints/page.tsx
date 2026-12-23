@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Search, MessageSquare, Eye, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 
 type Complaint = {
@@ -41,6 +42,7 @@ export default function ComplaintsPage() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Complaint | null>(null);
 
+  useLive(["complaints"], () => { fetch_(); });
   useEffect(() => { fetch_(); }, [filter]);
 
   async function fetch_() {

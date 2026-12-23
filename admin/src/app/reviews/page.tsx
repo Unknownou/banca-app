@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import { Star, Eye, EyeOff, Trash2, AlertTriangle } from "lucide-react";
 
 type Review = {
@@ -23,6 +24,7 @@ export default function ReviewsPage() {
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
+  useLive(["reviews"], () => { fetch_(); });
   useEffect(() => { fetch_(); }, [filter]);
 
   async function fetch_() {

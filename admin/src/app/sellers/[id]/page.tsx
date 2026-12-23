@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import { useLive } from "@/lib/useLive";
 import {
   ArrowLeft,
   CheckCircle,
@@ -60,6 +61,7 @@ function KycDetailPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  useLive(["seller_kyc"], () => { fetchKyc(); });
   useEffect(() => {
     fetchKyc();
   }, [params.id]);
