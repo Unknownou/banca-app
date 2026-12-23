@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -140,7 +141,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               TrText(
                 'Preencha os dados para criar a sua conta',
                 style: GoogleFonts.inter(
-                  fontSize: 15,
+                  fontSize: AppFontSize.large,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -186,7 +187,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedProvince,
                 decoration: const InputDecoration(
-                  hint: TrText('Provincia'),
+                  hint: TrText('Província'),
                   prefixIcon: Icon(Icons.location_on_outlined),
                 ),
                 items: _provinces
@@ -209,7 +210,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
                       child: RichText(
                         text: TextSpan(
                           style: GoogleFonts.inter(
-                            fontSize: 13,
+                            fontSize: AppFontSize.body,
                             color: AppColors.textSecondary,
                           ),
                           children: const [

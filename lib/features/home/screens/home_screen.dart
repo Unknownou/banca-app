@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -111,7 +112,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 error: (e, _) => SliverToBoxAdapter(
-                  child: Center(child: TrText('Erro: $e')),
+                  child: ErrorState(error: e, onRetry: () => ref.invalidate(productsProvider)),
                 ),
                 data: (products) => products.isEmpty
                     ? const SliverToBoxAdapter(

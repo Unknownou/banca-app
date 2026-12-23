@@ -88,8 +88,8 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: _FavoriteButton.recuo,
+                    right: _FavoriteButton.recuo,
                     child: _FavoriteButton(productId: product.id),
                   ),
                   if (product.discountPercent != null)
@@ -206,19 +206,50 @@ class _FavoriteButton extends ConsumerWidget {
 
   const _FavoriteButton({required this.productId});
 
+  /// O círculo que se vê.
+  static const double circulo = 34;
+
+  /// Quanto o botão ocupa em toque: o mínimo para um dedo.
+  static const double alvo = AppSizes.touch;
+
+  /// Quanto o botão tem de recuar para o círculo ficar a [AppSpacing.sm] do
+  /// canto da imagem, apesar de a área de toque ser maior do que ele.
+  static const double recuo = AppSpacing.sm - (alvo - circulo) / 2;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final liked = ref.watch(isWishlistedProvider(productId));
-    return IconButton(
-      tooltip: tr(context, 'Favoritos'),
-      visualDensity: VisualDensity.compact,
-      style: IconButton.styleFrom(backgroundColor: Colors.white),
-      icon: Icon(
-        liked ? Icons.favorite : Icons.favorite_outline,
-        size: 18,
-        color: liked ? AppColors.error : AppColors.textSecondary,
+    // Antes era um IconButton com `VisualDensity.compact`, que lhe encolhia a
+    // área de toque para ~34 px: o círculo branco era o próprio botão. Aqui o
+    // círculo é só o desenho e o toque ocupa 48.
+    return Semantics(
+      button: true,
+      toggled: liked,
+      label: tr(context, 'Favoritos'),
+      child: SizedBox(
+        key: const Key('favorite-button'),
+        width: alvo,
+        height: alvo,
+        child: InkResponse(
+          onTap: () => ref.read(wishlistProvider.notifier).toggle(productId),
+          radius: alvo / 2,
+          child: Center(
+            child: Container(
+              width: circulo,
+              height: circulo,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                liked ? Icons.favorite : Icons.favorite_outline,
+                size: AppSizes.iconMd,
+                color: liked ? AppColors.error : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
       ),
-      onPressed: () => ref.read(wishlistProvider.notifier).toggle(productId),
     );
   }
 }

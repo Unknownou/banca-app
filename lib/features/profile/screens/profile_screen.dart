@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -50,7 +51,7 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) {
         return DraggableScrollableSheet(
@@ -68,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
                     height: 4,
                     decoration: BoxDecoration(
                       color: AppColors.border,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: AppRadius.pillAll,
                     ),
                   ),
                   Padding(
@@ -151,7 +152,7 @@ class ProfileScreen extends ConsumerWidget {
               gradient: const LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: AppRadius.xlAll,
             ),
             child: Row(
               children: [
@@ -174,7 +175,7 @@ class ProfileScreen extends ConsumerWidget {
                           ? user.name.initials
                           : 'U',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 28,
+                        fontSize: AppFontSize.display,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                       ),
@@ -189,7 +190,7 @@ class ProfileScreen extends ConsumerWidget {
                       TrText(
                         user?.name ?? 'Utilizador',
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 19,
+                          fontSize: AppFontSize.title,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                           letterSpacing: -0.2,
@@ -199,7 +200,7 @@ class ProfileScreen extends ConsumerWidget {
                       TrText(
                         user?.phone != null ? '+258 ${user!.phone}' : '',
                         style: GoogleFonts.inter(
-                          fontSize: 13,
+                          fontSize: AppFontSize.body,
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
@@ -443,7 +444,7 @@ class _SectionLabel extends StatelessWidget {
       child: TrText(
         label,
         style: GoogleFonts.plusJakartaSans(
-          fontSize: 13,
+          fontSize: AppFontSize.body,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
           letterSpacing: 0.3,
@@ -471,7 +472,7 @@ class _GuestProfileView extends ConsumerWidget {
               gradient: const LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: AppRadius.xlAll,
             ),
             child: Column(
               children: [
@@ -488,7 +489,7 @@ class _GuestProfileView extends ConsumerWidget {
                 TrText(
                   'Visitante',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 22,
+                    fontSize: AppFontSize.headline,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
@@ -498,7 +499,7 @@ class _GuestProfileView extends ConsumerWidget {
                   'Entre ou crie uma conta para comprar,\ngerir pedidos e muito mais',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
-                    fontSize: 13,
+                    fontSize: AppFontSize.body,
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
                 ),

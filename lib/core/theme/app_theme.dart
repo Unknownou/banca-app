@@ -206,7 +206,10 @@ class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        showDragHandle: true,
+        // Falso de propósito: as folhas da app desenham o seu próprio traço
+        // (perfil, carteira, publicidade, OTP). Com isto a verdadeiro, cada
+        // uma ficava com dois.
+        showDragHandle: false,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.xl),

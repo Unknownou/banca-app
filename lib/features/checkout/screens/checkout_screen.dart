@@ -1,5 +1,7 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -96,7 +98,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             state: _currentStep > 0 ? StepState.complete : StepState.indexed,
             content: addressesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => TrText('Erro: $e'),
+              error: (e, _) => ErrorState(
+                compact: true,
+                error: e,
+                onRetry: () => ref.invalidate(addressesProvider),
+              ),
               data: (addresses) {
                 if (_selectedAddressId == null && addresses.isNotEmpty) {
                   final def = addresses.firstWhere(
@@ -188,7 +194,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 TrText(
                   'Pedido Confirmado!',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 22,
+                    fontSize: AppFontSize.display,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                   ),
@@ -252,7 +258,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -385,7 +391,7 @@ class _AddressCard extends StatelessWidget {
                         address.label,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: AppFontSize.large,
                         ),
                       ),
                       if (address.isDefault) ...[
@@ -402,7 +408,7 @@ class _AddressCard extends StatelessWidget {
                           child: const TrText(
                             'Padrão',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppFontSize.micro,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w600,
                             ),
@@ -424,7 +430,7 @@ class _AddressCard extends StatelessWidget {
                     TrText(
                       address.phone!,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSize.small,
                         color: AppColors.textHint,
                       ),
                     ),

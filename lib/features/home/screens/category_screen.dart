@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -79,11 +80,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 padding: AppSpacing.card,
                 child: ProductGridShimmer(count: 2),
               ),
-              error: (e, _) => EmptyState(
-                icon: Icons.cloud_off,
-                title: 'Não foi possível carregar',
-                subtitle: '$e',
-              ),
+              error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(productsProvider)),
               data: (todos) {
                 final filteredProducts = _selectedCategoryId == null
                     ? todos

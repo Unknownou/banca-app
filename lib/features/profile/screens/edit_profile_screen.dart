@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -54,7 +55,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ? _nameController.text[0].toUpperCase()
                           : 'U',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 40,
+                        fontSize: AppFontSize.hero,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),

@@ -13,6 +13,7 @@ const migrados = [
   'lib/core/theme/app_theme.dart',
   'lib/core/widgets/category_chip.dart',
   'lib/core/widgets/category_strip.dart',
+  'lib/core/widgets/error_state.dart',
   'lib/core/widgets/price_tag.dart',
   'lib/core/widgets/product_card.dart',
   'lib/core/widgets/search_field_button.dart',
@@ -25,6 +26,12 @@ const migrados = [
   'lib/features/home/widgets/home_header.dart',
   'lib/features/home/widgets/seller_banner.dart',
   'lib/features/cart/screens/cart_screen.dart',
+  'lib/features/checkout/screens/checkout_screen.dart',
+  'lib/features/product/screens/product_detail_screen.dart',
+  'lib/features/profile/screens/profile_screen.dart',
+  'lib/features/profile/screens/edit_profile_screen.dart',
+  'lib/features/auth/screens/register_buyer_screen.dart',
+  'lib/features/auth/screens/register_seller_screen.dart',
   'lib/features/orders/screens/my_orders_screen.dart',
 ];
 
