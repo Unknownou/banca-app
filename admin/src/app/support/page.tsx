@@ -184,14 +184,12 @@ export default function SupportPage() {
                   </div>
                 ))}
               </div>
-              {selected.status !== "resolved" && selected.status !== "closed" && (
-                <div className="p-4 border-t border-[var(--border)]">
+              <div className="p-4 border-t border-[var(--border)]">
                   <div className="flex gap-2">
                     <input type="text" value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendReply()} placeholder="Escrever resposta..." className="flex-1 px-4 py-2.5 border border-[var(--border)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
                     <button onClick={sendReply} disabled={sending || !reply.trim()} className="px-4 py-2.5 bg-[var(--primary)] text-white rounded-lg hover:opacity-90 transition disabled:opacity-50"><Send size={16} /></button>
                   </div>
                 </div>
-              )}
             </div>
           )}
         </div>

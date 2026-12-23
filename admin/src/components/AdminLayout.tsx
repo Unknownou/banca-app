@@ -17,6 +17,8 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
   const [adminName, setAdminName] = useState("");
   const alert = useAlerts();
+  // on a phone the menu is closed until asked for
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     async function check() {
@@ -53,16 +55,20 @@ export default function AdminLayout({
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
+      <div className={menu ? "fixed inset-y-0 left-0 z-40 flex overflow-y-auto shadow-2xl" : "hidden md:flex"}>
+        <Sidebar />
+      </div>
+      {menu && <button aria-label="Fechar menu" onClick={() => setMenu(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       {alert && (
         <div role="status" className="fixed bottom-6 right-6 z-50 max-w-sm rounded-xl bg-[var(--primary)] text-white p-4 shadow-lg">
           <p className="font-semibold text-sm">{alert.title}</p>
           <p className="text-sm">{alert.body}</p>
         </div>
       )}
-      <main className="flex-1 overflow-auto">
-        <header className="h-16 border-b border-[var(--border)] bg-white flex items-center justify-between px-8">
-          <h2 className="text-lg font-semibold text-[var(--foreground)]">
+      <main className="flex-1 min-w-0 overflow-auto">
+        <header className="h-16 border-b border-[var(--border)] bg-white flex items-center justify-between px-4 md:px-8">
+          <button aria-label="Abrir menu" onClick={() => setMenu(true)} className="md:hidden text-2xl px-2">☰</button>
+          <h2 className="hidden md:block text-lg font-semibold text-[var(--foreground)]">
             Painel de Administração
           </h2>
           <div className="flex items-center gap-3">
@@ -74,7 +80,7 @@ export default function AdminLayout({
             <span className="text-sm text-[var(--muted)]">{adminName}</span>
           </div>
         </header>
-        <div className="p-8">{children}</div>
+        <div className="p-4 md:p-8">{children}</div>
         <CompanyCredits />
       </main>
     </div>
