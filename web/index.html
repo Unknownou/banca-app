@@ -1,58 +1,172 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BANCA — compre e venda em Moçambique. Vendedores verificados, entrega local e pagamento por M-Pesa, e-Mola ou mKesh.">
+  <meta name="theme-color" content="#001F3F">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="banca_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BANCA">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>banca_app</title>
+  <title>BANCA — Marketplace de Moçambique</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #001F3F; }
+
+    /* Flutter paints nothing until the engine boots, which reads as a dead
+       screen. This splash holds the space and shows the brand moving. */
+    #banca-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background: radial-gradient(circle at 30% 20%, #0A62CC 0%, #001F3F 70%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    #banca-splash.is-done { opacity: 0; visibility: hidden; }
+
+    .bs-mark { width: 132px; height: 132px; }
+
+    /* the canopy drops in, then breathes */
+    .bs-canopy {
+      transform-origin: 256px 122px;
+      animation: bs-drop .7s cubic-bezier(.2,.9,.3,1.2) both,
+                 bs-breathe 3.2s ease-in-out 1s infinite;
+    }
+    @keyframes bs-drop {
+      from { transform: scaleY(.2); opacity: 0; }
+      to   { transform: scaleY(1);  opacity: 1; }
+    }
+    @keyframes bs-breathe {
+      0%, 100% { transform: scaleY(1); }
+      50%      { transform: scaleY(1.04); }
+    }
+
+    /* goods pop onto the counter one after another */
+    .bs-good { opacity: 0; animation: bs-pop .45s cubic-bezier(.2,.9,.3,1.4) both; }
+    .bs-good--1 { animation-delay: .55s; }
+    .bs-good--2 { animation-delay: .70s; }
+    .bs-good--3 { animation-delay: .85s; }
+    @keyframes bs-pop {
+      from { opacity: 0; transform: translateY(14px) scale(.6); }
+      to   { opacity: 1; transform: translateY(0)    scale(1);  }
+    }
+
+    .bs-word {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: .34em;
+      color: #FFFFFF;
+      text-indent: .34em;
+      opacity: 0;
+      animation: bs-fade .6s ease .9s both;
+    }
+    .bs-sub {
+      margin-top: -18px;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.55);
+      opacity: 0;
+      animation: bs-fade .6s ease 1.1s both;
+    }
+    @keyframes bs-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .bs-bar {
+      width: 148px; height: 3px; border-radius: 3px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .bs-bar::after {
+      content: ""; display: block; height: 100%; width: 40%;
+      border-radius: 3px; background: #FACC15;
+      animation: bs-slide 1.15s ease-in-out infinite;
+    }
+    @keyframes bs-slide {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bs-canopy, .bs-good, .bs-word, .bs-sub { animation: none; opacity: 1; transform: none; }
+      .bs-bar::after { animation: none; width: 100%; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="banca-splash" role="status" aria-live="polite" aria-label="A carregar a BANCA">
+    <svg class="bs-mark" viewBox="0 0 512 512" aria-hidden="true">
+      <defs>
+        <linearGradient id="bsAwning" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FDE047"/>
+          <stop offset="1" stop-color="#F7B916"/>
+        </linearGradient>
+      </defs>
+      <g fill="#FFFFFF" opacity="0.55">
+        <rect x="128" y="150" width="18" height="235" rx="9"/>
+        <rect x="366" y="150" width="18" height="235" rx="9"/>
+      </g>
+      <path class="bs-canopy" fill="url(#bsAwning)" d="
+        M 100 122 L 412 122 L 412 212
+        A 52 52 0 0 1 308 212
+        A 52 52 0 0 1 204 212
+        A 52 52 0 0 1 100 212 Z"/>
+      <rect x="96" y="340" width="320" height="34" rx="17" fill="#FFFFFF"/>
+      <circle class="bs-good bs-good--1" cx="190" cy="316" r="26" fill="#FFFFFF" opacity="0.9"/>
+      <circle class="bs-good bs-good--2" cx="256" cy="308" r="34" fill="#FDE047"/>
+      <circle class="bs-good bs-good--3" cx="324" cy="316" r="26" fill="#FFFFFF" opacity="0.9"/>
+    </svg>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+    <div class="bs-word">BANCA</div>
+    <div class="bs-sub">Marketplace de Moçambique</div>
+    <div class="bs-bar"></div>
+  </div>
+
+  <script>
+    (function () {
+      var splash = document.getElementById('banca-splash');
+      if (!splash) return;
+      var done = false;
+
+      function dismiss() {
+        if (done) return;
+        done = true;
+        splash.classList.add('is-done');
+        setTimeout(function () { splash.remove(); }, 500);
+      }
+
+      // Flutter signals readiness by mounting its view into the document.
+      var observer = new MutationObserver(function () {
+        if (document.querySelector('flutter-view, flt-glass-pane')) {
+          observer.disconnect();
+          // let the first frame paint before uncovering it
+          setTimeout(dismiss, 180);
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Never leave the splash up if that signal never comes.
+      setTimeout(function () { observer.disconnect(); dismiss(); }, 12000);
+
+      window.bancaSplashDone = dismiss;
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
