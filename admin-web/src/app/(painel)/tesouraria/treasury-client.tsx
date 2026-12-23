@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { approveCommissionWithdrawal, issueCommissionOtp, requestCommissionWithdrawal } from './actions';
+import { approveCommissionWithdrawal, issueCommissionOtp, requestCommissionWithdrawal, requestRecipientChange, issueRecipientChangeOtp, approveRecipientChange } from './actions';
 
-type Withdrawal = {
+type RecipientRequest = { id: string; new_receiving_phone: string; status: string; requested_by: string; requested_at: string; expires_at: string; };\n\ntype Withdrawal = {
   id: string;
   amount_cents: number;
   status: string;
@@ -28,7 +28,7 @@ export function TreasuryClient({ withdrawals, currentUserId, canRequest }: {
   currentUserId: string;
   canRequest: boolean;
 }) {
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState('');\n  const [newPhone, setNewPhone] = useState('');\n  const [recipientCodes, setRecipientCodes] = useState<Record<string, string>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
@@ -111,6 +111,54 @@ export function TreasuryClient({ withdrawals, currentUserId, canRequest }: {
             })}
           </ul>
         )}
+      </section>
+
+      <section className="rounded-xl border border-banca-border bg-white p-5 space-y-4">
+        <div>
+          <h2 className="font-semibold text-banca-text">Destinatário das comissões</h2>
+          <p className="mt-1 text-sm text-banca-muted">Actual: {receivingPhone ?? 'Por configurar'}. Qualquer alteração exige dois Super Admins e OTP.</p>
+        </div>
+        <form action={(fd) => run('recipient-new', async () => requestRecipientChange(String(fd.get('new_phone') ?? '')))}
+          className="flex flex-wrap items-end gap-3">
+          <label className="grid gap-1 text-sm text-banca-muted">Novo número M-Pesa / e-Mola / mKesh
+            <input name="new_phone" type="tel" required minLength={9} maxLength={16} value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+              placeholder="+258 84 000 0000"
+              className="rounded-lg border border-banca-border px-3 py-2 text-banca-text" />
+          </label>
+          <button disabled={pending || newPhone.replace(/\D/g, '').length < 9}
+            className="rounded-lg bg-banca-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            Pedir alteração
+          </button>
+        </form>
+        {recipientRequests.length > 0 ? (
+          <div className="space-y-3 border-t border-banca-border pt-4">
+            <h3 className="text-sm font-semibold text-banca-text">Pedidos de alteração</h3>
+            {recipientRequests.map((r) => {
+              const isRequester = r.requested_by === currentUserId;
+              const awaiting = r.status === 'awaiting_second_approval' && new Date(r.expires_at).getTime() > Date.now();
+              return <div key={r.id} className="rounded-lg border border-banca-border p-3 space-y-2">
+                <div className="flex flex-wrap justify-between gap-2 text-sm">
+                  <span className="font-medium text-banca-text">{r.new_receiving_phone}</span>
+                  <span className="text-banca-muted">{r.status === 'awaiting_second_approval' ? 'Aguarda aprovação' : r.status}</span>
+                </div>
+                {awaiting && !isRequester ? <div className="flex flex-wrap items-end gap-2">
+                  <button type="button" disabled={pending} onClick={() => run(r.id, () => issueRecipientChangeOtp(r.id), false)}
+                    className="rounded-lg border border-banca-primary px-3 py-2 text-sm text-banca-primary">Enviar OTP</button>
+                  <label className="grid gap-1 text-xs text-banca-muted">Código recebido
+                    <input value={recipientCodes[r.id] ?? ''} maxLength={6} inputMode="numeric"
+                      onChange={(e) => setRecipientCodes(old => ({ ...old, [r.id]: e.target.value.replace(/\D/g, '') }))}
+                      className="w-32 rounded-lg border border-banca-border px-3 py-2 text-sm text-banca-text" />
+                  </label>
+                  <button type="button" disabled={pending || (recipientCodes[r.id] ?? '').length !== 6}
+                    onClick={() => run(r.id, () => approveRecipientChange(r.id, recipientCodes[r.id]))}
+                    className="rounded-lg bg-banca-primary px-3 py-2 text-sm text-white">Confirmar alteração</button>
+                </div> : null}
+                {awaiting && isRequester ? <p className="text-xs text-banca-muted">O outro Super Admin deve confirmar esta alteração.</p> : null}
+              </div>;
+            })}
+          </div>
+        ) : null}
       </section>
       <p className="text-xs text-banca-muted">A aprovação dupla autoriza o pedido, mas o envio PaySuite permanece desactivado até reconciliação e testes de pagamento.</p>
     </div>
