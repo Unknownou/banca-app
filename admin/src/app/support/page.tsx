@@ -24,7 +24,18 @@ type Message = {
   message: string;
   is_admin: boolean;
   created_at: string;
+  attachment_path: string | null;
 };
+
+// private images open through a short-lived link
+function Attachment({ path }: { path: string }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    supabase.storage.from("support-attachments").createSignedUrl(path, 3600).then(({ data }) => setUrl(data?.signedUrl ?? ""));
+  }, [path]);
+  if (!url) return <p className="text-xs opacity-70">A carregar imagem…</p>;
+  return <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Anexo" className="mt-2 max-h-64 rounded-lg" /></a>;
+}
 
 const statusMap: Record<string, { label: string; cls: string }> = {
   open: { label: "Aberto", cls: "bg-amber-100 text-amber-700" },
@@ -167,6 +178,7 @@ export default function SupportPage() {
                   <div key={m.id} className={`flex ${m.is_admin ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm ${m.is_admin ? "bg-[var(--primary)] text-white" : "bg-gray-100"}`}>
                       <p>{m.message}</p>
+                      {m.attachment_path && <Attachment path={m.attachment_path} />}
                       <p className={`text-[10px] mt-1 ${m.is_admin ? "text-white/60" : "text-[var(--muted)]"}`}>{fmtDate(m.created_at)}</p>
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/tr.dart';
@@ -212,7 +213,7 @@ class _SupportConversationScreenState extends State<_SupportConversationScreen> 
 
   Future<void> _load() async {
     try {
-      final rows = await _db.from('ticket_messages').select('id,sender_id,message,is_admin,created_at')
+      final rows = await _db.from('ticket_messages').select('id,sender_id,message,is_admin,created_at,attachment_path')
         .eq('ticket_id',widget.ticket['id']).order('created_at');
       if(!mounted)return;
       setState((){_messages=List<Map<String,dynamic>>.from(rows);_loading=false;_error=null;});
@@ -231,6 +232,45 @@ class _SupportConversationScreenState extends State<_SupportConversationScreen> 
       await _load();
     } catch(e) { if(mounted)setState(()=>_error=e.toString()); }
     if(mounted)setState(()=>_sending=false);
+  }
+
+  /// A photo, typically the proof of an M-Pesa or e-Mola transfer.
+  Future<void> _sendPhoto() async {
+    if (_userId == null || _sending) return;
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 1600,
+    );
+    if (file == null) return;
+    setState(() => _sending = true);
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        throw 'A imagem deve ter no máximo 5 MB.';
+      }
+      final ext = file.name.split('.').last.toLowerCase();
+      final type = ext == 'png' || ext == 'webp' ? ext : 'jpeg';
+      final path = '$_userId/${DateTime.now().millisecondsSinceEpoch}.$type';
+      await _db.storage.from('support-attachments').uploadBinary(
+        path,
+        bytes,
+        fileOptions: FileOptions(contentType: 'image/$type'),
+      );
+      final note = _message.text.trim();
+      await _db.from('ticket_messages').insert({
+        'ticket_id': widget.ticket['id'],
+        'sender_id': _userId,
+        'message': note.isEmpty ? 'Fotografia enviada' : note,
+        'is_admin': false,
+        'attachment_path': path,
+      });
+      _message.clear();
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    }
+    if (mounted) setState(() => _sending = false);
   }
 
   @override
@@ -252,6 +292,11 @@ class _SupportConversationScreenState extends State<_SupportConversationScreen> 
               child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(mine?'Você':'Suporte BANCA',style:const TextStyle(fontSize:11,fontWeight:FontWeight.bold)),
                 const SizedBox(height:4),Text(m['message']?.toString()??''),
+                if (m['attachment_path'] != null)
+                  _Attachment(
+                    key: ValueKey(m['attachment_path']),
+                    path: m['attachment_path'] as String,
+                  ),
               ]),
             ));
           }),
@@ -259,9 +304,51 @@ class _SupportConversationScreenState extends State<_SupportConversationScreen> 
         ],
       )),
       SafeArea(child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[
+        IconButton(
+          tooltip: 'Enviar fotografia',
+          onPressed: _sending ? null : _sendPhoto,
+          icon: const Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
+        ),
         Expanded(child:TextField(controller:_message,minLines:1,maxLines:4,decoration:const InputDecoration(hintText:'Escreva a sua mensagem...'))),
         IconButton(onPressed:_sending?null:_send,icon:const Icon(Icons.send,color:AppColors.primary)),
       ]))),
     ]),
+  );
+}
+
+/// Private images are shown through a short-lived link.
+class _Attachment extends StatefulWidget {
+  const _Attachment({super.key, required this.path});
+  final String path;
+
+  @override
+  State<_Attachment> createState() => _AttachmentState();
+}
+
+class _AttachmentState extends State<_Attachment> {
+  late final Future<String> _url = ApiClient.client.storage
+      .from('support-attachments')
+      .createSignedUrl(widget.path, 3600);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: FutureBuilder<String>(
+      future: _url,
+      builder: (context, url) => url.data == null
+          ? const Icon(Icons.image_outlined)
+          : GestureDetector(
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => Dialog(
+                  child: InteractiveViewer(child: Image.network(url.data!)),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(url.data!, width: 220, fit: BoxFit.cover),
+              ),
+            ),
+    ),
   );
 }
