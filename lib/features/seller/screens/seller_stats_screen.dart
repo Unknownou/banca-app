@@ -27,16 +27,22 @@ class SellerStatsScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: TrText('Erro: $e')),
               data: (orders) {
-                final totalRevenue = orders.fold<double>(
+                final settledOrders = orders.where((order) =>
+                    order.status == OrderStatus.confirmed ||
+                    order.status == OrderStatus.preparing ||
+                    order.status == OrderStatus.inTransit ||
+                    order.status == OrderStatus.delivered).toList();
+                final totalRevenue = settledOrders.fold<double>(
                   0,
-                  (s, o) => s + o.totalAmount,
+                  (sum, order) => sum + order.totalAmount,
                 );
                 final totalOrders = orders.length;
                 final deliveredOrders = orders
-                    .where((o) => o.status == OrderStatus.delivered)
+                    .where((order) => order.status == OrderStatus.delivered)
                     .length;
-                final conversionRate = totalOrders > 0
-                    ? ((deliveredOrders / totalOrders) * 100).toStringAsFixed(1)
+                final conversionRate = settledOrders.isNotEmpty
+                    ? ((deliveredOrders / settledOrders.length) * 100)
+                        .toStringAsFixed(1)
                     : '0';
 
                 return Column(
