@@ -3,53 +3,62 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models/product.dart';
 import '../../../core/network/api_client.dart';
 import '../../repositories/product_repository.dart';
+import '../mappers/product_mapper.dart';
 
+/// Os produtos na base de dados real.
+///
+/// Até aqui o catálogo inteiro vivia em `MockProductRepository`, numa lista em
+/// memória: um vendedor publicava, o produto existia enquanto a aplicação
+/// estivesse aberta, e mais ninguém o via.
 class SupabaseProductRepository implements ProductRepository {
-  /// The term is quoted inside a PostgREST `or=` expression: `"` and `\` could
-  /// close the quotes, and `%` `_` `*` are wildcards. `.` stays so that
-  /// searches like "3.5 kg" still match.
-  static String _sanitizeSearch(String query) {
-    return query
-        .replaceAll(RegExp(r'[,()"\\%_*]'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-  }
-
   SupabaseClient get _client => ApiClient.client;
+
+  /// Quantos produtos trazer de uma vez. A ligação móvel em Moçambique é cara e
+  /// instável: trazer o catálogo todo seria pago pelo utilizador.
+  static const int pageSize = 50;
+
+  /// O único estado de aprovação que o catálogo público mostra.
+  ///
+  /// `product.approval_status` nasce como 'pending': um produto novo só aparece
+  /// aos compradores depois de um administrador o aprovar. Sem este filtro, o
+  /// catálogo mostrava produtos por moderar. O vendedor continua a ver os seus
+  /// em `getBySeller`, que não filtra, senão o produto que acabou de publicar
+  /// desaparecia-lhe.
+  static const String estadoPublico = 'approved';
 
   @override
   Future<List<Product>> getAll() async {
     final data = await _client
         .from('product')
-        .select('*, profile!seller_id(full_name)')
+        .select(ProductMapper.selection)
         .eq('active', true)
-        .eq('approval_status', 'approved')
-        .order('created_at', ascending: false);
-
-    return (data as List).map((row) => _mapRow(row)).toList();
+        .eq('approval_status', estadoPublico)
+        .order('created_at', ascending: false)
+        .limit(pageSize);
+    return _mapList(data);
   }
 
   @override
   Future<Product?> getById(String id) async {
     final data = await _client
         .from('product')
-        .select('*, profile!seller_id(full_name)')
+        .select(ProductMapper.selection)
         .eq('id', id)
         .maybeSingle();
-
     if (data == null) return null;
-    return _mapRow(data);
+    return ProductMapper.fromRow(data);
   }
 
   @override
   Future<List<Product>> getBySeller(String sellerId) async {
+    // Sem filtro por `active`: o vendedor tem de ver os seus produtos
+    // desactivados, senão desaparecem sem explicação.
     final data = await _client
         .from('product')
-        .select('*, profile!seller_id(full_name)')
+        .select(ProductMapper.selection)
         .eq('seller_id', sellerId)
         .order('created_at', ascending: false);
-
-    return (data as List).map((row) => _mapRow(row)).toList();
+    return _mapList(data);
   }
 
   @override
@@ -61,123 +70,128 @@ class SupabaseProductRepository implements ProductRepository {
     double? minRating,
     String? sortBy,
   }) async {
-    var q = _client
+    var builder = _client
         .from('product')
-        .select('*, profile!seller_id(full_name)')
+        .select(ProductMapper.selection)
         .eq('active', true)
-        .eq('approval_status', 'approved');
+        .eq('approval_status', estadoPublico);
 
-    final safeQuery = query == null ? '' : _sanitizeSearch(query);
-    if (safeQuery.isNotEmpty) {
-      q = q.or('name.ilike."%$safeQuery%",description.ilike."%$safeQuery%"');
+    final termo = sanitizeSearchTerm(query);
+    if (termo != null) {
+      // Procura no nome e na descrição, como fazia o repositório simulado. O
+      // nome da loja ainda não entra: exige filtrar pela tabela ligada.
+      //
+      // O valor vai entre aspas. Medido contra a API: sem elas, um termo como
+      // `a,secret_col.gte.0` era lido como estrutura do filtro e devolvia
+      // "column does not exist", o que permitia enumerar as colunas da tabela
+      // pela caixa de pesquisa. Limpar o texto e aspá-lo são defesas
+      // independentes; fica-se com as duas.
+      builder = builder.or(
+        'name.ilike."%$termo%",description.ilike."%$termo%"',
+      );
     }
-    if (categoryId != null) {
-      q = q.eq('category', categoryId);
+    if (categoryId != null && categoryId.isNotEmpty) {
+      builder = builder.eq('category', categoryId);
     }
-    if (minPrice != null) {
-      q = q.gte('price', minPrice);
-    }
-    if (maxPrice != null) {
-      q = q.lte('price', maxPrice);
+    if (minPrice != null) builder = builder.gte('price', minPrice);
+    if (maxPrice != null) builder = builder.lte('price', maxPrice);
+
+    // 'rating' cai no caso geral de propósito: ordenar por uma nota que é zero
+    // em todas as linhas não muda nada, e o mais recente é a ordem útil.
+    final data = await switch (sortBy) {
+      'price_asc' => builder.order('price', ascending: true).limit(pageSize),
+      'price_desc' => builder.order('price', ascending: false).limit(pageSize),
+      _ => builder.order('created_at', ascending: false).limit(pageSize),
+    };
+    var produtos = _mapList(data);
+
+    // As avaliações ainda não existem na base de dados, por isso toda a gente
+    // tem nota zero. Aplicar o filtro mesmo assim é o comportamento honesto:
+    // quem pede "4 estrelas ou mais" recebe uma lista vazia, em vez de receber
+    // tudo e julgar que aqueles produtos têm 4 estrelas. O filtro deixa de
+    // mentir sozinho quando as avaliações forem reais.
+    if (minRating != null && minRating > 0) {
+      produtos = produtos.where((p) => p.rating >= minRating).toList();
     }
 
-    final String orderCol;
-    final bool ascending;
-    switch (sortBy) {
-      case 'price_asc':
-        orderCol = 'price';
-        ascending = true;
-        break;
-      case 'price_desc':
-        orderCol = 'price';
-        ascending = false;
-        break;
-      default:
-        orderCol = 'created_at';
-        ascending = false;
-    }
-
-    final data = await q.order(orderCol, ascending: ascending);
-    return (data as List).map((row) => _mapRow(row)).toList();
+    return produtos;
   }
 
   @override
   Future<Product> add(Product product) async {
-    final userId = ApiClient.auth.currentUser?.id;
-    if (userId == null) throw Exception('Utilizador não autenticado');
-
+    _conferir(product);
     final data = await _client
         .from('product')
-        .insert({
-          'seller_id': userId,
-          'name': product.name,
-          'description': product.description,
-          'price': product.price,
-          'compare_at_price': product.originalPrice,
-          'photos': product.imageUrls,
-          'category': product.categoryId,
-          'stock': product.stock,
-          'active': true,
-          'approval_status': 'pending',
-        })
-        .select('*, profile!seller_id(full_name)')
+        .insert(ProductMapper.toRow(product))
+        .select(ProductMapper.selection)
         .single();
-
-    return _mapRow(data);
+    return ProductMapper.fromRow(data);
   }
 
   @override
   Future<Product> update(Product product) async {
+    _conferir(product);
+    final row = ProductMapper.toRow(product)
+      ..remove('seller_id')
+      ..['updated_at'] = DateTime.now().toUtc().toIso8601String();
+
     final data = await _client
         .from('product')
-        .update({
-          'name': product.name,
-          'description': product.description,
-          'price': product.price,
-          'compare_at_price': product.originalPrice,
-          'photos': product.imageUrls,
-          'category': product.categoryId,
-          'stock': product.stock,
-          'active': product.isActive,
-        })
+        .update(row)
         .eq('id', product.id)
-        .select('*, profile!seller_id(full_name)')
+        .select(ProductMapper.selection)
         .single();
-
-    return _mapRow(data);
+    return ProductMapper.fromRow(data);
   }
 
   @override
   Future<void> delete(String id) async {
-    await _client.from('product').update({'active': false}).eq('id', id);
+    // Apagamento suave, como no repositório simulado. Um produto que já consta
+    // de encomendas passadas não pode desaparecer da base de dados.
+    //
+    // O `select` não é decoração: sem ele, um id que não existe ou uma linha
+    // barrada pelo RLS devolvem zero linhas sem erro nenhum, e a aplicação
+    // anunciava "produto removido" sobre um produto que continua activo.
+    final afectadas = await _client
+        .from('product')
+        .update({
+          'active': false,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', id)
+        .select('id');
+
+    if ((afectadas as List).isEmpty) {
+      throw StateError('Não foi possível remover o produto.');
+    }
   }
 
-  Product _mapRow(Map<String, dynamic> row) {
-    final profile = row['profile'] as Map<String, dynamic>?;
-    final sellerName = profile?['full_name'] as String? ?? 'Vendedor';
-    final photos = row['photos'];
-    final imageUrls = photos is List
-        ? List<String>.from(photos)
-        : <String>[];
-
-    return Product(
-      id: row['id'] as String,
-      name: row['name'] as String? ?? '',
-      description: row['description'] as String? ?? '',
-      price: (row['price'] as num?)?.toDouble() ?? 0,
-      originalPrice: row['compare_at_price'] != null
-          ? (row['compare_at_price'] as num).toDouble()
-          : null,
-      imageUrls: imageUrls,
-      categoryId: row['category'] as String? ?? '',
-      sellerId: row['seller_id'] as String? ?? '',
-      sellerName: sellerName,
-      sellerVerified: false,
-      rating: 0,
-      reviewCount: 0,
-      stock: row['stock'] as int? ?? 0,
-      createdAt: DateTime.parse(row['created_at'] as String),
-      isActive: row['active'] as bool? ?? true,
-    );
+  void _conferir(Product product) {
+    final problema = ProductMapper.validate(product);
+    if (problema != null) throw StateError(problema);
   }
+
+  /// Tira do texto procurado os caracteres que partiriam o pedido.
+  ///
+  /// `.` e `:` ficam de propósito: com o valor entre aspas no `or`, são texto,
+  /// e retirá-los estragava pesquisas legítimas como "3.5 kg". Já `"` e `\`
+  /// têm de sair: com eles dava para fechar as aspas e voltar a escrever o
+  /// filtro (verificado contra a API: dá erro de sintaxe, mas não se arrisca).
+  ///
+  /// Dois perigos diferentes: `%` e `_` são caracteres especiais do `like`, e
+  /// uma vírgula ou um parêntesis partem a sintaxe do `or` do PostgREST, que os
+  /// usa para separar e agrupar condições. Procurar "100%" devolve o que tiver
+  /// "100" — o utilizador vê resultados a mais, nunca um erro.
+  static String? sanitizeSearchTerm(String? query) {
+    if (query == null) return null;
+    final limpo = query
+        .replaceAll(RegExp(r'[%_,()\\"*]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return limpo.isEmpty ? null : limpo;
+  }
+
+  List<Product> _mapList(dynamic data) => (data as List)
+      .map((e) => ProductMapper.fromRow(e as Map<String, dynamic>))
+      .toList();
 }

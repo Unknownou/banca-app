@@ -1,0 +1,7 @@
+{
+  "name": "render-category-icons",
+  "private": true,
+  "description": "Gera as ilustrações 3D das categorias da BANCA.",
+  "scripts": { "render": "node render.js saida" },
+  "dependencies": { "three": "0.188.0" }
+}

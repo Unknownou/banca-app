@@ -37,3 +37,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    # Os nomes dos ficheiros são os ids das categorias.
+    - assets/categories/

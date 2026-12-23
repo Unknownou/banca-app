@@ -121,23 +121,30 @@ class CartScreen extends ConsumerWidget {
                                 width: 80,
                                 height: 80,
                                 color: AppColors.surfaceVariant,
-                                child: CachedNetworkImage(
-                                  imageUrl: item.product.imageUrls.first,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, __) => const Center(
-                                    child: SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
+                                // Sem esta guarda, pôr no carrinho um produto
+                                // sem fotos parte o carrinho e o checkout.
+                                child: item.product.imageUrls.isEmpty
+                                    ? const Icon(
+                                        Icons.image,
+                                        color: AppColors.textHint,
+                                      )
+                                    : CachedNetworkImage(
+                                        imageUrl: item.product.imageUrls.first,
+                                        fit: BoxFit.cover,
+                                        placeholder: (_, __) => const Center(
+                                          child: SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        ),
+                                        errorWidget: (_, __, ___) => const Icon(
+                                          Icons.image,
+                                          color: AppColors.textHint,
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  errorWidget: (_, __, ___) => const Icon(
-                                    Icons.image,
-                                    color: AppColors.textHint,
-                                  ),
-                                ),
                               ),
                             ),
                           ),

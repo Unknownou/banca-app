@@ -3,16 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/cart_provider.dart';
+import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/category_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../data/mock/mock_categories.dart';
-import '../../../data/mock/mock_products.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
-  const CategoryScreen({super.key});
+  /// A categoria com que o ecrã abre, vinda de `/categories?categoria=<id>`.
+  ///
+  /// Tocar numa categoria no ecrã inicial levava a `/categories` sem dizer
+  /// qual: aterrava-se sempre em "Todos os produtos". Tocava-se numa gaveta e
+  /// abria-se outra.
+  final String? categoriaInicial;
+
+  const CategoryScreen({super.key, this.categoriaInicial});
 
   @override
   ConsumerState<CategoryScreen> createState() => _CategoryScreenState();
@@ -20,6 +28,18 @@ class CategoryScreen extends ConsumerStatefulWidget {
 
 class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   String? _selectedCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Só aceita um id que exista mesmo. Um `?categoria=` escrito à mão não
+    // pode deixar o ecrã a filtrar por uma categoria que não há, com o título
+    // a dizer "Todos os produtos" e a lista vazia.
+    final pedida = widget.categoriaInicial;
+    if (pedida != null && mockCategories.any((c) => c.id == pedida)) {
+      _selectedCategoryId = pedida;
+    }
+  }
 
   String get _headerTitle {
     if (_selectedCategoryId == null) return 'Todos os produtos';
@@ -29,11 +49,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredProducts = _selectedCategoryId == null
-        ? mockProducts
-        : mockProducts
-              .where((p) => p.categoryId == _selectedCategoryId)
-              .toList();
+    // Lê do repositório, não dos produtos inventados: com o Supabase ligado,
+    // este ecrã mostrava um catálogo que não existe.
+    final produtosAsync = ref.watch(productsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Categorias')),
@@ -63,66 +81,95 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             ),
           ),
           const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: Row(
-              children: [
-                Text(
-                  _headerTitle,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '(${filteredProducts.length})',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
           Expanded(
-            child: filteredProducts.isEmpty
-                ? EmptyState(
-                    icon: Icons.category_outlined,
-                    title: 'Nenhum produto',
-                    subtitle: 'Nenhum produto encontrado\nnesta categoria',
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: MediaQuery.of(context).size.width > 600
-                          ? 3
-                          : 2,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
+            child: produtosAsync.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: ProductGridShimmer(count: 2),
+              ),
+              error: (e, _) => EmptyState(
+                icon: Icons.cloud_off,
+                title: 'Não foi possível carregar',
+                subtitle: '$e',
+              ),
+              data: (todos) {
+                final filteredProducts = _selectedCategoryId == null
+                    ? todos
+                    : todos
+                          .where((p) => p.categoryId == _selectedCategoryId)
+                          .toList();
+
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                      child: Row(
+                        children: [
+                          Text(
+                            _headerTitle,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '(${filteredProducts.length})',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    itemCount: filteredProducts.length,
-                    itemBuilder: (context, index) {
-                      final product = filteredProducts[index];
-                      return ProductCard(
-                        product: product,
-                        onTap: () => context.push('/product/${product.id}'),
-                        onAddToCart: product.stock > 0
-                            ? () {
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .addItem(product);
-                                AppSnackbar.success(
-                                  context,
-                                  '${product.name} adicionado',
+                    Expanded(
+                      child: filteredProducts.isEmpty
+                          ? EmptyState(
+                              icon: Icons.category_outlined,
+                              title: 'Nenhum produto',
+                              subtitle:
+                                  'Nenhum produto encontrado\nnesta categoria',
+                            )
+                          : GridView.builder(
+                              padding: const EdgeInsets.all(16),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount:
+                                        MediaQuery.of(context).size.width > 600
+                                        ? 3
+                                        : 2,
+                                    childAspectRatio: 0.62,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                  ),
+                              itemCount: filteredProducts.length,
+                              itemBuilder: (context, index) {
+                                final product = filteredProducts[index];
+                                return ProductCard(
+                                  product: product,
+                                  onTap: () =>
+                                      context.push('/product/${product.id}'),
+                                  onAddToCart: product.stock > 0
+                                      ? () {
+                                          ref
+                                              .read(cartProvider.notifier)
+                                              .addItem(product);
+                                          AppSnackbar.success(
+                                            context,
+                                            '${product.name} adicionado',
+                                          );
+                                        }
+                                      : null,
                                 );
-                              }
-                            : null,
-                      );
-                    },
-                  ),
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),

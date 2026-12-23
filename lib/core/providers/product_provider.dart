@@ -54,8 +54,9 @@ class ProductActions {
     final repo = ref.read(productRepositoryProvider);
     final user = ref.read(authProvider).user;
     if (user == null) throw StateError('Utilizador não autenticado');
-    if (!user.isSeller && !user.isAdmin)
+    if (!user.isSeller) {
       throw StateError('Apenas vendedores podem criar produtos.');
+    }
 
     final newProduct = product.copyWith(
       sellerId: user.id,
@@ -74,8 +75,9 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final current = await repo.getById(product.id);
     if (current == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || current.sellerId != user.id))
+    if (!user.isSeller || current.sellerId != user.id) {
       throw StateError('Não tem permissão para editar este produto.');
+    }
     final updated = await repo.update(product);
     ref.invalidate(productsProvider);
     ref.invalidate(mySellerProductsProvider);
@@ -89,8 +91,9 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final product = await repo.getById(productId);
     if (product == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id))
+    if (!user.isSeller || product.sellerId != user.id) {
       throw StateError('Não tem permissão para alterar este produto.');
+    }
 
     await repo.update(product.copyWith(isActive: !product.isActive));
     ref.invalidate(productsProvider);
@@ -103,8 +106,9 @@ class ProductActions {
     if (user == null) throw StateError('Utilizador não autenticado');
     final product = await repo.getById(productId);
     if (product == null) throw StateError('Produto não encontrado');
-    if (!user.isAdmin && (!user.isSeller || product.sellerId != user.id))
+    if (!user.isSeller || product.sellerId != user.id) {
       throw StateError('Não tem permissão para desactivar este produto.');
+    }
     await repo.delete(productId);
     ref.invalidate(productsProvider);
     ref.invalidate(mySellerProductsProvider);

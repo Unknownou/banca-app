@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/di/repositories_module.dart';
 import '../models/user.dart';
 
-enum AppMode { buyer, seller, admin }
+enum AppMode { buyer, seller }
 
 enum AuthStep { idle, otpSent, authenticated }
 
@@ -116,9 +116,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: user,
         hasCompletedOnboarding: true,
         authStep: AuthStep.authenticated,
-        activeMode: user.isAdmin
-            ? AppMode.admin
-            : (user.isSeller ? AppMode.seller : AppMode.buyer),
+        activeMode: user.isSeller ? AppMode.seller : AppMode.buyer,
       );
       return true;
     } catch (e) {
@@ -147,9 +145,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: user,
         hasCompletedOnboarding: true,
         authStep: AuthStep.authenticated,
-        activeMode: user.isAdmin
-            ? AppMode.admin
-            : (user.isSeller ? AppMode.seller : AppMode.buyer),
+        activeMode: user.isSeller ? AppMode.seller : AppMode.buyer,
       );
       return true;
     } catch (e) {
@@ -196,7 +192,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final user = state.user;
     if (user == null) return;
     if (mode == AppMode.seller && !user.isSeller) return;
-    if (mode == AppMode.admin && !user.isAdmin) return;
     state = state.copyWith(activeMode: mode);
   }
 

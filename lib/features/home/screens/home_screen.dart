@@ -169,9 +169,12 @@ class HomeScreen extends ConsumerWidget {
                           separatorBuilder: (_, __) =>
                               const SizedBox(width: 16),
                           itemBuilder: (context, index) {
+                            final categoria = mockCategories[index];
                             return CategoryChip(
-                              category: mockCategories[index],
-                              onTap: () => context.go('/categories'),
+                              category: categoria,
+                              onTap: () => context.go(
+                                '/categories?categoria=${categoria.id}',
+                              ),
                             );
                           },
                         ),

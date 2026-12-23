@@ -28,7 +28,7 @@ A BANCA pretende permitir que pessoas e empresas descubram produtos, comprem a v
 
 - **Comprador:** explorar produtos, pesquisar, gerir carrinho e endereços, comprar e acompanhar encomendas.
 - **Vendedor:** gerir loja, catálogo, stock e sub-encomendas, sujeito a aprovação e permissões.
-- **Administrador:** gerir utilizadores, aprovar lojas, moderar catálogo e acompanhar a operação.
+- **Administrador:** gerir utilizadores, aprovar lojas, moderar catálogo e acompanhar a operação. **Não acede pela aplicação móvel** — a administração faz-se num portal web dedicado.
 
 Um utilizador poderá ter mais de um papel, conforme as regras de acesso que forem implementadas.
 
@@ -48,9 +48,13 @@ Um utilizador poderá ter mais de um papel, conforme as regras de acesso que for
 - Gestão das encomendas da sua loja.
 - Consulta de vendas e movimentos financeiros, quando disponíveis.
 
-### Administração
+### Administração — portal web, fora desta aplicação
+A administração foi removida da aplicação móvel e passa a viver num portal web
+próprio, destinado apenas à equipa de operação. Ver
+[desenho do portal de administração](docs/superpowers/specs/2026-12-22-portal-admin-design.md).
+
 - Gestão de utilizadores e permissões.
-- Aprovação e moderação de lojas.
+- Aprovação e moderação de lojas, com base no KYC submetido.
 - Gestão de categorias e produtos.
 - Acompanhamento de encomendas, pagamentos e comissões.
 - Auditoria e relatórios operacionais.
