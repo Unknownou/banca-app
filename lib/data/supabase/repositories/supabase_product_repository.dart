@@ -17,12 +17,22 @@ class SupabaseProductRepository implements ProductRepository {
   /// instável: trazer o catálogo todo seria pago pelo utilizador.
   static const int pageSize = 50;
 
+  /// O único estado de aprovação que o catálogo público mostra.
+  ///
+  /// `product.approval_status` nasce como 'pending': um produto novo só aparece
+  /// aos compradores depois de um administrador o aprovar. Sem este filtro, o
+  /// catálogo mostrava produtos por moderar. O vendedor continua a ver os seus
+  /// em `getBySeller`, que não filtra, senão o produto que acabou de publicar
+  /// desaparecia-lhe.
+  static const String estadoPublico = 'approved';
+
   @override
   Future<List<Product>> getAll() async {
     final data = await _client
         .from('product')
         .select(ProductMapper.selection)
         .eq('active', true)
+        .eq('approval_status', estadoPublico)
         .order('created_at', ascending: false)
         .limit(pageSize);
     return _mapList(data);
@@ -63,7 +73,8 @@ class SupabaseProductRepository implements ProductRepository {
     var builder = _client
         .from('product')
         .select(ProductMapper.selection)
-        .eq('active', true);
+        .eq('active', true)
+        .eq('approval_status', estadoPublico);
 
     final termo = sanitizeSearchTerm(query);
     if (termo != null) {
