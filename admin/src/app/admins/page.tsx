@@ -12,6 +12,7 @@ type Admin = {
   is_admin: boolean;
   admin_role_id: string | null;
   created_at: string;
+  protected: boolean;
 };
 
 type Role = {
@@ -71,7 +72,8 @@ export default function AdminsPage() {
 
   async function assignRole(userId: string, roleId: string | null) {
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("profile").update({ admin_role_id: roleId }).eq("id", userId);
+    const { error } = await supabase.from("profile").update({ admin_role_id: roleId }).eq("id", userId);
+    if (error) { alert(error.message); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "assign_role", target_type: "user", target_id: userId, details: { role_id: roleId } });
     load();
   }
@@ -82,7 +84,8 @@ export default function AdminsPage() {
     const { data: profile } = await supabase.from("profile").select("id").eq("phone", form.phone).single();
     if (!profile) { alert("Utilizador não encontrado. Deve criar conta primeiro."); return; }
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("profile").update({ is_admin: true, admin_role_id: form.role_id || null }).eq("id", profile.id);
+    const { error } = await supabase.from("profile").update({ is_admin: true, admin_role_id: form.role_id || null }).eq("id", profile.id);
+    if (error) { alert(error.message); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "add_admin", target_type: "user", target_id: profile.id, details: { phone: form.phone } });
     setShowForm(false); setForm({}); load();
   }
@@ -90,7 +93,8 @@ export default function AdminsPage() {
   async function removeAdmin(id: string) {
     if (!confirm("Remover privilégios de administrador?")) return;
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("profile").update({ is_admin: false, admin_role_id: null }).eq("id", id);
+    const { error } = await supabase.from("profile").update({ is_admin: false, admin_role_id: null }).eq("id", id);
+    if (error) { alert(error.message); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "remove_admin", target_type: "user", target_id: id, details: {} });
     load();
   }
@@ -148,12 +152,14 @@ export default function AdminsPage() {
                       <td className="px-6 py-3 text-sm font-medium">{a.full_name || "—"}</td>
                       <td className="px-6 py-3 text-sm">{a.phone}</td>
                       <td className="px-6 py-3">
+                        {a.protected ? <span className="text-xs font-semibold">{getRoleName(a.admin_role_id)}</span> : (
                         <select value={a.admin_role_id || ""} onChange={(e) => assignRole(a.id, e.target.value || null)} className="text-xs border border-[var(--border)] rounded-lg px-2 py-1">
                           <option value="">Sem papel</option>
                           {roles.map((r) => <option key={r.id} value={r.id}>{roleLabels[r.name] || r.name}</option>)}
                         </select>
+                        )}
                       </td>
-                      <td className="px-6 py-3"><button onClick={() => removeAdmin(a.id)} className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100" title="Remover admin"><Trash2 size={16} /></button></td>
+                      <td className="px-6 py-3">{a.protected ? <span className="text-xs text-[var(--muted)]">Protegido</span> : <button onClick={() => removeAdmin(a.id)} className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100" title="Remover admin"><Trash2 size={16} /></button>}</td>
                     </tr>
                   ))}
                 </tbody></table>
