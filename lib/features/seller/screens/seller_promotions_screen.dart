@@ -1,198 +1,275 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/providers/auth_provider.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../data/di/repositories_module.dart';
+import '../../checkout/widgets/checkout_review.dart' show serverMessage;
+import '../../coupons/data/coupons_api.dart';
 
-class SellerPromotionsScreen extends StatelessWidget {
+/// The seller's own discounts: price promotions and store coupons.
+class SellerPromotionsScreen extends ConsumerWidget {
   const SellerPromotionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Promoções')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCreateDialog(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova Promoção'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _PromoCard(
-            title: 'Desconto de Natal',
-            discount: '20%',
-            products: 'Todos os produtos',
-            startDate: '15 Dez 2026',
-            endDate: '31 Dez 2026',
-            isActive: true,
-          ),
-          _PromoCard(
-            title: 'Black Friday',
-            discount: '30%',
-            products: 'Eletrónicos',
-            startDate: '25 Nov 2026',
-            endDate: '30 Nov 2026',
-            isActive: false,
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCreateDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          20,
-          20,
-          MediaQuery.of(context).viewInsets.bottom + 20,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Descontos da minha loja'),
+          bottom: const TabBar(
+              tabs: [Tab(text: 'Promoções'), Tab(text: 'Cupões')]),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Nova Promoção',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(labelText: 'Nome da promoção'),
-            ),
-            const SizedBox(height: 12),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Desconto (%)',
-                suffixText: '%',
-              ),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Criar Promoção'),
-              ),
-            ),
-          ],
-        ),
+        body: const TabBarView(children: [_Promotions(), _Coupons()]),
       ),
     );
   }
 }
 
-class _PromoCard extends StatelessWidget {
-  final String title;
-  final String discount;
-  final String products;
-  final String startDate;
-  final String endDate;
-  final bool isActive;
+Future<bool> _run(
+    BuildContext context, Future<void> Function() action, String done) async {
+  try {
+    await action();
+    if (context.mounted) AppSnackbar.success(context, done);
+    return true;
+  } catch (e) {
+    if (context.mounted) AppSnackbar.info(context, serverMessage(e));
+    return false;
+  }
+}
 
-  const _PromoCard({
-    required this.title,
-    required this.discount,
-    required this.products,
-    required this.startDate,
-    required this.endDate,
-    required this.isActive,
-  });
+class _Promotions extends ConsumerWidget {
+  const _Promotions();
+
+  Future<void> _create(BuildContext context, WidgetRef ref) async {
+    final uid = ref.read(authProvider).user?.id;
+    if (uid == null) return;
+    final products =
+        await ref.read(productRepositoryProvider).getBySeller(uid);
+    if (!context.mounted) return;
+    String? productId;
+    final price = TextEditingController();
+    final days = TextEditingController(text: '7');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nova promoção'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Produto'),
+              items: [
+                for (final p in products)
+                  DropdownMenuItem(
+                      value: p.id,
+                      child: Text('${p.name} (${p.price.toStringAsFixed(0)} MT)',
+                          overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => productId = v,
+            ),
+            TextField(
+              controller: price,
+              keyboardType: TextInputType.number,
+              decoration:
+                  const InputDecoration(labelText: 'Preço promocional (MT)'),
+            ),
+            TextField(
+              controller: days,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Duração (dias)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Publicar')),
+        ],
+      ),
+    );
+    final value = double.tryParse(price.text.replaceAll(',', '.'));
+    final n = int.tryParse(days.text);
+    if (ok != true || !context.mounted) return;
+    if (productId == null || value == null || n == null || n < 1) {
+      AppSnackbar.info(context, 'Escolha o produto, o preço e a duração.');
+      return;
+    }
+    await _run(context, () async {
+      await ApiClient.client.rpc('set_promotion', params: {
+        'p_product': productId,
+        'p_price': value,
+        'p_ends': DateTime.now().toUtc().add(Duration(days: n)).toIso8601String(),
+      });
+    }, 'Promoção publicada');
+    ref.invalidate(myPromotionsProvider);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+  Widget build(BuildContext context, WidgetRef ref) {
+    const labels = {
+      'scheduled': 'Agendada',
+      'active': 'Activa',
+      'ended': 'Terminada',
+      'cancelled': 'Cancelada',
+      'suspended': 'Suspensa pela BANCA',
+    };
+    return ListView(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: isActive
-            ? Border.all(color: AppColors.success, width: 1.5)
-            : null,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        ElevatedButton.icon(
+          onPressed: () => _create(context, ref),
+          icon: const Icon(Icons.add),
+          label: const Text('Nova promoção'),
+        ),
+        for (final p in ref.watch(myPromotionsProvider).valueOrNull ?? <DbRow>[])
+          Card(
+            child: ListTile(
+              title: Text((p['product'] as Map?)?['name'] as String? ?? ''),
+              subtitle: Text(
+                  '${p['original_price']} MT → ${p['promo_price']} MT · ${labels[p['status']]}'),
+              trailing: ['scheduled', 'active'].contains(p['status'])
+                  ? TextButton(
+                      onPressed: () async {
+                        await _run(context, () async {
+                          await ApiClient.client.rpc('stop_promotion',
+                              params: {'p_id': p['id']});
+                        }, 'Promoção cancelada');
+                        ref.invalidate(myPromotionsProvider);
+                      },
+                      child: const Text('Cancelar'),
+                    )
+                  : null,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Coupons extends ConsumerWidget {
+  const _Coupons();
+
+  Future<void> _create(BuildContext context, WidgetRef ref) async {
+    var type = 'percentage';
+    final code = TextEditingController();
+    final value = TextEditingController();
+    final min = TextEditingController(text: '0');
+    final uses = TextEditingController(text: '100');
+    final days = TextEditingController(text: '7');
+    Widget field(TextEditingController c, String label, {bool number = true}) =>
+        TextField(
+          controller: c,
+          keyboardType: number ? TextInputType.number : TextInputType.text,
+          decoration: InputDecoration(labelText: label),
+        );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Novo cupão da loja'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+              field(code, 'Código (ex.: LOJA10)', number: false),
+              DropdownButtonFormField<String>(
+                initialValue: type,
+                decoration: const InputDecoration(labelText: 'Tipo'),
+                items: const [
+                  DropdownMenuItem(
+                      value: 'percentage', child: Text('Percentagem')),
+                  DropdownMenuItem(value: 'fixed', child: Text('Valor fixo')),
+                  DropdownMenuItem(
+                      value: 'free_delivery', child: Text('Entrega grátis')),
+                ],
+                onChanged: (v) => type = v ?? type,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? AppColors.success.withValues(alpha: 0.1)
-                      : AppColors.textHint.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isActive ? 'Activa' : 'Expirada',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isActive ? AppColors.success : AppColors.textHint,
-                  ),
-                ),
+              field(value, 'Desconto (% ou MT)'),
+              field(min, 'Compra mínima (MT)'),
+              field(uses, 'Quantidade disponível'),
+              field(days, 'Validade (dias)'),
+              const SizedBox(height: 8),
+              const Text(
+                'O desconto sai da sua parte. A BANCA aprova antes de publicar.',
+                style: TextStyle(fontSize: 12),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(Icons.local_offer, size: 16, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                '-$discount',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
-              const Icon(
-                Icons.inventory_2_outlined,
-                size: 16,
-                color: AppColors.textHint,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                products,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$startDate — $endDate',
-            style: const TextStyle(fontSize: 12, color: AppColors.textHint),
-          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Enviar')),
         ],
       ),
+    );
+    if (ok != true || !context.mounted) return;
+    final amount = type == 'free_delivery'
+        ? 0.0
+        : double.tryParse(value.text.replaceAll(',', '.'));
+    final n = int.tryParse(days.text);
+    if (code.text.trim().length < 3 || amount == null || n == null || n < 1) {
+      AppSnackbar.info(context, 'Preencha o código, o desconto e a validade.');
+      return;
+    }
+    await _run(context, () async {
+      await ApiClient.client.from('coupons').insert({
+        'code': code.text,
+        'seller_id': ApiClient.auth.currentUser!.id,
+        'discount_type': type,
+        'discount_value': amount,
+        'min_purchase': double.tryParse(min.text) ?? 0,
+        'max_uses': int.tryParse(uses.text),
+        'valid_until':
+            DateTime.now().toUtc().add(Duration(days: n)).toIso8601String(),
+      });
+    }, 'Cupão enviado para aprovação');
+    ref.invalidate(myStoreCouponsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const labels = {
+      'pending': 'Aguarda aprovação',
+      'approved': 'Aprovado',
+      'rejected': 'Recusado',
+      'suspended': 'Suspenso pela BANCA',
+    };
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        ElevatedButton.icon(
+          onPressed: () => _create(context, ref),
+          icon: const Icon(Icons.add),
+          label: const Text('Novo cupão'),
+        ),
+        for (final c in ref.watch(myStoreCouponsProvider).valueOrNull ?? <DbRow>[])
+          Card(
+            child: SwitchListTile(
+              title: Text('${c['code']} · ${couponHeadline(c)}'),
+              subtitle: Text(
+                  '${labels[c['approval_status']]} · usado ${c['used_count']} vez(es)'),
+              value: c['active'] as bool? ?? false,
+              onChanged: (on) async {
+                await _run(context, () async {
+                  await ApiClient.client
+                      .from('coupons')
+                      .update({'active': on}).eq('id', c['id'] as Object);
+                }, on ? 'Cupão activado' : 'Cupão suspenso');
+                ref.invalidate(myStoreCouponsProvider);
+              },
+            ),
+          ),
+      ],
     );
   }
 }

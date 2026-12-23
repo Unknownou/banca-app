@@ -8,7 +8,6 @@ import '../repositories/notification_repository.dart';
 import '../repositories/address_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/chat_repository.dart';
-import '../repositories/coupon_repository.dart';
 import '../repositories/tracking_repository.dart';
 import '../repositories/loyalty_repository.dart';
 import '../repositories/wallet_repository.dart';
@@ -21,7 +20,6 @@ import '../supabase/repositories/supabase_notification_repository.dart';
 import '../supabase/repositories/supabase_address_repository.dart';
 import '../mock/repositories/mock_auth_repository.dart';
 import '../mock/repositories/mock_chat_repository.dart';
-import '../mock/repositories/mock_coupon_repository.dart';
 import '../mock/repositories/mock_tracking_repository.dart';
 import '../mock/repositories/mock_loyalty_repository.dart';
 
@@ -68,10 +66,6 @@ final adsRepositoryProvider = Provider<AdsRepository>(
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => MockChatRepository(),
-);
-
-final couponRepositoryProvider = Provider<CouponRepository>(
-  (ref) => MockCouponRepository(),
 );
 
 final trackingRepositoryProvider = Provider<TrackingRepository>(
