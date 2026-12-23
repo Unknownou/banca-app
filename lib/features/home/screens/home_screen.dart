@@ -418,6 +418,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ],
 
+              const SliverToBoxAdapter(child: SponsoredPopup()),
               const SliverToBoxAdapter(child: SponsoredBanner()),
 
               // === Produtos Recomendados ===
