@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -25,7 +26,11 @@ class SellerStatsScreen extends ConsumerWidget {
           children: [
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: TrText('Erro: $e')),
+              error: (e, _) => ErrorState(
+                compact: true,
+                error: e,
+                onRetry: () => ref.invalidate(sellerOrdersProvider),
+              ),
               data: (orders) {
                 final totalRevenue = orders.fold<double>(
                   0,
@@ -182,7 +187,11 @@ class SellerStatsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: TrText('Erro: $e')),
+              error: (e, _) => ErrorState(
+                compact: true,
+                error: e,
+                onRetry: () => ref.invalidate(sellerOrdersProvider),
+              ),
               data: (orders) {
                 final sellerId = ref.watch(authProvider).user?.id;
                 final byProduct =

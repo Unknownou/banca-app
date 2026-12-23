@@ -1,6 +1,7 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -26,7 +27,10 @@ class SellerProductsScreen extends ConsumerWidget {
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: TrText('Erro: $e')),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(mySellerProductsProvider),
+        ),
         data: (products) {
           if (products.isEmpty) {
             return EmptyState(
