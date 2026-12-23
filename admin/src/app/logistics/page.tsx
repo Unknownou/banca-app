@@ -7,7 +7,8 @@ import { useLive } from "@/lib/useLive";
 
 type Courier = {
   profile_id: string; kind: string; display_name: string; vehicle: string; max_kg: number; max_items: number;
-  province: string; id_photo: string; selfie: string; vehicle_photo: string; status: string; rejection_reason: string | null; created_at: string;
+  province: string; id_photo: string; selfie: string; vehicle_photo: string; license_photo: string | null; rider_vehicle_photo: string | null;
+  company_photo: string | null; license_number: string | null; plate: string | null; status: string; rejection_reason: string | null; created_at: string;
 };
 type Delivery = {
   id: string; status: string; total_kg: number; items: number; province: string | null; pay: number; eta: string | null;
@@ -20,7 +21,11 @@ const STATUS: Record<string, string> = {
   searching: "À procura de estafeta", accepted: "Aceite", picked_up: "Recolhida", in_transit: "Em trânsito",
   delivered: "Entregue", cancelled: "Cancelada",
 };
-const DOCS = [["id_photo", "BI"], ["selfie", "Rosto"], ["vehicle_photo", "Veículo"]] as const;
+const DOCS = [["id_photo", "BI"], ["selfie", "Rosto"], ["vehicle_photo", "Veículo"], ["rider_vehicle_photo", "Veículo com o entregador"], ["license_photo", "Carta"], ["company_photo", "Empresa"]] as const;
+type Claim = {
+  purchase_id: string; photo: string | null; claimed_at: string | null; release_at: string | null; disputed_at: string | null; dispute_reason: string | null;
+  total: number; fulfilment: string; buyer_name: string; buyer_phone: string; store_name: string | null;
+};
 const input = "px-3 py-2 rounded-lg border border-gray-300 text-sm";
 
 export default function LogisticsPage() {
@@ -28,8 +33,11 @@ export default function LogisticsPage() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [message, setMessage] = useState("");
+  const [claims, setClaims] = useState<Claim[]>([]);
 
   async function loadLists() {
+    const cl = await supabase.rpc("admin_claims");
+    setClaims(cl.data ?? []);
     const [c, d] = await Promise.all([
       supabase.from("courier").select("*").order("created_at", { ascending: false }),
       supabase.rpc("admin_deliveries"),
@@ -70,6 +78,13 @@ export default function LogisticsPage() {
     if (tab) tab.location.href = data.signedUrl;
   }
 
+  async function resolve(c: Claim, release: boolean) {
+    if (!confirm(release ? "Libertar o pagamento à loja e ao estafeta?" : `Devolver ${Number(c.total).toFixed(2)} MT ao cliente?`)) return;
+    const { error } = await supabase.rpc("resolve_claim", { p_purchase: c.purchase_id, p_release: release });
+    setMessage(error ? error.message : "Decisão registada.");
+    loadLists();
+  }
+
   async function saveSettings() {
     if (!settings) return;
     const { error } = await supabase.rpc("set_logistics_settings", {
@@ -93,16 +108,35 @@ export default function LogisticsPage() {
         <h1 className="text-2xl font-bold">Logística</h1>
         {message && <p className="rounded-lg bg-blue-50 text-blue-900 p-3 text-sm">{message}</p>}
 
+        {claims.length > 0 && (
+          <section className="bg-white rounded-xl border border-amber-300 p-5 space-y-3">
+            <h2 className="font-semibold">Entregas sem código e contestações</h2>
+            <p className="text-sm text-gray-500">Só os Super Admins decidem. Uma prova de estafeta sem contestação é libertada sozinha na data indicada.</p>
+            {claims.map((c) => (
+              <div key={c.purchase_id} className="border border-gray-200 rounded-lg p-3 space-y-1 text-sm">
+                <p><b>{Number(c.total).toFixed(2)} MT</b> · {c.store_name} → {c.buyer_name} ({c.buyer_phone}) · {c.fulfilment === "pickup" ? "Recolha" : "Entrega"}</p>
+                {c.disputed_at && <p className="text-red-700">Contestada: {c.dispute_reason}</p>}
+                {c.release_at && !c.disputed_at && <p className="text-gray-500">Liberta sozinha em {new Date(c.release_at).toLocaleString("pt-PT")}</p>}
+                <div className="flex flex-wrap gap-2">
+                  {c.photo && <button onClick={() => openDocument(c.photo!)} className="underline text-blue-700">Ver prova</button>}
+                  <button onClick={() => resolve(c, true)} className="px-3 py-1 rounded-lg bg-green-700 text-white">Libertar pagamento</button>
+                  <button onClick={() => resolve(c, false)} className="px-3 py-1 rounded-lg border border-gray-300">Reembolsar cliente</button>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
         <section className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
           <h2 className="font-semibold">Estafetas e empresas</h2>
           {couriers.length === 0 && <p className="text-sm text-gray-500">Ainda não há pedidos.</p>}
           {couriers.map((c) => (
             <div key={c.profile_id} className="border border-gray-200 rounded-lg p-3 space-y-2">
               <p className="text-sm"><b>{c.display_name}</b> · {c.kind} · {STATUS[c.status]}</p>
-              <p className="text-xs text-gray-500">{c.vehicle} · até {c.max_kg} kg e {c.max_items} artigos · {c.province}{c.rejection_reason ? ` · ${c.rejection_reason}` : ""}</p>
+              <p className="text-xs text-gray-500">{c.vehicle} · até {c.max_kg} kg e {c.max_items} artigos · {c.province}{c.plate ? ` · matrícula ${c.plate}` : ""}{c.license_number ? ` · carta ${c.license_number}` : ""}{c.rejection_reason ? ` · ${c.rejection_reason}` : ""}</p>
               <div className="flex flex-wrap gap-2 text-sm">
-                {DOCS.map(([key, label]) => (
-                  <button key={key} onClick={() => openDocument(c[key])} className="underline text-blue-700">{label}</button>
+                {DOCS.filter(([key]) => c[key]).map(([key, label]) => (
+                  <button key={key} onClick={() => openDocument(c[key]!)} className="underline text-blue-700">{label}</button>
                 ))}
                 {c.status !== "approved" && <button onClick={() => review(c, "approved")} className="px-3 py-1 rounded-lg bg-green-700 text-white">Aprovar</button>}
                 {c.status === "pending" && <button onClick={() => review(c, "rejected")} className="px-3 py-1 rounded-lg border border-gray-300">Recusar</button>}
