@@ -3,53 +3,55 @@ import 'package:flutter/material.dart';
 import '../../core/models/category.dart';
 import '../../core/theme/app_colors.dart';
 
+/// As categorias da plataforma.
+///
+/// Os `id` são os valores que a coluna `product.category` aceita. A tabela tem
+/// uma restrição CHECK fechada — 'moda', 'eletronicos', 'casa', 'beleza',
+/// 'outros' — por isso qualquer outro id faz a publicação de um produto falhar
+/// na base de dados.
+///
+/// Havia aqui oito categorias com ids '1' a '8', incluindo Desporto,
+/// Alimentação e Livros. Mostrá-las era prometer ao vendedor uma gaveta onde
+/// ele não consegue pôr nada. Quando a plataforma quiser mais, acrescentam-se
+/// aqui e na restrição, pela mesma ordem.
 final List<Category> mockCategories = [
   const Category(
-    id: '1',
+    id: 'moda',
     name: 'Moda',
     icon: Icons.checkroom,
     color: AppColors.catFashion,
   ),
   const Category(
-    id: '2',
+    id: 'eletronicos',
     name: 'Eletrónicos',
     icon: Icons.devices,
     color: AppColors.catElectronics,
   ),
   const Category(
-    id: '3',
+    id: 'casa',
     name: 'Casa',
     icon: Icons.home_outlined,
     color: AppColors.catHome,
   ),
   const Category(
-    id: '4',
+    id: 'beleza',
     name: 'Beleza',
     icon: Icons.spa,
     color: AppColors.catBeauty,
   ),
   const Category(
-    id: '5',
-    name: 'Desporto',
-    icon: Icons.sports_soccer,
-    color: AppColors.catSports,
-  ),
-  const Category(
-    id: '6',
-    name: 'Alimentação',
-    icon: Icons.restaurant,
-    color: AppColors.catFood,
-  ),
-  const Category(
-    id: '7',
-    name: 'Livros',
-    icon: Icons.menu_book,
-    color: AppColors.catBooks,
-  ),
-  const Category(
-    id: '8',
-    name: 'Mais',
+    id: 'outros',
+    name: 'Outros',
     icon: Icons.more_horiz,
     color: AppColors.catMore,
   ),
 ];
+
+/// Os valores que a base de dados aceita, para validar antes de escrever.
+const Set<String> categoriasValidas = {
+  'moda',
+  'eletronicos',
+  'casa',
+  'beleza',
+  'outros',
+};

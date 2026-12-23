@@ -1,4 +1,5 @@
 import '../../../core/models/product.dart';
+import '../../mock/mock_categories.dart';
 
 /// Traduz entre a tabela `product` real e o modelo `Product` da aplicação.
 ///
@@ -44,6 +45,40 @@ class ProductMapper {
       createdAt: DateTime.parse(row['created_at'] as String),
       isActive: (row['active'] as bool?) ?? true,
     );
+  }
+
+  /// Confere o produto contra as restrições que a tabela impõe.
+  ///
+  /// A tabela `product` tem sete CHECK. Sem isto, um nome com uma letra ou um
+  /// preço a zero chegavam à base de dados e voltavam como um erro do Postgres
+  /// em inglês, que o vendedor não percebe. Devolve a mensagem do primeiro
+  /// problema, ou nulo se estiver tudo bem.
+  static String? validate(Product p) {
+    final nome = p.name.trim();
+    if (nome.length < 2 || nome.length > 120) {
+      return 'O nome do produto tem de ter entre 2 e 120 caracteres.';
+    }
+    if (p.description.length > 2000) {
+      return 'A descrição não pode passar dos 2000 caracteres.';
+    }
+    if (p.price < 1 || p.price > 1000000) {
+      return 'O preço tem de estar entre 1 MT e 1 000 000 MT.';
+    }
+    final antigo = p.originalPrice;
+    if (antigo != null && (antigo <= p.price || antigo > 1000000)) {
+      return 'O preço antigo tem de ser maior do que o preço actual '
+          'e não pode passar de 1 000 000 MT.';
+    }
+    if (p.stock < 0 || p.stock > 100000) {
+      return 'A quantidade em stock tem de estar entre 0 e 100 000.';
+    }
+    if (p.imageUrls.length > 8) {
+      return 'Um produto pode ter no máximo 8 fotografias.';
+    }
+    if (!categoriasValidas.contains(p.categoryId)) {
+      return 'Categoria inválida. Escolha uma das categorias disponíveis.';
+    }
+    return null;
   }
 
   /// As colunas que a tabela aceita. O que o modelo tem a mais fica de fora, em

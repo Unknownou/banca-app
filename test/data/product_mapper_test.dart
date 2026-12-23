@@ -1,4 +1,5 @@
 import 'package:banca_app/core/models/product.dart';
+import 'package:banca_app/data/mock/mock_categories.dart';
 import 'package:banca_app/data/supabase/mappers/product_mapper.dart';
 import 'package:banca_app/data/supabase/repositories/supabase_product_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +25,7 @@ Map<String, dynamic> linha({
     'active': true,
     'category': 'moda',
     'created_at': '2026-12-01T10:00:00Z',
-    if (loja != null) 'seller_profile': loja,
+    'seller_profile': ?loja,
   };
 }
 
@@ -151,6 +152,112 @@ void main() {
         SupabaseProductRepository.sanitizeSearchTerm('  capulana azul '),
         'capulana azul',
       );
+    });
+  });
+
+  group('ProductMapper.validate', () {
+    Product com({
+      String name = 'Capulana',
+      String description = 'Tecido',
+      double price = 250,
+      double? originalPrice,
+      int stock = 7,
+      List<String> imageUrls = const ['a'],
+      String categoryId = 'moda',
+    }) {
+      return Product(
+        id: 'p1',
+        name: name,
+        description: description,
+        price: price,
+        originalPrice: originalPrice,
+        imageUrls: imageUrls,
+        categoryId: categoryId,
+        sellerId: 's1',
+        sellerName: 'Banca',
+        stock: stock,
+        createdAt: DateTime.utc(2026),
+      );
+    }
+
+    test('um produto bom passa', () {
+      expect(ProductMapper.validate(com()), isNull);
+    });
+
+    test('nome curto ou comprido demais', () {
+      expect(ProductMapper.validate(com(name: 'A')), contains('2 e 120'));
+      expect(ProductMapper.validate(com(name: ' A ')), contains('2 e 120'));
+      expect(ProductMapper.validate(com(name: 'x' * 121)), contains('2 e 120'));
+    });
+
+    test('preço fora do que a tabela aceita', () {
+      // A restrição é price >= 1: um produto grátis é recusado.
+      expect(ProductMapper.validate(com(price: 0)), contains('preço'));
+      expect(ProductMapper.validate(com(price: 1000001)), contains('preço'));
+      expect(ProductMapper.validate(com(price: 1)), isNull);
+    });
+
+    test('preço antigo tem de ser maior do que o actual', () {
+      expect(
+        ProductMapper.validate(com(price: 250, originalPrice: 200)),
+        contains('preço antigo'),
+      );
+      expect(
+        ProductMapper.validate(com(price: 250, originalPrice: 250)),
+        contains('preço antigo'),
+      );
+      expect(
+        ProductMapper.validate(com(price: 250, originalPrice: 400)),
+        isNull,
+      );
+    });
+
+    test('stock, descrição e número de fotografias', () {
+      expect(ProductMapper.validate(com(stock: -1)), contains('stock'));
+      expect(ProductMapper.validate(com(stock: 100001)), contains('stock'));
+      expect(
+        ProductMapper.validate(com(description: 'x' * 2001)),
+        contains('descrição'),
+      );
+      expect(
+        ProductMapper.validate(com(imageUrls: List.filled(9, 'a'))),
+        contains('8 fotografias'),
+      );
+    });
+
+    test('categoria que a base de dados não aceita', () {
+      // Era este o problema: os ecrãs mandavam '1', e a restrição CHECK da
+      // tabela só aceita os nomes.
+      expect(
+        ProductMapper.validate(com(categoryId: '1')),
+        contains('Categoria'),
+      );
+      expect(
+        ProductMapper.validate(com(categoryId: 'desporto')),
+        contains('Categoria'),
+      );
+    });
+  });
+
+  group('categorias', () {
+    // Os valores da restrição CHECK de `product.category`, confirmados na base
+    // de dados. Este teste existe para que ninguém acrescente uma categoria na
+    // aplicação sem a acrescentar também na base de dados — que foi exactamente
+    // a divergência que partiu a publicação de produtos.
+    const naBaseDeDados = {'moda', 'eletronicos', 'casa', 'beleza', 'outros'};
+
+    test('as categorias mostradas são as que a base de dados aceita', () {
+      final mostradas = mockCategories.map((c) => c.id).toSet();
+      expect(mostradas, naBaseDeDados);
+    });
+
+    test('a lista de validação acompanha as categorias mostradas', () {
+      expect(categoriasValidas, naBaseDeDados);
+    });
+
+    test('nenhuma categoria repetida, senão o menu suspenso rebenta', () {
+      final ids = mockCategories.map((c) => c.id).toList();
+      expect(ids.toSet().length, ids.length);
     });
   });
 }

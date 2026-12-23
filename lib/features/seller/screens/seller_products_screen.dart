@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -64,14 +65,22 @@ class SellerProductsScreen extends ConsumerWidget {
                           width: 60,
                           height: 60,
                           color: AppColors.surfaceVariant,
-                          child: Image.network(
-                            product.imageUrls.first,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.image,
-                              color: AppColors.textHint,
-                            ),
-                          ),
+                          // Guarda contra produto sem fotos: na base de dados
+                          // `photos` pode vir vazio, e `.first` rebentava a
+                          // lista inteira com RangeError.
+                          child: product.imageUrls.isEmpty
+                              ? const Icon(
+                                  Icons.image,
+                                  color: AppColors.textHint,
+                                )
+                              : CachedNetworkImage(
+                                  imageUrl: product.imageUrls.first,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (_, __, ___) => const Icon(
+                                    Icons.image,
+                                    color: AppColors.textHint,
+                                  ),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),

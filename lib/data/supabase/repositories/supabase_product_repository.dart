@@ -76,19 +76,31 @@ class SupabaseProductRepository implements ProductRepository {
     }
     if (minPrice != null) builder = builder.gte('price', minPrice);
     if (maxPrice != null) builder = builder.lte('price', maxPrice);
-    // minRating fica por aplicar: não há avaliações na base de dados. Filtrar
-    // por uma nota que é sempre zero devolveria sempre nada.
 
+    // 'rating' cai no caso geral de propósito: ordenar por uma nota que é zero
+    // em todas as linhas não muda nada, e o mais recente é a ordem útil.
     final data = await switch (sortBy) {
       'price_asc' => builder.order('price', ascending: true).limit(pageSize),
       'price_desc' => builder.order('price', ascending: false).limit(pageSize),
       _ => builder.order('created_at', ascending: false).limit(pageSize),
     };
-    return _mapList(data);
+    var produtos = _mapList(data);
+
+    // As avaliações ainda não existem na base de dados, por isso toda a gente
+    // tem nota zero. Aplicar o filtro mesmo assim é o comportamento honesto:
+    // quem pede "4 estrelas ou mais" recebe uma lista vazia, em vez de receber
+    // tudo e julgar que aqueles produtos têm 4 estrelas. O filtro deixa de
+    // mentir sozinho quando as avaliações forem reais.
+    if (minRating != null && minRating > 0) {
+      produtos = produtos.where((p) => p.rating >= minRating).toList();
+    }
+
+    return produtos;
   }
 
   @override
   Future<Product> add(Product product) async {
+    _conferir(product);
     final data = await _client
         .from('product')
         .insert(ProductMapper.toRow(product))
@@ -99,6 +111,7 @@ class SupabaseProductRepository implements ProductRepository {
 
   @override
   Future<Product> update(Product product) async {
+    _conferir(product);
     final row = ProductMapper.toRow(product)
       ..remove('seller_id')
       ..['updated_at'] = DateTime.now().toUtc().toIso8601String();
@@ -116,13 +129,27 @@ class SupabaseProductRepository implements ProductRepository {
   Future<void> delete(String id) async {
     // Apagamento suave, como no repositório simulado. Um produto que já consta
     // de encomendas passadas não pode desaparecer da base de dados.
-    await _client
+    //
+    // O `select` não é decoração: sem ele, um id que não existe ou uma linha
+    // barrada pelo RLS devolvem zero linhas sem erro nenhum, e a aplicação
+    // anunciava "produto removido" sobre um produto que continua activo.
+    final afectadas = await _client
         .from('product')
         .update({
           'active': false,
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
+
+    if ((afectadas as List).isEmpty) {
+      throw StateError('Não foi possível remover o produto.');
+    }
+  }
+
+  void _conferir(Product product) {
+    final problema = ProductMapper.validate(product);
+    if (problema != null) throw StateError(problema);
   }
 
   /// Tira do texto procurado os caracteres que partiriam o pedido.

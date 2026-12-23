@@ -27,7 +27,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   final _priceController = TextEditingController();
   final _originalPriceController = TextEditingController();
   final _stockController = TextEditingController();
-  String _selectedCategoryId = '1';
+  String _selectedCategoryId = 'moda';
   bool _isLoading = false;
   bool _initialized = false;
 
