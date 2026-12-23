@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../core/providers/store_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
@@ -19,9 +20,14 @@ class SellerDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).user;
     final productsAsync = ref.watch(mySellerProductsProvider);
     final ordersAsync = ref.watch(sellerOrdersProvider);
+    final storesAsync = ref.watch(storesProvider);
+    final store = storesAsync.valueOrNull
+        ?.where((item) => item.id == user?.id)
+        .firstOrNull;
     final storeName =
+        store?.name ??
         productsAsync.valueOrNull?.firstOrNull?.sellerName ??
-        'Loja do ${user?.name.split(' ').first ?? 'Vendedor'}';
+        'A Minha Loja';
 
     return Scaffold(
       appBar: AppBar(
@@ -72,17 +78,21 @@ class SellerDashboardScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
-                                  Icons.verified,
+                                  store?.verified == true
+                                      ? Icons.verified
+                                      : Icons.hourglass_top_rounded,
                                   size: 14,
                                   color: Colors.white70,
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 TrText(
-                                  'Vendedor Verificado',
-                                  style: TextStyle(
+                                  store?.verified == true
+                                      ? 'Loja verificada'
+                                      : 'Verificação pendente',
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.white70,
                                   ),
