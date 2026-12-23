@@ -21,10 +21,8 @@ export function MarketingClient() {
           <div><label className="mb-1 block text-sm font-medium">Posição</label><select name="placement" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"><option value="home_banner">Home</option><option value="category">Categoria</option><option value="checkout">Checkout</option><option value="popup">Popup</option></select></div>
           <div><label className="mb-1 block text-sm font-medium">Prioridade</label><input name="priority" type="number" defaultValue="0" min="-1000" max="1000" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div><label className="mb-1 block text-sm font-medium">Público-alvo</label><select name="target_type" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"><option value="all">Todos os compradores</option><option value="category">Categoria</option><option value="product">Produto</option><option value="seller">Vendedor</option></select></div>
-          <div><label className="mb-1 block text-sm font-medium">ID do público (se aplicável)</label><input name="target_value" placeholder="ID da categoria/produto/vendedor" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
-        </div>
+        <input type="hidden" name="target_type" value="all"/>
+        <p className="text-xs text-banca-hint">Esta campanha será apresentada a todos os compradores. A segmentação por categoria, produto ou vendedor será activada nas respectivas áreas da aplicação.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className="mb-1 block text-sm font-medium">Início</label><input name="starts_at" type="datetime-local" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
           <div><label className="mb-1 block text-sm font-medium">Fim (opcional)</label><input name="ends_at" type="datetime-local" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
