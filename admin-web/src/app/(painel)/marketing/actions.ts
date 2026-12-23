@@ -71,6 +71,33 @@ export async function publishCampaign(input: {
   revalidatePath('/marketing');
 }
 
+export async function updateCampaign(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get('id') ?? '').trim();
+  const title = String(form.get('title') ?? '').trim();
+  const link = String(form.get('link_url') ?? '').trim();
+  const placement = String(form.get('placement') ?? '').trim();
+  const priority = Number(form.get('priority') ?? 0);
+  const startsAt = String(form.get('starts_at') ?? '').trim();
+  const endsAt = String(form.get('ends_at') ?? '').trim();
+  if (!id || title.length < 3 || title.length > 120 || !validPlacement(placement)) throw new Error('Dados da campanha inválidos.');
+  if (link) {
+    let url: URL;
+    try { url = new URL(link); } catch { throw new Error('O link de destino não é válido.'); }
+    if (!['http:','https:'].includes(url.protocol)) throw new Error('O link deve começar por http:// ou https://.');
+  }
+  const start = startsAt ? new Date(startsAt) : null;
+  const end = endsAt ? new Date(endsAt) : null;
+  if ((start && Number.isNaN(start.getTime())) || (end && (Number.isNaN(end.getTime()) || (start && end <= start)))) throw new Error('O período da campanha é inválido.');
+  const { error } = await supabaseAdmin().from('ad_campaigns').update({
+    title, link_url:link || null, placement,
+    priority:Number.isFinite(priority)?Math.max(-1000,Math.min(1000,Math.trunc(priority))):0,
+    starts_at:start?.toISOString() ?? null, ends_at:end?.toISOString() ?? null,
+  }).eq('id',id);
+  if (error) throw new Error('Falha ao editar campanha: '+error.message);
+  revalidatePath('/marketing');
+}
+
 export async function setCampaignStatus(form: FormData) {
   await requireAdmin();
   const id = String(form.get('id') ?? '').trim();
