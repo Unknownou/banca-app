@@ -111,9 +111,14 @@ class SellerDashboardScreen extends ConsumerWidget {
                     ),
                     error: (_, __) => const SizedBox.shrink(),
                     data: (orders) {
-                      final totalRevenue = orders.fold<double>(
+                      final settledOrders = orders.where((order) =>
+                          order.status == OrderStatus.confirmed ||
+                          order.status == OrderStatus.preparing ||
+                          order.status == OrderStatus.inTransit ||
+                          order.status == OrderStatus.delivered);
+                      final totalRevenue = settledOrders.fold<double>(
                         0,
-                        (sum, o) => sum + o.totalAmount,
+                        (sum, order) => sum + order.totalAmount,
                       );
                       final pendingOrders = orders
                           .where(
