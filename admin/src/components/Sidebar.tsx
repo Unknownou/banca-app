@@ -13,6 +13,7 @@ import {
   Star,
   Megaphone,
   BadgeDollarSign,
+  Ticket,
   ShieldAlert,
   Headphones,
   UserCog,
@@ -53,6 +54,7 @@ const navSections = [
     items: [
       { href: "/marketing", label: "Marketing", icon: Megaphone },
       { href: "/ads", label: "Publicidade", icon: BadgeDollarSign },
+      { href: "/coupons", label: "Cupões", icon: Ticket },
       { href: "/security", label: "Segurança", icon: ShieldAlert },
       { href: "/admins", label: "Administradores", icon: UserCog },
       { href: "/audit", label: "Auditoria", icon: ClipboardList },
