@@ -5,11 +5,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 import { createAdminCoupon, createCampaignUpload, discardCampaignUpload, publishCampaign } from './actions';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
-
 export function MarketingClient() {
   const router = useRouter();
   const [tab,setTab] = useState<'banners'|'coupons'>('banners');
@@ -31,6 +26,7 @@ export function MarketingClient() {
       if (!(file instanceof File) || file.size === 0) throw new Error('Seleccione uma imagem ou vídeo.');
       const upload = await createCampaignUpload({fileName:file.name,fileType:file.type,fileSize:file.size});
       uploadedPath = upload.path;
+      const supabase = createClient(upload.supabaseUrl, upload.anonKey);
       const { error: uploadError } = await supabase.storage
         .from('marketing-assets')
         .uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
