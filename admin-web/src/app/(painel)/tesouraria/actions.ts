@@ -32,7 +32,7 @@ export async function requestCommissionWithdrawal(formData: FormData) {
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
     throw new Error('Introduza um valor válido em MT.');
   }
-  return treasuryAction({
+  await treasuryAction({
     action: 'request',
     amount_cents: Math.round(amount * 100),
     idempotency_key: randomUUID(),
@@ -40,9 +40,9 @@ export async function requestCommissionWithdrawal(formData: FormData) {
 }
 
 export async function issueCommissionOtp(withdrawalId: string) {
-  return treasuryAction({ action: 'issue_otp', withdrawal_id: withdrawalId });
+  await treasuryAction({ action: 'issue_otp', withdrawal_id: withdrawalId });
 }
 
 export async function approveCommissionWithdrawal(withdrawalId: string, otp: string) {
-  return treasuryAction({ action: 'approve', withdrawal_id: withdrawalId, otp });
+  await treasuryAction({ action: 'approve', withdrawal_id: withdrawalId, otp });
 }
