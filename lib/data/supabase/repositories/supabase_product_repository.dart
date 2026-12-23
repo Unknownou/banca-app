@@ -80,7 +80,15 @@ class SupabaseProductRepository implements ProductRepository {
     if (termo != null) {
       // Procura no nome e na descrição, como fazia o repositório simulado. O
       // nome da loja ainda não entra: exige filtrar pela tabela ligada.
-      builder = builder.or('name.ilike.%$termo%,description.ilike.%$termo%');
+      //
+      // O valor vai entre aspas. Medido contra a API: sem elas, um termo como
+      // `a,secret_col.gte.0` era lido como estrutura do filtro e devolvia
+      // "column does not exist", o que permitia enumerar as colunas da tabela
+      // pela caixa de pesquisa. Limpar o texto e aspá-lo são defesas
+      // independentes; fica-se com as duas.
+      builder = builder.or(
+        'name.ilike."%$termo%",description.ilike."%$termo%"',
+      );
     }
     if (categoryId != null && categoryId.isNotEmpty) {
       builder = builder.eq('category', categoryId);
@@ -165,13 +173,21 @@ class SupabaseProductRepository implements ProductRepository {
 
   /// Tira do texto procurado os caracteres que partiriam o pedido.
   ///
+  /// `.` e `:` ficam de propósito: com o valor entre aspas no `or`, são texto,
+  /// e retirá-los estragava pesquisas legítimas como "3.5 kg". Já `"` e `\`
+  /// têm de sair: com eles dava para fechar as aspas e voltar a escrever o
+  /// filtro (verificado contra a API: dá erro de sintaxe, mas não se arrisca).
+  ///
   /// Dois perigos diferentes: `%` e `_` são caracteres especiais do `like`, e
   /// uma vírgula ou um parêntesis partem a sintaxe do `or` do PostgREST, que os
   /// usa para separar e agrupar condições. Procurar "100%" devolve o que tiver
   /// "100" — o utilizador vê resultados a mais, nunca um erro.
   static String? sanitizeSearchTerm(String? query) {
     if (query == null) return null;
-    final limpo = query.replaceAll(RegExp(r'[%_,()\\"*]'), ' ').trim();
+    final limpo = query
+        .replaceAll(RegExp(r'[%_,()\\"*]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     return limpo.isEmpty ? null : limpo;
   }
 

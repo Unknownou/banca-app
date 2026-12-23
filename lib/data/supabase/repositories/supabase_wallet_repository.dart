@@ -36,60 +36,42 @@ class SupabaseWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<WalletTransaction> deposit({
+  Future<DepositResult> deposit({
     required int amountCents,
     required String phone,
-    required String operator_,
   }) async {
-    final wallet = await getWallet();
-    final feeCents = (amountCents * 0.03).round();
-    final netCents = amountCents - feeCents;
+    final response = await _client.functions.invoke(
+      'paysuite-deposit',
+      body: {'amount_cents': amountCents, 'phone': phone},
+    );
 
-    final data = await _client
-        .from('wallet_transactions')
-        .insert({
-          'wallet_id': wallet.id,
-          'type': 'deposit',
-          'amount_cents': amountCents,
-          'fee_cents': feeCents,
-          'net_amount_cents': netCents,
-          'status': 'pending',
-          'phone': phone,
-          'operator': operator_,
-          'description': 'Depósito via $operator_',
-        })
-        .select()
-        .single();
-    return WalletTransaction.fromJson(data);
+    final data = response.data as Map<String, dynamic>?;
+    if (response.status != 200 || data == null || data['success'] != true) {
+      throw Exception(data?['error'] ?? 'Falha ao iniciar o depósito');
+    }
+    return DepositResult.fromJson(data);
   }
 
   @override
-  Future<WalletTransaction> withdraw({
+  Future<WithdrawResult> withdraw({
     required int amountCents,
     required String phone,
-    required String operator_,
+    String? holder,
   }) async {
-    final wallet = await getWallet();
-    if (wallet.balanceCents < amountCents) {
-      throw Exception('Saldo insuficiente');
-    }
+    final response = await _client.functions.invoke(
+      'paysuite-withdraw',
+      body: {
+        'amount_cents': amountCents,
+        'phone': phone,
+        if (holder != null && holder.isNotEmpty) 'holder': holder,
+      },
+    );
 
-    final data = await _client
-        .from('wallet_transactions')
-        .insert({
-          'wallet_id': wallet.id,
-          'type': 'withdrawal',
-          'amount_cents': amountCents,
-          'fee_cents': 0,
-          'net_amount_cents': amountCents,
-          'status': 'pending',
-          'phone': phone,
-          'operator': operator_,
-          'description': 'Levantamento via $operator_',
-        })
-        .select()
-        .single();
-    return WalletTransaction.fromJson(data);
+    final data = response.data as Map<String, dynamic>?;
+    if (response.status != 200 || data == null || data['success'] != true) {
+      throw Exception(data?['error'] ?? 'Falha ao solicitar o levantamento');
+    }
+    return WithdrawResult.fromJson(data);
   }
 
   @override

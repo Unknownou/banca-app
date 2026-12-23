@@ -147,6 +147,27 @@ void main() {
       expect(SupabaseProductRepository.sanitizeSearchTerm('%%%'), isNull);
     });
 
+    test('pontos e dois pontos ficam: com o valor aspado são só texto', () {
+      expect(SupabaseProductRepository.sanitizeSearchTerm('arroz 3.5kg'), 'arroz 3.5kg');
+      expect(SupabaseProductRepository.sanitizeSearchTerm('modelo: x'), 'modelo: x');
+    });
+
+    test('aspas e barra invertida saem: fecham o valor aspado', () {
+      expect(SupabaseProductRepository.sanitizeSearchTerm('a" ,b'), 'a b');
+      expect(SupabaseProductRepository.sanitizeSearchTerm(r'a\b'), 'a b');
+    });
+
+    test('espaços repetidos que a limpeza deixa são juntados', () {
+      expect(SupabaseProductRepository.sanitizeSearchTerm('a,,,b'), 'a b');
+    });
+
+    test('o ataque medido contra a API fica sem estrutura de filtro', () {
+      // `a,secret_col.gte.0` era lido como uma segunda condição e devolvia
+      // "column does not exist", o que permitia enumerar colunas.
+      final limpo = SupabaseProductRepository.sanitizeSearchTerm('a,secret_col.gte.0');
+      expect(limpo, isNot(contains(',')));
+    });
+
     test('uma pesquisa normal passa intacta', () {
       expect(
         SupabaseProductRepository.sanitizeSearchTerm('  capulana azul '),

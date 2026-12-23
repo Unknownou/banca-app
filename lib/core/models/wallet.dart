@@ -128,6 +128,70 @@ class WalletTransaction {
   };
 }
 
+/// Outcome of a Paysuite deposit request. The wallet is only credited once
+/// Paysuite confirms the payment through the webhook, so [netAmountCents]
+/// is what will arrive, not what has arrived.
+class DepositResult {
+  final String transactionId;
+  final String reference;
+  final String? checkoutUrl;
+  final int amountCents;
+  final int feeCents;
+  final int netAmountCents;
+  final String method;
+  final String message;
+
+  const DepositResult({
+    required this.transactionId,
+    required this.reference,
+    this.checkoutUrl,
+    required this.amountCents,
+    required this.feeCents,
+    required this.netAmountCents,
+    required this.method,
+    required this.message,
+  });
+
+  factory DepositResult.fromJson(Map<String, dynamic> json) {
+    return DepositResult(
+      transactionId: json['transaction_id'] as String,
+      reference: json['reference'] as String? ?? '',
+      checkoutUrl: json['checkout_url'] as String?,
+      amountCents: json['amount_cents'] as int? ?? 0,
+      feeCents: json['fee_cents'] as int? ?? 0,
+      netAmountCents: json['net_amount_cents'] as int? ?? 0,
+      method: json['method'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+    );
+  }
+}
+
+class WithdrawResult {
+  final String transactionId;
+  final String reference;
+  final int amountCents;
+  final String method;
+  final String message;
+
+  const WithdrawResult({
+    required this.transactionId,
+    required this.reference,
+    required this.amountCents,
+    required this.method,
+    required this.message,
+  });
+
+  factory WithdrawResult.fromJson(Map<String, dynamic> json) {
+    return WithdrawResult(
+      transactionId: json['transaction_id'] as String,
+      reference: json['reference'] as String? ?? '',
+      amountCents: json['amount_cents'] as int? ?? 0,
+      method: json['method'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+    );
+  }
+}
+
 class Escrow {
   final String id;
   final String orderId;

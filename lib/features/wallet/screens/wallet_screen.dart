@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/meticais.dart';
+import '../../../core/models/wallet.dart';
+import '../../../core/providers/wallet_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../data/di/repositories_module.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
@@ -17,36 +21,56 @@ class WalletScreen extends ConsumerStatefulWidget {
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   @override
   Widget build(BuildContext context) {
+    final walletAsync = ref.watch(walletProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Minha Carteira'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Actualizar',
+            onPressed: () {
+              ref.invalidate(walletProvider);
+              ref.invalidate(walletTransactionsProvider);
+            },
+          ),
+        ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildBalanceCard(),
-            const SizedBox(height: 20),
-            _buildActionButtons(),
-            const SizedBox(height: 28),
-            Text(
-              'Historico de Transaccoes',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(walletProvider);
+          ref.invalidate(walletTransactionsProvider);
+          await ref.read(walletProvider.future);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildBalanceCard(walletAsync),
+              const SizedBox(height: 20),
+              _buildActionButtons(walletAsync.hasValue),
+              const SizedBox(height: 28),
+              Text(
+                'Historico de Transaccoes',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildTransactionList(),
-          ],
+              const SizedBox(height: 16),
+              _buildTransactionList(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBalanceCard() {
+  Widget _buildBalanceCard(AsyncValue<Wallet> walletAsync) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -76,12 +100,36 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            Meticais(0).formatted,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 36,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+          walletAsync.when(
+            data: (wallet) => Text(
+              wallet.formattedBalance,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            loading: () => const SizedBox(
+              height: 44,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            error: (_, _) => Text(
+              Meticais(0).formatted,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -101,7 +149,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(bool enabled) {
     return Row(
       children: [
         Expanded(
@@ -109,7 +157,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             label: 'Depositar',
             icon: Icons.add_circle_outline,
             color: AppColors.success,
-            onTap: () => _showDepositSheet(),
+            onTap: enabled ? _showDepositSheet : null,
           ),
         ),
         const SizedBox(width: 12),
@@ -118,33 +166,76 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             label: 'Levantar',
             icon: Icons.arrow_circle_up_outlined,
             color: AppColors.primary,
-            onTap: () => _showWithdrawSheet(),
+            onTap: enabled ? _showWithdrawSheet : null,
           ),
         ),
       ],
     );
   }
 
-  void _showDepositSheet() {
-    showModalBottomSheet(
+  Future<void> _showDepositSheet() async {
+    final done = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _DepositSheet(),
+      builder: (_) => const _DepositSheet(),
     );
+    if (done == true && mounted) {
+      ref.invalidate(walletProvider);
+      ref.invalidate(walletTransactionsProvider);
+    }
   }
 
-  void _showWithdrawSheet() {
-    showModalBottomSheet(
+  Future<void> _showWithdrawSheet() async {
+    final done = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _WithdrawSheet(),
+      builder: (_) => const _WithdrawSheet(),
     );
+    if (done == true && mounted) {
+      ref.invalidate(walletProvider);
+      ref.invalidate(walletTransactionsProvider);
+    }
   }
 
   Widget _buildTransactionList() {
+    final txAsync = ref.watch(walletTransactionsProvider);
+
+    return txAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => _emptyBox(
+        icon: Icons.error_outline,
+        title: 'Nao foi possivel carregar',
+        subtitle: e.toString().replaceFirst('Exception: ', ''),
+      ),
+      data: (transactions) {
+        if (transactions.isEmpty) {
+          return _emptyBox(
+            icon: Icons.receipt_long_outlined,
+            title: 'Sem transaccoes ainda',
+            subtitle: 'Faca um deposito para comecar',
+          );
+        }
+        return Column(
+          children: transactions
+              .map((tx) => _TransactionTile(transaction: tx))
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Widget _emptyBox({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.grey[50],
@@ -152,10 +243,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       ),
       child: Column(
         children: [
-          Icon(Icons.receipt_long_outlined, size: 48, color: Colors.grey[300]),
+          Icon(icon, size: 48, color: Colors.grey[300]),
           const SizedBox(height: 12),
           Text(
-            'Sem transaccoes ainda',
+            title,
             style: GoogleFonts.inter(
               fontSize: 15,
               color: AppColors.textSecondary,
@@ -163,10 +254,112 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Faca um deposito para comecar',
+            subtitle,
+            textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: 13,
               color: AppColors.textHint,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TransactionTile extends StatelessWidget {
+  final WalletTransaction transaction;
+
+  const _TransactionTile({required this.transaction});
+
+  bool get _isCredit =>
+      transaction.type == TransactionType.deposit ||
+      transaction.type == TransactionType.sale ||
+      transaction.type == TransactionType.refund ||
+      transaction.type == TransactionType.escrowRelease;
+
+  @override
+  Widget build(BuildContext context) {
+    final (statusLabel, statusColor) = switch (transaction.status) {
+      TransactionStatus.completed => ('Concluido', AppColors.success),
+      TransactionStatus.pending => ('Pendente', Colors.orange),
+      TransactionStatus.failed => ('Falhou', Colors.red),
+      TransactionStatus.refunded => ('Devolvido', AppColors.textSecondary),
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: (_isCredit ? AppColors.success : AppColors.primary)
+                  .withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              _isCredit ? Icons.arrow_downward : Icons.arrow_upward,
+              size: 18,
+              color: _isCredit ? AppColors.success : AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  transaction.description,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Text(
+                      '${transaction.createdAt.day}/${transaction.createdAt.month}/${transaction.createdAt.year}',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppColors.textHint,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${_isCredit ? '+' : '-'}${transaction.formattedAmount}',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: _isCredit ? AppColors.success : AppColors.textPrimary,
             ),
           ),
         ],
@@ -179,7 +372,7 @@ class _ActionButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ActionButton({
     required this.label,
@@ -190,6 +383,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final disabled = onTap == null;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -198,19 +392,19 @@ class _ActionButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
+            color: color.withValues(alpha: disabled ? 0.04 : 0.08),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: color.withValues(alpha: 0.2)),
           ),
           child: Column(
             children: [
-              Icon(icon, color: color, size: 32),
+              Icon(icon, color: disabled ? Colors.grey : color, size: 32),
               const SizedBox(height: 8),
               Text(
                 label,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: color,
+                  color: disabled ? Colors.grey : color,
                   fontSize: 14,
                 ),
               ),
@@ -222,17 +416,19 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-class _DepositSheet extends StatefulWidget {
+class _DepositSheet extends ConsumerStatefulWidget {
   const _DepositSheet();
 
   @override
-  State<_DepositSheet> createState() => _DepositSheetState();
+  ConsumerState<_DepositSheet> createState() => _DepositSheetState();
 }
 
-class _DepositSheetState extends State<_DepositSheet> {
+class _DepositSheetState extends ConsumerState<_DepositSheet> {
   final _amountController = TextEditingController();
   final _phoneController = TextEditingController();
   OperatorInfo? _detectedOperator;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void initState() {
@@ -253,6 +449,47 @@ class _DepositSheetState extends State<_DepositSheet> {
     _amountController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit(double amount) async {
+    final phone = _phoneController.text.trim();
+    if (!OperatorDetector.isValidMzPhone(phone)) {
+      setState(() => _error = 'Numero de telefone invalido');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      final result = await ref.read(walletRepositoryProvider).deposit(
+            amountCents: (amount * 100).round(),
+            phone: phone,
+          );
+
+      if (!mounted) return;
+
+      // Card payments finish on Paysuite's hosted checkout page.
+      final url = result.checkoutUrl;
+      if (url != null && url.isNotEmpty) {
+        final uri = Uri.tryParse(url);
+        if (uri != null) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      }
+
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+      AppSnackbar.success(context, result.message);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _submitting = false;
+      });
+    }
   }
 
   @override
@@ -297,6 +534,7 @@ class _DepositSheetState extends State<_DepositSheet> {
           TextField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
+            enabled: !_submitting,
             decoration: InputDecoration(
               hintText: 'Numero de telefone',
               prefixIcon: const Icon(Icons.phone_outlined),
@@ -320,6 +558,7 @@ class _DepositSheetState extends State<_DepositSheet> {
           TextField(
             controller: _amountController,
             keyboardType: TextInputType.number,
+            enabled: !_submitting,
             decoration: const InputDecoration(
               hintText: 'Valor (minimo 100 MT)',
               prefixIcon: Icon(Icons.payments_outlined),
@@ -353,18 +592,29 @@ class _DepositSheetState extends State<_DepositSheet> {
             ),
             const SizedBox(height: 16),
           ],
+          if (_error != null) ...[
+            _ErrorBanner(message: _error!),
+            const SizedBox(height: 16),
+          ],
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: amount >= 100
-                  ? () {
-                      AppSnackbar.info(context,
-                          'Checkout Paysuite sera integrado em producao');
-                      Navigator.of(context).pop();
-                    }
-                  : null,
-              child: const Text('Depositar'),
+              onPressed:
+                  amount >= 100 && !_submitting ? () => _submit(amount) : null,
+              child: _submitting
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Depositar'),
             ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Recebera um pedido de confirmacao no seu telemovel.',
+            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textHint),
           ),
         ],
       ),
@@ -372,17 +622,19 @@ class _DepositSheetState extends State<_DepositSheet> {
   }
 }
 
-class _WithdrawSheet extends StatefulWidget {
+class _WithdrawSheet extends ConsumerStatefulWidget {
   const _WithdrawSheet();
 
   @override
-  State<_WithdrawSheet> createState() => _WithdrawSheetState();
+  ConsumerState<_WithdrawSheet> createState() => _WithdrawSheetState();
 }
 
-class _WithdrawSheetState extends State<_WithdrawSheet> {
+class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
   final _amountController = TextEditingController();
   final _phoneController = TextEditingController();
   OperatorInfo? _detectedOperator;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void initState() {
@@ -405,9 +657,41 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
     super.dispose();
   }
 
+  Future<void> _submit(double amount) async {
+    final phone = _phoneController.text.trim();
+    if (!OperatorDetector.isValidMzPhone(phone)) {
+      setState(() => _error = 'Numero de telefone invalido');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      final result = await ref.read(walletRepositoryProvider).withdraw(
+            amountCents: (amount * 100).round(),
+            phone: phone,
+          );
+
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+      AppSnackbar.success(context, result.message);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _submitting = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final amount = double.tryParse(_amountController.text) ?? 0;
+    final balance = ref.watch(walletProvider).valueOrNull?.balance ?? 0;
+    final overBalance = amount > balance;
 
     return Container(
       decoration: const BoxDecoration(
@@ -464,10 +748,19 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          Text(
+            'Saldo disponivel: ${Meticais(balance).formatted}',
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 20),
           TextField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
+            enabled: !_submitting,
             decoration: InputDecoration(
               hintText: 'Numero de telefone',
               prefixIcon: const Icon(Icons.phone_outlined),
@@ -491,6 +784,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
           TextField(
             controller: _amountController,
             keyboardType: TextInputType.number,
+            enabled: !_submitting,
             decoration: const InputDecoration(
               hintText: 'Valor (min 100 MT, max 50.000 MT/dia)',
               prefixIcon: Icon(Icons.payments_outlined),
@@ -522,18 +816,61 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
               ),
             ),
           ],
+          if (overBalance) ...[
+            const SizedBox(height: 16),
+            const _ErrorBanner(message: 'Saldo insuficiente'),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 16),
+            _ErrorBanner(message: _error!),
+          ],
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: amount >= 100 && amount <= 50000
-                  ? () {
-                      AppSnackbar.info(context,
-                          'Transferencia Paysuite sera integrada em producao');
-                      Navigator.of(context).pop();
-                    }
+              onPressed: amount >= 100 &&
+                      amount <= 50000 &&
+                      !overBalance &&
+                      !_submitting
+                  ? () => _submit(amount)
                   : null,
-              child: const Text('Levantar'),
+              child: _submitting
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Levantar'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  final String message;
+
+  const _ErrorBanner({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(color: Colors.red.shade700, fontSize: 13),
             ),
           ),
         ],
