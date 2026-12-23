@@ -18,6 +18,7 @@ import {
   Headphones,
   UserCog,
   ClipboardList,
+  Settings,
   LogOut,
 } from "lucide-react";
 import BancaLogo from "@/components/BancaLogo";
@@ -58,6 +59,7 @@ const navSections = [
       { href: "/security", label: "Segurança", icon: ShieldAlert },
       { href: "/admins", label: "Administradores", icon: UserCog },
       { href: "/audit", label: "Auditoria", icon: ClipboardList },
+      { href: "/settings", label: "Configurações", icon: Settings },
     ],
   },
 ];
