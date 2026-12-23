@@ -391,7 +391,7 @@ class ProfileScreen extends ConsumerWidget {
           _MenuItem(
             icon: Icons.help_outline,
             label: 'Ajuda / FAQ',
-            onTap: () {},
+            onTap: () => context.push('/support'),
           ),
           _MenuItem(
             icon: Icons.description_outlined,
