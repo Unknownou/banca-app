@@ -45,6 +45,10 @@ class OperatorDetector {
     return digits;
   }
 
+  // National destination codes per the INCM numbering plan filed with the ITU:
+  // 82/83 Tmcel (mKesh), 84/85 Vodacom (M-Pesa), 86/87/88 Movitel (e-Mola).
+  static const _validPrefixes = ['82', '83', '84', '85', '86', '87', '88'];
+
   static OperatorInfo detect(String phone) {
     final digits = normalize(phone);
     if (digits.length < 2) return OperatorInfo.unknown;
@@ -52,9 +56,9 @@ class OperatorDetector {
     switch (prefix) {
       case '84' || '85':
         return OperatorInfo.mpesa;
-      case '82' || '83':
+      case '86' || '87' || '88':
         return OperatorInfo.emola;
-      case '86' || '87':
+      case '82' || '83':
         return OperatorInfo.mkesh;
       default:
         return OperatorInfo.unknown;
@@ -64,8 +68,7 @@ class OperatorDetector {
   static bool isValidMzPhone(String phone) {
     final digits = normalize(phone);
     if (digits.length != 9) return false;
-    final prefix = digits.substring(0, 2);
-    return ['82', '83', '84', '85', '86', '87'].contains(prefix);
+    return _validPrefixes.contains(digits.substring(0, 2));
   }
 
   static String formatDisplay(String phone) {
