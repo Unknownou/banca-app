@@ -185,15 +185,21 @@ class _MutedBannerVideoState extends State<_MutedBannerVideo> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url))
-      ..setLooping(true)
-      ..setVolume(0)
-      ..initialize().then((_) {
-        if (mounted) {
-          setState(() {});
-          _controller.play();
-        }
-      });
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _initializeVideo();
+  }
+
+  Future<void> _initializeVideo() async {
+    try {
+      await _controller.initialize();
+      await _controller.setLooping(true);
+      await _controller.setVolume(0);
+      if (!mounted) return;
+      setState(() {});
+      await _controller.play();
+    } catch (_) {
+      if (mounted) setState(() {});
+    }
   }
 
   @override
