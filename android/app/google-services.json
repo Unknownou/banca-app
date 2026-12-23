@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "740341513865",
+    "project_id": "banca-b562a",
+    "storage_bucket": "banca-b562a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:740341513865:android:e6faee899e23ffddd39058",
+        "android_client_info": { "package_name": "banca.co.mz" }
+      },
+      "oauth_client": [],
+      "api_key": [ { "current_key": "AIzaSyDk6ujQRTBd0RHMTvQ1jtEcfiw_UyPUsG0" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

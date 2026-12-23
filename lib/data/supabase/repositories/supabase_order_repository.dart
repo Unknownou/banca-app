@@ -80,7 +80,7 @@ class SupabaseOrderRepository implements OrderRepository {
           'total': totalAmount + deliveryFee - discountAmount,
           'commission': commission,
           'seller_net': sellerNet,
-          'status': 'pending',
+          'status': 'pending_payment',
         })
         .select()
         .single();
@@ -148,7 +148,8 @@ class SupabaseOrderRepository implements OrderRepository {
 
   OrderStatus _parseStatus(String? status) {
     switch (status) {
-      case 'pending':
+      case 'pending_payment':
+      case 'payment_failed':
         return OrderStatus.pending;
       case 'paid':
       case 'confirmed':
@@ -169,11 +170,11 @@ class SupabaseOrderRepository implements OrderRepository {
   String _statusToDb(OrderStatus status) {
     switch (status) {
       case OrderStatus.pending:
-        return 'pending';
+        return 'pending_payment';
       case OrderStatus.confirmed:
         return 'paid';
       case OrderStatus.preparing:
-        return 'preparing';
+        return 'paid';
       case OrderStatus.inTransit:
         return 'shipped';
       case OrderStatus.delivered:

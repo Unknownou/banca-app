@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
 import '../../../core/models/user.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/notifications/push_service.dart';
 import '../../repositories/auth_repository.dart';
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -95,6 +96,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    await PushService.unregister();
     await _auth.signOut();
   }
 
