@@ -313,6 +313,9 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              const SliverToBoxAdapter(child: SponsoredBanner()),
+
               // === Ofertas em Destaque ===
               const SliverToBoxAdapter(child: SizedBox(height: 28)),
               SliverToBoxAdapter(
@@ -428,7 +431,6 @@ class HomeScreen extends ConsumerWidget {
 
               const SliverToBoxAdapter(child: SponsoredPopup()),
               const SliverToBoxAdapter(child: BannerPopup()),
-              const SliverToBoxAdapter(child: SponsoredBanner()),
 
               // === Produtos Recomendados ===
               const SliverToBoxAdapter(child: SizedBox(height: 36)),
