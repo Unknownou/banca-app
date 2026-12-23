@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,11 +176,23 @@ class _SponsoredMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (ad.mediaType == 'video') return _MutedBannerVideo(url: ad.imageUrl!);
-    return Image.network(
+    Widget picture(BoxFit fit) => Image.network(
       ad.imageUrl!,
-      fit: BoxFit.cover,
+      fit: fit,
       semanticLabel: ad.title ?? 'Anúncio patrocinado',
       errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF172033)),
+    );
+    // the whole photo, whatever its shape; a blurred copy fills the sides
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: picture(BoxFit.cover),
+        ),
+        const ColoredBox(color: Color(0x33000000)),
+        picture(BoxFit.contain),
+      ],
     );
   }
 }
