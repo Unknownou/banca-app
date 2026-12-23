@@ -1,8 +1,7 @@
-import { Badge, Cell, Empty, Panel, Table } from '@/components/ui';
+import { Panel } from '@/components/ui';
 import { orders } from '@/data/orders';
 import { requireAdmin } from '@/lib/auth';
-import { date, meticais, phone } from '@/lib/format';
-import type { PurchaseStatus } from '@/lib/types';
+import { OrderTable } from './order-table';
 
 export const metadata = { title: 'Encomendas — BANCA Administração' };
 
@@ -44,40 +43,8 @@ export default async function EncomendasPage() {
         </p>
       </div>
 
-      <Panel title={`${rows.length} encomenda(s)`}>
-        {rows.length === 0 ? (
-          <Empty title="Nenhuma encomenda registada.">
-            Ainda não houve compras na plataforma.
-          </Empty>
-        ) : (
-          <Table
-            head={['Comprador', 'Contacto', 'Loja', 'Total', 'Comissão', 'Líquido', 'Estado', 'Data']}
-          >
-            {rows.map((o) => (
-              <tr key={o.id} className="hover:bg-banca-bg">
-                <Cell>
-                  <span className="font-medium">{o.buyerName}</span>
-                </Cell>
-                <Cell muted>{phone(o.buyerPhone)}</Cell>
-                <Cell muted>{o.storeName ?? '—'}</Cell>
-                <Cell>{meticais(o.total)}</Cell>
-                <Cell muted>{meticais(o.commission)}</Cell>
-                <Cell muted>{meticais(o.sellerNet)}</Cell>
-                <Cell>
-                  <Badge tone={statusTone[o.status]}>
-                    {statusLabel[o.status]}
-                  </Badge>
-                  {o.refundStatus ? (
-                    <span className="ml-2">
-                      <Badge tone="warning">Reembolso {o.refundStatus}</Badge>
-                    </span>
-                  ) : null}
-                </Cell>
-                <Cell muted>{date(o.createdAt)}</Cell>
-              </tr>
-            ))}
-          </Table>
-        )}
+      <Panel title={`${rows.length} encomenda(s)`} description="Pesquisa e filtros aplicam-se às 100 encomendas mais recentes carregadas.">
+        <div className="p-5"><OrderTable rows={rows} /></div>
       </Panel>
     </div>
   );
