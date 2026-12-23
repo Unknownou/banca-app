@@ -56,18 +56,20 @@ class CategoryStrip extends StatelessWidget {
             padding: padding,
             scrollDirection: Axis.horizontal,
             itemCount: n,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.lg),
-            itemBuilder: (_, i) => _chip(categories[i], 62),
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+            itemBuilder: (_, i) => _chip(categories[i], 62, labelWidth: 80),
           ),
         );
       },
     );
   }
 
-  Widget _chip(Category c, double tamanho) => CategoryChip(
-    category: c,
-    size: tamanho,
-    isSelected: c.id == selectedId,
-    onTap: () => onSelected(c),
-  );
+  Widget _chip(Category c, double tamanho, {double? labelWidth}) =>
+      CategoryChip(
+        category: c,
+        size: tamanho,
+        labelWidth: labelWidth,
+        isSelected: c.id == selectedId,
+        onTap: () => onSelected(c),
+      );
 }

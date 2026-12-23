@@ -13,12 +13,18 @@ class CategoryChip extends StatelessWidget {
   /// que as cinco caibam na largura do ecrã.
   final double size;
 
+  /// A largura reservada ao rótulo. Por defeito, a do azulejo. Na fila com
+  /// rolagem sobra espaço, e "Computadores" (~70 px a 11 px) não tem de
+  /// encolher até ficar ilegível para caber em 62.
+  final double? labelWidth;
+
   const CategoryChip({
     super.key,
     required this.category,
     this.isSelected = false,
     this.onTap,
     this.size = 62,
+    this.labelWidth,
   });
 
   @override
@@ -33,7 +39,7 @@ class CategoryChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: size,
+          width: labelWidth == null || labelWidth! < size ? size : labelWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
