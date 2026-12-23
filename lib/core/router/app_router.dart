@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_buyer_screen.dart';
 import '../../features/auth/screens/register_seller_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/kyc_pending_screen.dart';
 import '../../features/auth/screens/terms_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/home/screens/search_screen.dart';
@@ -81,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/onboarding',
         '/forgot-password',
         '/terms',
+        '/kyc-pending',
       ];
 
       const authRequired = [
@@ -107,6 +110,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (authRequired.any((r) => path.startsWith(r)) ||
             path.startsWith('/seller')) {
           return '/login';
+        }
+      }
+
+      if (isAuth && user != null) {
+        final kyc = user.kycStatus;
+        if (kyc == KycStatus.pending || kyc == KycStatus.rejected) {
+          if (path != '/kyc-pending') return '/kyc-pending';
+          return null;
         }
       }
 
@@ -143,6 +154,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/terms',
         builder: (context, state) => const TermsScreen(),
+      ),
+      GoRoute(
+        path: '/kyc-pending',
+        builder: (context, state) => const KycPendingScreen(),
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,

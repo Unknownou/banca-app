@@ -129,20 +129,21 @@ class SupabaseAuthRepository implements AuthRepository {
     final userId = _auth.currentUser?.id;
     if (userId == null) throw Exception('Utilizador não autenticado');
 
-    await _client.from('seller_private').update({
-      'nif': nuit,
+    await _client.from('seller_kyc').upsert({
+      'user_id': userId,
+      'nuit': nuit,
       'bi_number': biNumber,
       'bi_photo_front_url': biPhotoFrontUrl,
       'bi_photo_back_url': biPhotoBackUrl,
       'selfie_url': selfieUrl,
       'establishment_photo_url': establishmentPhotoUrl,
-      'kyc_status': 'pending',
-      'kyc_submitted_at': DateTime.now().toIso8601String(),
-    }).eq('profile_id', userId);
-
-    await _client.from('seller_profile').update({
       'store_name': storeName,
-    }).eq('profile_id', userId);
+      'store_category': storeCategory,
+      'status': 'pending',
+      'rejection_reason': null,
+      'reviewed_by': null,
+      'reviewed_at': null,
+    });
   }
 
   Future<User> _fetchProfile(String userId) async {
@@ -152,17 +153,20 @@ class SupabaseAuthRepository implements AuthRepository {
         .eq('id', userId)
         .single();
 
-    Map<String, dynamic>? sellerPrivate;
     Map<String, dynamic>? wallet;
 
     final isSeller = profileData['role'] == 'seller';
 
+    Map<String, dynamic>? sellerKyc;
+
     if (isSeller) {
       try {
-        sellerPrivate = await _client
-            .from('seller_private')
+        sellerKyc = await _client
+            .from('seller_kyc')
             .select()
-            .eq('profile_id', userId)
+            .eq('user_id', userId)
+            .order('created_at', ascending: false)
+            .limit(1)
             .maybeSingle();
       } catch (_) {}
     }
@@ -185,16 +189,16 @@ class SupabaseAuthRepository implements AuthRepository {
       isSeller: isSeller,
       isAdmin: profileData['is_admin'] as bool? ?? false,
       createdAt: DateTime.parse(profileData['created_at'] as String),
-      kycStatus: _parseKycStatus(sellerPrivate?['kyc_status'] as String?),
-      nuit: sellerPrivate?['nif'] as String?,
-      biNumber: sellerPrivate?['bi_number'] as String?,
-      biPhotoFrontUrl: sellerPrivate?['bi_photo_front_url'] as String?,
-      biPhotoBackUrl: sellerPrivate?['bi_photo_back_url'] as String?,
-      selfieUrl: sellerPrivate?['selfie_url'] as String?,
+      kycStatus: _parseKycStatus(sellerKyc?['status'] as String?),
+      nuit: sellerKyc?['nuit'] as String?,
+      biNumber: sellerKyc?['bi_number'] as String?,
+      biPhotoFrontUrl: sellerKyc?['bi_photo_front_url'] as String?,
+      biPhotoBackUrl: sellerKyc?['bi_photo_back_url'] as String?,
+      selfieUrl: sellerKyc?['selfie_url'] as String?,
       establishmentPhotoUrl:
-          sellerPrivate?['establishment_photo_url'] as String?,
+          sellerKyc?['establishment_photo_url'] as String?,
       kycRejectionReason:
-          sellerPrivate?['kyc_rejection_reason'] as String?,
+          sellerKyc?['rejection_reason'] as String?,
       walletId: wallet?['id'] as String?,
     );
   }

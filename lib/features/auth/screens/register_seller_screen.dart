@@ -168,11 +168,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
               );
 
           if (mounted) {
-            AppSnackbar.success(
-              context,
-              'Registo enviado para verificacao! Sera notificado quando for aprovado.',
-            );
-            context.go('/');
+            context.go('/kyc-pending');
           }
         },
       ),
