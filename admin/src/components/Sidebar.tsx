@@ -18,6 +18,7 @@ import {
   Headphones,
   UserCog,
   ClipboardList,
+  Settings,
   LogOut,
 } from "lucide-react";
 import BancaLogo from "@/components/BancaLogo";
