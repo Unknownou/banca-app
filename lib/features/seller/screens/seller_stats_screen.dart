@@ -14,7 +14,8 @@ class SellerStatsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ordersAsync = ref.watch(sellerOrdersProvider);
+    final userId = ref.watch(authProvider).user?.id;
+    final ordersAsync = ref.watch(sellerOrdersRealtimeProvider);
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Estatísticas')),
@@ -26,7 +27,9 @@ class SellerStatsScreen extends ConsumerWidget {
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: TrText('Erro: $e')),
-              data: (orders) {
+              data: (allOrders) {
+                if (userId == null) return const Center(child: TrText('Inicie sessão para consultar as suas estatísticas.'));
+                final orders = allOrders.where((order) => order.items.any((item) => item.sellerId == userId)).toList();
                 final settledOrders = orders.where((order) =>
                     order.status == OrderStatus.confirmed ||
                     order.status == OrderStatus.preparing ||
@@ -36,14 +39,12 @@ class SellerStatsScreen extends ConsumerWidget {
                   0,
                   (sum, order) => sum + order.totalAmount,
                 );
-                final totalOrders = orders.length;
+                final totalOrders = orders.where((order) => order.status != OrderStatus.cancelled).length;
                 final deliveredOrders = orders
                     .where((order) => order.status == OrderStatus.delivered)
                     .length;
-                final conversionRate = settledOrders.isNotEmpty
-                    ? ((deliveredOrders / settledOrders.length) * 100)
-                        .toStringAsFixed(1)
-                    : '0';
+                final soldUnits = settledOrders.expand((order) => order.items).where((item) => item.sellerId == userId).fold<int>(0, (sum, item) => sum + item.quantity);
+                final customers = settledOrders.map((order) => order.buyerId).where((id) => id.isNotEmpty).toSet().length;
 
                 return Column(
                   children: [
@@ -71,17 +72,17 @@ class SellerStatsScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: _KpiCard(
-                            label: 'Entregues',
-                            value: '$deliveredOrders',
+                            label: 'Clientes',
+                            value: '$customers',
                             icon: Icons.check_circle_outline,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _KpiCard(
-                            label: 'Conversão',
-                            value: '$conversionRate%',
-                            icon: Icons.trending_up,
+                            label: 'Unidades vendidas',
+                            value: '$soldUnits',
+                            icon: Icons.inventory_2_outlined,
                           ),
                         ),
                       ],
@@ -90,7 +91,7 @@ class SellerStatsScreen extends ConsumerWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TrText(
-                        'Vendas por Status',
+                        'Estado dos Meus Pedidos',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -179,7 +180,7 @@ class SellerStatsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             TrText(
-              'Produtos Mais Vendidos',
+              'Os Meus Produtos Mais Vendidos',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -189,8 +190,9 @@ class SellerStatsScreen extends ConsumerWidget {
             ordersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: TrText('Erro: $e')),
-              data: (orders) {
-                final sellerId = ref.watch(authProvider).user?.id;
+              data: (allOrders) {
+                final orders = allOrders.where((order) => order.items.any((item) => item.sellerId == userId)).toList();
+                final sellerId = userId;
                 final byProduct =
                     <String, ({String name, int units, double revenue})>{};
                 for (final order in orders) {
