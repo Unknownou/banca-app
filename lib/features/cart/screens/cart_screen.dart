@@ -242,7 +242,7 @@ class CartScreen extends ConsumerWidget {
                                                     } on StateError catch (error) {
                                                       AppSnackbar.warning(
                                                         context,
-                                                        error.message,
+                                                        error.message.toString(),
                                                       );
                                                     }
                                                   },
