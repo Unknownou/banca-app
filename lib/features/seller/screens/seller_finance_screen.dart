@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/order_provider.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/price_tag.dart';
@@ -13,14 +14,17 @@ class SellerFinanceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ordersAsync = ref.watch(sellerOrdersProvider);
+    final userId = ref.watch(authProvider).user?.id;
+    final ordersAsync = ref.watch(sellerOrdersRealtimeProvider);
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Finanças')),
       body: ordersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: TrText('Erro: $e')),
-        data: (orders) {
+        data: (allOrders) {
+          if (userId == null) return const Center(child: TrText('Inicie sessão para consultar as suas finanças.'));
+          final orders = allOrders.where((order) => order.items.any((item) => item.sellerId == userId)).toList();
           final settledOrders = orders.where((order) =>
               order.status == OrderStatus.confirmed ||
               order.status == OrderStatus.preparing ||
@@ -40,6 +44,8 @@ class SellerFinanceScreen extends ConsumerWidget {
           );
           final hasFinancialData = settledOrders.every((order) =>
               order.commissionAmount != null && order.sellerNetAmount != null);
+          final pendingOrders = orders.where((order) => order.status == OrderStatus.pending).toList();
+          final pendingAmount = pendingOrders.fold<double>(0, (sum, order) => sum + order.totalAmount);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -58,7 +64,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       const TrText(
-                        'Valor líquido registado',
+                        'Rendimento líquido registado',
                         style: TextStyle(fontSize: 14, color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
@@ -81,21 +87,22 @@ class SellerFinanceScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed: () {
+                        onPressed: null,
+                        /* onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: TrText(
-                                'Funcionalidade de levantamento em breve!',
+                                'Levantamentos ainda não estão disponíveis.',
                               ),
                               backgroundColor: AppColors.primary,
                             ),
                           );
-                        },
+                        }, */
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.primary,
                         ),
-                        child: const TrText('Pedir Levantamento'),
+                        child: const TrText('Levantamentos indisponíveis'),
                       ),
                     ],
                   ),
@@ -105,7 +112,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _InfoCard(
-                        label: 'Total Vendas',
+                        label: 'Vendas pagas',
                         value: formatMt(totalSales),
                         icon: Icons.arrow_upward,
                         color: AppColors.success,
@@ -114,7 +121,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _InfoCard(
-                        label: 'Comissão registada',
+                        label: 'Comissões registadas',
                         value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
@@ -122,9 +129,11 @@ class SellerFinanceScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                _InfoCard(label: 'Pedidos por pagar', value: '${pendingOrders.length} · ${formatMt(pendingAmount)}', icon: Icons.hourglass_empty, color: AppColors.warning),
                 const SizedBox(height: 24),
                 TrText(
-                  'Extrato Recente',
+                  'Movimentos das Minhas Encomendas',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -132,6 +141,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 ...orders
+                    .where((order) => order.status != OrderStatus.cancelled && (order.sellerNetAmount != null || order.commissionAmount != null))
                     .take(5)
                     .expand(
                       (order) => [
@@ -140,14 +150,14 @@ class SellerFinanceScreen extends ConsumerWidget {
                           subtitle: order.items
                               .map((i) => i.productName)
                               .join(', '),
-                          amount: '+${formatMt(order.sellerNetAmount ?? 0)}',
+                          amount: order.sellerNetAmount == null ? 'Líquido n/d' : '+${formatMt(order.sellerNetAmount!)}',
                           date: _formatDate(order.createdAt),
-                          isCredit: true,
+                          isCredit: order.sellerNetAmount != null,
                         ),
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount: '-${formatMt(order.commissionAmount ?? 0)}',
+                          amount: order.commissionAmount == null ? 'Comissão n/d' : '-${formatMt(order.commissionAmount!)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),
