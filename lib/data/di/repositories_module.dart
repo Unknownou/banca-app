@@ -17,8 +17,8 @@ import '../repositories/ads_repository.dart';
 import '../mock/repositories/mock_product_repository.dart';
 import '../mock/repositories/mock_order_repository.dart';
 import '../mock/repositories/mock_review_repository.dart';
-import '../mock/repositories/mock_notification_repository.dart';
-import '../mock/repositories/mock_address_repository.dart';
+import '../supabase/repositories/supabase_notification_repository.dart';
+import '../supabase/repositories/supabase_address_repository.dart';
 import '../mock/repositories/mock_auth_repository.dart';
 import '../mock/repositories/mock_chat_repository.dart';
 import '../mock/repositories/mock_coupon_repository.dart';
@@ -47,11 +47,11 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
 );
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
-  (ref) => MockNotificationRepository(),
+  (ref) => SupabaseNotificationRepository(),
 );
 
 final addressRepositoryProvider = Provider<AddressRepository>(
-  (ref) => MockAddressRepository(),
+  (ref) => SupabaseAddressRepository(),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(

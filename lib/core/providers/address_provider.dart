@@ -2,13 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
 import '../models/address.dart';
+import 'auth_provider.dart';
 
 final addressesProvider = FutureProvider<List<Address>>((ref) {
+  ref.watch(authProvider.select((a) => a.user?.id));
   final repo = ref.watch(addressRepositoryProvider);
   return repo.getAll();
 });
 
 final defaultAddressProvider = FutureProvider<Address?>((ref) {
+  ref.watch(authProvider.select((a) => a.user?.id));
   final repo = ref.watch(addressRepositoryProvider);
   return repo.getDefault();
 });

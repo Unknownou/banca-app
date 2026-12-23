@@ -7,6 +7,7 @@ import '../../../core/extensions/meticais.dart';
 import '../../../core/models/wallet.dart';
 import '../../../core/providers/wallet_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../data/di/repositories_module.dart';
@@ -425,39 +426,16 @@ class _DepositSheet extends ConsumerStatefulWidget {
 
 class _DepositSheetState extends ConsumerState<_DepositSheet> {
   final _amountController = TextEditingController();
-  final _phoneController = TextEditingController();
-  OperatorInfo? _detectedOperator;
   bool _submitting = false;
   String? _error;
 
   @override
-  void initState() {
-    super.initState();
-    _phoneController.addListener(() {
-      final phone = _phoneController.text;
-      final op = OperatorDetector.isValidMzPhone(phone)
-          ? OperatorDetector.detect(phone)
-          : null;
-      if (op?.operator_ != _detectedOperator?.operator_) {
-        setState(() => _detectedOperator = op);
-      }
-    });
-  }
-
-  @override
   void dispose() {
     _amountController.dispose();
-    _phoneController.dispose();
     super.dispose();
   }
 
   Future<void> _submit(double amount) async {
-    final phone = _phoneController.text.trim();
-    if (!OperatorDetector.isValidMzPhone(phone)) {
-      setState(() => _error = 'Numero de telefone invalido');
-      return;
-    }
-
     setState(() {
       _submitting = true;
       _error = null;
@@ -466,7 +444,6 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     try {
       final result = await ref.read(walletRepositoryProvider).deposit(
             amountCents: (amount * 100).round(),
-            phone: phone,
           );
 
       if (!mounted) return;
@@ -531,29 +508,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          TextField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            enabled: !_submitting,
-            decoration: InputDecoration(
-              hintText: 'Numero de telefone',
-              prefixIcon: const Icon(Icons.phone_outlined),
-              prefixText: '+258 ',
-              suffixIcon: _detectedOperator != null &&
-                      _detectedOperator!.operator_ != MobileOperator.unknown
-                  ? Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Chip(
-                        label: Text(_detectedOperator!.shortName,
-                            style: const TextStyle(fontSize: 11)),
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    )
-                  : null,
-            ),
-          ),
+          const _AccountNumber(),
           const SizedBox(height: 16),
           TextField(
             controller: _amountController,
@@ -631,39 +586,16 @@ class _WithdrawSheet extends ConsumerStatefulWidget {
 
 class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
   final _amountController = TextEditingController();
-  final _phoneController = TextEditingController();
-  OperatorInfo? _detectedOperator;
   bool _submitting = false;
   String? _error;
 
   @override
-  void initState() {
-    super.initState();
-    _phoneController.addListener(() {
-      final phone = _phoneController.text;
-      final op = OperatorDetector.isValidMzPhone(phone)
-          ? OperatorDetector.detect(phone)
-          : null;
-      if (op?.operator_ != _detectedOperator?.operator_) {
-        setState(() => _detectedOperator = op);
-      }
-    });
-  }
-
-  @override
   void dispose() {
     _amountController.dispose();
-    _phoneController.dispose();
     super.dispose();
   }
 
   Future<void> _submit(double amount) async {
-    final phone = _phoneController.text.trim();
-    if (!OperatorDetector.isValidMzPhone(phone)) {
-      setState(() => _error = 'Numero de telefone invalido');
-      return;
-    }
-
     setState(() {
       _submitting = true;
       _error = null;
@@ -672,7 +604,6 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
     try {
       final result = await ref.read(walletRepositoryProvider).withdraw(
             amountCents: (amount * 100).round(),
-            phone: phone,
           );
 
       if (!mounted) return;
@@ -757,29 +688,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          TextField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            enabled: !_submitting,
-            decoration: InputDecoration(
-              hintText: 'Numero de telefone',
-              prefixIcon: const Icon(Icons.phone_outlined),
-              prefixText: '+258 ',
-              suffixIcon: _detectedOperator != null &&
-                      _detectedOperator!.operator_ != MobileOperator.unknown
-                  ? Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Chip(
-                        label: Text(_detectedOperator!.shortName,
-                            style: const TextStyle(fontSize: 11)),
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    )
-                  : null,
-            ),
-          ),
+          const _AccountNumber(),
           const SizedBox(height: 16),
           TextField(
             controller: _amountController,
@@ -875,6 +784,24 @@ class _ErrorBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The mobile-money number of the account. It cannot be edited.
+class _AccountNumber extends ConsumerWidget {
+  const _AccountNumber();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phone = ref.watch(authProvider).user?.phone ?? '';
+    final operator = OperatorDetector.detect(phone);
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: 'Numero da conta (${operator.shortName})',
+        prefixIcon: const Icon(Icons.phone_outlined),
+      ),
+      child: Text(OperatorDetector.formatDisplay(phone)),
     );
   }
 }

@@ -10,6 +10,10 @@ class SupabaseWalletRepository implements WalletRepository {
 
   @override
   Future<Wallet> getWallet() async {
+    // settle anything Paysuite has approved before showing the balance
+    try {
+      await _client.functions.invoke('paysuite-sync');
+    } catch (_) {}
     final data = await _client
         .from('wallets')
         .select()
@@ -23,11 +27,15 @@ class SupabaseWalletRepository implements WalletRepository {
     int limit = 20,
     int offset = 0,
   }) async {
-    final wallet = await getWallet();
+    final wallet = await _client
+        .from('wallets')
+        .select('id')
+        .eq('user_id', _userId)
+        .single();
     final data = await _client
         .from('wallet_transactions')
         .select()
-        .eq('wallet_id', wallet.id)
+        .eq('wallet_id', wallet['id'] as String)
         .order('created_at', ascending: false)
         .range(offset, offset + limit - 1);
     return (data as List)
@@ -38,11 +46,10 @@ class SupabaseWalletRepository implements WalletRepository {
   @override
   Future<DepositResult> deposit({
     required int amountCents,
-    required String phone,
   }) async {
     final response = await _client.functions.invoke(
       'paysuite-deposit',
-      body: {'amount_cents': amountCents, 'phone': phone},
+      body: {'amount_cents': amountCents},
     );
 
     final data = response.data as Map<String, dynamic>?;
@@ -55,14 +62,12 @@ class SupabaseWalletRepository implements WalletRepository {
   @override
   Future<WithdrawResult> withdraw({
     required int amountCents,
-    required String phone,
     String? holder,
   }) async {
     final response = await _client.functions.invoke(
       'paysuite-withdraw',
       body: {
         'amount_cents': amountCents,
-        'phone': phone,
         if (holder != null && holder.isNotEmpty) 'holder': holder,
       },
     );
