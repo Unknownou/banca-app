@@ -8,6 +8,7 @@ import {
   requestRecipientChange,
   issueRecipientChangeOtp,
   approveRecipientChange,
+  reconcileCommissionPayout,
 } from './actions';
 
 type Withdrawal = {
@@ -187,6 +188,16 @@ export function TreasuryClient({
                     <p className="text-xs text-amber-700">
                       Aprovado pelos dois Super Admins. Envio PaySuite bloqueado até validação do endpoint e idempotência. Não clique nem repita o pagamento.
                     </p>
+                  ) : null}
+                  {w.status === 'processing' ? (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => run(w.id, () => reconcileCommissionPayout(w.id))}
+                      className="rounded-lg border border-banca-primary px-3 py-2 text-sm text-banca-primary disabled:opacity-50"
+                    >
+                      Consultar estado no PaySuite
+                    </button>
                   ) : null}
                   {messages[w.id] ? (
                     <p className="text-sm text-banca-muted">{messages[w.id]}</p>
