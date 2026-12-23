@@ -269,6 +269,11 @@ class SellerDashboardScreen extends ConsumerWidget {
                   label: 'Definições',
                   onTap: () => context.push('/seller/settings'),
                 ),
+                _MenuTile(
+                  icon: Icons.assignment_return_outlined,
+                  label: 'Devoluções',
+                  onTap: () => context.push('/seller/returns'),
+                ),
               ],
             ),
             const SizedBox(height: 24),
