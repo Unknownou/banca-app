@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
-import { createAdminCoupon, createCampaignUpload, publishCampaign } from './actions';
+import { createAdminCoupon, createCampaignUpload, discardCampaignUpload, publishCampaign } from './actions';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,9 +26,11 @@ export function MarketingClient() {
     const form = event.currentTarget;
     const data = new FormData(form);
     const file = data.get('media');
+    let uploadedPath: string | null = null;
     try {
       if (!(file instanceof File) || file.size === 0) throw new Error('Seleccione uma imagem ou vídeo.');
       const upload = await createCampaignUpload({fileName:file.name,fileType:file.type,fileSize:file.size});
+      uploadedPath = upload.path;
       const { error: uploadError } = await supabase.storage
         .from('marketing-assets')
         .uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
@@ -48,6 +50,7 @@ export function MarketingClient() {
       setMediaType(null);
       router.refresh();
     } catch (e) {
+      if (uploadedPath) { try { await discardCampaignUpload(uploadedPath); } catch { /* limpeza best-effort */ } }
       setError(e instanceof Error ? e.message : 'Não foi possível criar a campanha.');
     } finally {
       setUploading(false);
