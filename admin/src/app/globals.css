@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --primary: #001f3f;
+  --primary-light: #1e3a5f;
+  --accent: #4b0082;
+  --yellow: #facc15;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --card: #ffffff;
+  --sidebar: #001f3f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-accent: var(--accent);
+  --color-yellow: var(--yellow);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.banca-logo {
+  border-radius: 22%;
+  animation: banca-reveal 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3) both,
+    banca-float 3s ease-in-out 0.9s infinite;
+}
+@keyframes banca-reveal {
+  from { opacity: 0; transform: perspective(600px) rotateY(180deg) scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes banca-float {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 8px rgba(250, 204, 21, 0.25); }
+  50% { transform: translateY(-7%) perspective(600px) rotateY(12deg); box-shadow: 0 0 22px rgba(250, 204, 21, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banca-logo { animation: none; }
+}

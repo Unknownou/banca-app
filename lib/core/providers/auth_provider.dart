@@ -55,8 +55,7 @@ class AuthState {
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      hasCompletedOnboarding:
-          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       isGuest: isGuest ?? this.isGuest,
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,

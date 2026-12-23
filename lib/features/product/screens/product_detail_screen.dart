@@ -8,6 +8,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/cart_provider.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
@@ -73,7 +74,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: ErrorState(error: e, onRetry: () => ref.invalidate(productDetailProvider(widget.productId))),
+        body: ErrorState(
+          error: e,
+          onRetry: () =>
+              ref.invalidate(productDetailProvider(widget.productId)),
+        ),
       ),
       data: (product) {
         if (product == null) {
@@ -354,6 +359,75 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 color: AppColors.textSecondary,
                                 height: 1.6,
                               ),
+                            ),
+                            const SizedBox(height: 20),
+                            FutureBuilder<Map<String, dynamic>>(
+                              future: ApiClient.client
+                                  .from('seller_profile')
+                                  .select(
+                                    'store_name, returns_accepted, return_window_days, return_policy',
+                                  )
+                                  .eq('profile_id', product.sellerId)
+                                  .single(),
+                              builder: (context, snapshot) {
+                                if (!snapshot.hasData)
+                                  return const SizedBox.shrink();
+                                final policy = snapshot.data!;
+                                final accepted =
+                                    policy['returns_accepted'] as bool? ?? true;
+                                final days =
+                                    policy['return_window_days'] as int? ?? 7;
+                                return Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius: AppRadius.lgAll,
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.assignment_return_outlined,
+                                            color: AppColors.primary,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Política de devolução',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        accepted
+                                            ? 'Pedidos de devolução até $days dias após a entrega.'
+                                            : 'Esta loja não aceita pedidos de devolução.',
+                                        style: const TextStyle(
+                                          fontSize: AppFontSize.body,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        policy['return_policy']?.toString() ??
+                                            '',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.45,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 20),
                             _ReviewsSection(productId: widget.productId),

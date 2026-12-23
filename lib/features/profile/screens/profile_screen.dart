@@ -294,6 +294,11 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/wallet'),
           ),
           const SizedBox(height: 8),
+          _MenuItem(
+            icon: Icons.local_shipping_outlined,
+            label: 'Fazer entregas (estafeta)',
+            onTap: () => context.push('/courier'),
+          ),
           _SectionLabel(label: 'Compras'),
           _MenuItem(
             icon: Icons.receipt_long_outlined,

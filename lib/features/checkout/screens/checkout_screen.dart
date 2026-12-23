@@ -1,11 +1,14 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/theme/design_tokens.dart';
+import 'package:banca_app/core/widgets/error_state.dart';
 
 import '../../../core/widgets/empty_state.dart';
 
-import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../logistics/logistics_api.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -104,51 +107,63 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               },
               steps: [
                 Step(
-                  title: const TrText('Endereço de Entrega'),
+                  title: const TrText('Entrega ou Recolha'),
                   isActive: _currentStep >= 0,
                   state: _currentStep > 0
                       ? StepState.complete
                       : StepState.indexed,
-                  content: addressesAsync.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => ErrorState(
-                      compact: true,
-                      error: e,
-                      onRetry: () => ref.invalidate(addressesProvider),
-                    ),
-                    data: (addresses) {
-                      if (_selectedAddressId == null && addresses.isNotEmpty) {
-                        final def = addresses.firstWhere(
-                          (a) => a.isDefault,
-                          orElse: () => addresses.first,
-                        );
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted && _selectedAddressId == null) {
-                            setState(() => _selectedAddressId = def.id);
-                          }
-                        });
-                      }
-                      return Column(
-                        children: [
-                          ...addresses.map(
-                            (addr) => _AddressCard(
-                              address: addr,
-                              isSelected: _selectedAddressId == addr.id,
-                              onTap: () =>
-                                  setState(() => _selectedAddressId = addr.id),
+                  content: ref.watch(fulfilmentProvider) == 'pickup'
+                      ? const Column(
+                          children: [
+                            _FulfilmentChoice(),
+                            TrText(
+                              'Vai buscar à loja. Recebe um código na app; o vendedor só é pago quando o confirmar.',
                             ),
+                          ],
+                        )
+                      : addressesAsync.when(
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
+                          error: (e, _) => ErrorState(
+                            compact: true,
+                            error: e,
+                            onRetry: () => ref.invalidate(addressesProvider),
                           ),
-                          const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            onPressed: () => _showAddAddressDialog(),
-                            icon: const Icon(Icons.add),
-                            label: const TrText('Adicionar endereço'),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                          data: (addresses) {
+                            if (_selectedAddressId == null &&
+                                addresses.isNotEmpty) {
+                              final def = addresses.firstWhere(
+                                (a) => a.isDefault,
+                                orElse: () => addresses.first,
+                              );
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted && _selectedAddressId == null) {
+                                  setState(() => _selectedAddressId = def.id);
+                                }
+                              });
+                            }
+                            return Column(
+                              children: [
+                                const _FulfilmentChoice(),
+                                ...addresses.map(
+                                  (addr) => _AddressCard(
+                                    address: addr,
+                                    isSelected: _selectedAddressId == addr.id,
+                                    onTap: () => setState(
+                                      () => _selectedAddressId = addr.id,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  onPressed: () => _showAddAddressDialog(),
+                                  icon: const Icon(Icons.add),
+                                  label: const TrText('Adicionar endereço'),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
                 ),
                 Step(
                   title: const TrText('Pagamento'),
@@ -174,21 +189,28 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _createOrder() async {
     setState(() => _isCreatingOrder = true);
     try {
-      final addresses = ref.read(addressesProvider).value ?? [];
-      if (addresses.isEmpty || _selectedAddressId == null)
-        throw StateError('Adicione e seleccione um endereço de entrega.');
-      final selectedAddr = addresses.firstWhere(
-        (a) => a.id == _selectedAddressId,
-      );
-      if (selectedAddr.fullAddress.trim().isEmpty ||
-          selectedAddr.city.trim().isEmpty)
-        throw StateError('O endereço seleccionado está incompleto.');
+      final fulfilment = ref.read(fulfilmentProvider);
+      var address = '';
+      if (fulfilment == 'delivery') {
+        final addresses = ref.read(addressesProvider).value ?? [];
+        if (addresses.isEmpty || _selectedAddressId == null) {
+          throw StateError('Adicione e seleccione um endereço de entrega.');
+        }
+        final selectedAddr = addresses.firstWhere(
+          (a) => a.id == _selectedAddressId,
+        );
+        if (selectedAddr.fullAddress.trim().isEmpty ||
+            selectedAddr.city.trim().isEmpty) {
+          throw StateError('O endereço seleccionado está incompleto.');
+        }
+        address = '${selectedAddr.fullAddress}, ${selectedAddr.city}';
+      }
       final quote = await ref.read(quoteProvider.future);
       await ref
           .read(orderActionsProvider)
           .checkout(
-            deliveryAddress:
-                '${selectedAddr.fullAddress}, ${selectedAddr.city}',
+            deliveryAddress: address,
+            fulfilment: fulfilment,
             couponCode: ref.read(couponCodeProvider),
             expectedTotal: quote.total,
           );
@@ -359,6 +381,34 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FulfilmentChoice extends ConsumerWidget {
+  const _FulfilmentChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SegmentedButton<String>(
+        segments: const [
+          ButtonSegment(
+            value: 'delivery',
+            icon: Icon(Icons.local_shipping_outlined),
+            label: TrText('Entrega'),
+          ),
+          ButtonSegment(
+            value: 'pickup',
+            icon: Icon(Icons.storefront_outlined),
+            label: TrText('Recolha no local'),
+          ),
+        ],
+        selected: {ref.watch(fulfilmentProvider)},
+        onSelectionChanged: (v) =>
+            ref.read(fulfilmentProvider.notifier).state = v.first,
       ),
     );
   }

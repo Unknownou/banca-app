@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/coupons/data/coupons_api.dart';
+import '../../features/logistics/logistics_api.dart';
 import '../../features/seller/screens/seller_advertising_screen.dart';
 import '../config/env_config.dart';
 import '../network/api_client.dart';
@@ -47,6 +48,8 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
     'coupons',
     'promotions',
     'reviews',
+    'delivery_job',
+    'courier',
   ];
 
   bool get _enabled => !EnvConfig.current.useMockData;
@@ -130,6 +133,11 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
     _pending.clear();
     bool has(List<String> tables) => tables.any(changed.contains);
 
+    if (has(['delivery_job', 'purchase', 'notifications', 'courier'])) {
+      ref.invalidate(trackingProvider);
+      ref.invalidate(courierJobsProvider);
+      ref.invalidate(myCourierProvider);
+    }
     if (has(['profile', 'seller_kyc', 'seller_profile'])) {
       // the router moves the user when an application is decided
       ref.read(authProvider.notifier).restore();

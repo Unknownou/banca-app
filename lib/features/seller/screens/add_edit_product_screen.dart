@@ -33,6 +33,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   final _priceController = TextEditingController();
   final _originalPriceController = TextEditingController();
   final _stockController = TextEditingController();
+  final _weightController = TextEditingController(text: '1');
   String _selectedCategoryId = 'moda';
   bool _isLoading = false;
   bool _initialized = false;
@@ -92,6 +93,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
     _priceController.dispose();
     _originalPriceController.dispose();
     _stockController.dispose();
+    _weightController.dispose();
     super.dispose();
   }
 
@@ -105,6 +107,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       _originalPriceController.text = product.originalPrice!.toStringAsFixed(0);
     }
     _stockController.text = product.stock.toString();
+    _weightController.text = product.weightKg.toString();
     _selectedCategoryId = product.categoryId;
     for (var i = 0; i < 3 && i < product.imageUrls.length; i++) {
       _savedPhotos[i] = product.imageUrls[i];
@@ -127,6 +130,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
           ? double.parse(_originalPriceController.text)
           : null;
       final stock = int.tryParse(_stockController.text) ?? 0;
+      final weight = double.parse(_weightController.text.replaceAll(',', '.'));
 
       final repo = ref.read(productRepositoryProvider);
       for (var i = 0; i < 3; i++) {
@@ -151,6 +155,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             originalPrice: originalPrice,
             categoryId: _selectedCategoryId,
             stock: stock,
+            weightKg: weight,
             imageUrls: [...photos, ...existing.imageUrls.skip(3)],
           ),
         );
@@ -167,6 +172,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             sellerId: '',
             sellerName: '',
             stock: stock,
+            weightKg: weight,
             createdAt: DateTime.now(),
           ),
         );
@@ -320,6 +326,22 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                 keyboardType: TextInputType.number,
                 validator: Validators.stock,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _weightController,
+                decoration: const InputDecoration(
+                  label: TrText('Peso com embalagem (kg)'),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (v) {
+                  final kg = double.tryParse((v ?? '').replaceAll(',', '.'));
+                  return kg == null || kg <= 0 || kg > 1000
+                      ? 'Indique o peso em kg'
+                      : null;
+                },
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(

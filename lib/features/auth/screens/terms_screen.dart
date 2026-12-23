@@ -43,7 +43,7 @@ class TermsScreen extends StatelessWidget {
               '• O utilizador deve fornecer informações verdadeiras e actualizadas.\n'
                   '• Cada pessoa pode ter apenas uma conta.\n'
                   '• O utilizador é responsável pela segurança da sua conta e senha.\n'
-                  '• Vendedores devem completar a verificação KYC (Bilhete de Identidade, foto do estabelecimento).',
+                  '• Vendedores e estafetas só começam a operar depois de a BANCA verificar os seus documentos.',
             ),
             _buildSection(
               '4. Carteira Digital',
@@ -54,15 +54,19 @@ class TermsScreen extends StatelessWidget {
             ),
             _buildSection(
               '5. Comissões e Taxas',
-              '• A plataforma cobra 15% sobre cada venda (12% BANCA + 3% Paysuite).\n'
-                  '• As comissões são deduzidas automaticamente do valor da venda.\n'
-                  '• O vendedor recebe 85% do valor de cada venda na sua carteira.',
+              '• A plataforma cobra 15% sobre o valor dos produtos de cada venda.\n'
+                  '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.\n'
+                  '• A taxa de entrega é do estafeta, menos a percentagem da plataforma.\n'
+                  '• As comissões são deduzidas automaticamente quando a venda é concluída.',
             ),
             _buildSection(
-              '6. Pagamentos e Escrow',
-              '• Os pagamentos são retidos em escrow até a confirmação de entrega.\n'
-                  '• O comprador tem 48 horas para confirmar a recepção do produto.\n'
-                  '• Após 7 dias sem reclamação, o pagamento é automaticamente libertado ao vendedor.',
+              '6. Pagamentos e Códigos de Entrega',
+              '• O valor pago fica retido pela BANCA até a encomenda ser entregue.\n'
+                  '• O comprador recebe um código e só o deve dar quando tiver a encomenda nas mãos.\n'
+                  '• Dar o código confirma a recepção e liberta o pagamento ao vendedor e ao estafeta.\n'
+                  '• Se o código não for dado, o estafeta pode declarar a entrega com fotografia; o pagamento é libertado 48 horas depois se não houver contestação.\n'
+                  '• Na recolha no local sem código, a BANCA analisa a prova e decide.\n'
+                  '• Uma encomenda contestada fica retida até decisão da BANCA.',
             ),
             _buildSection(
               '7. Responsabilidades do Vendedor',
@@ -80,9 +84,18 @@ class TermsScreen extends StatelessWidget {
             ),
             _buildSection(
               '9. Cancelamento e Reembolsos',
-              '• O comprador pode cancelar antes do envio do produto.\n'
+              '• Na entrega, o comprador pode cancelar enquanto nenhum estafeta tiver aceite.\n'
+                  '• O vendedor pode cancelar antes de entregar a encomenda.\n'
                   '• Reembolsos são processados para a carteira digital.\n'
-                  '• Disputas são mediadas pela equipa BANCA.',
+                  '• Disputas são decididas pela equipa BANCA com base nas provas apresentadas.',
+            ),
+            _buildSection(
+              '9-A. Estafetas e Empresas de Entrega',
+              '• O registo exige documentos pessoais, fotografias do veículo e, para veículos a motor, carta de condução e matrícula.\n'
+                  '• O primeiro a aceitar um pedido fica responsável por ele.\n'
+                  '• O estafeta recebe o código do vendedor ao recolher e o código do cliente ao entregar.\n'
+                  '• Uma entrega não recolhida em 3 horas volta à fila.\n'
+                  '• Declarações falsas levam à suspensão da conta e à retenção do pagamento.',
             ),
             _buildSection(
               '10. Eliminação de Conta',

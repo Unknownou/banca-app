@@ -2,6 +2,7 @@ import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/models/order.dart';
@@ -201,20 +202,15 @@ class _OrdersList extends StatelessWidget {
               child: const TrText('Cancelar'),
             ),
             ElevatedButton(
-              onPressed: () => _updateStatus(
-                context,
-                order.id,
-                OrderStatus.inTransit,
-                'Enviado',
-              ),
-              child: const TrText('Marcar Enviado'),
+              onPressed: () => context.push('/order/${order.id}'),
+              child: const TrText('Entregar / ver código'),
             ),
           ],
         );
       case OrderStatus.inTransit:
-        return const TrText(
-          'Aguarda confirmação do comprador',
-          style: TextStyle(fontSize: 12),
+        return TextButton(
+          onPressed: () => context.push('/order/${order.id}'),
+          child: const TrText('Acompanhar'),
         );
       case OrderStatus.delivered:
         return Container(
