@@ -25,12 +25,13 @@ import '../mock/repositories/mock_tracking_repository.dart';
 import '../mock/repositories/mock_loyalty_repository.dart';
 
 import '../supabase/repositories/supabase_auth_repository.dart';
+import '../supabase/repositories/supabase_product_repository.dart';
 import '../supabase/repositories/supabase_wallet_repository.dart';
 
 bool get _useMock => EnvConfig.current.useMockData;
 
 final productRepositoryProvider = Provider<ProductRepository>(
-  (ref) => MockProductRepository(),
+  (ref) => _useMock ? MockProductRepository() : SupabaseProductRepository(),
 );
 
 final orderRepositoryProvider = Provider<OrderRepository>(
