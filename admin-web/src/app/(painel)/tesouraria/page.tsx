@@ -19,13 +19,16 @@ export default async function TesourariaPage() {
     redirect('/?erro=sem-permissao');
   }
 
-  const [{ data: settings }, { data: withdrawals, error }] = await Promise.all([
+  const [{ data: settings }, { data: withdrawals, error }, { data: recipientRequests }] = await Promise.all([
     db.from('commission_treasury_settings')
       .select('receiving_phone,daily_limit_cents,per_withdrawal_limit_cents')
       .eq('id', true).maybeSingle(),
     db.from('commission_withdrawals')
       .select('id,amount_cents,status,requested_at,requested_by,approved_by,expires_at')
       .order('requested_at', { ascending: false }).limit(50),
+    db.from('commission_treasury_setting_requests')
+      .select('id,new_receiving_phone,status,requested_by,requested_at,expires_at')
+      .order('requested_at', { ascending: false }).limit(20),
   ]);
 
   return (
@@ -52,8 +55,8 @@ export default async function TesourariaPage() {
         </div>
       </section>
       {error ? <Notice title="Não foi possível carregar os pedidos">{error.message}</Notice> : (
-        <TreasuryClient withdrawals={withdrawals ?? []} currentUserId={admin.id}
-          canRequest={Boolean(settings?.receiving_phone)} />
+        <TreasuryClient withdrawals={withdrawals ?? []} recipientRequests={recipientRequests ?? []} currentUserId={admin.id}
+          receivingPhone={settings?.receiving_phone ?? null} canRequest={Boolean(settings?.receiving_phone)} />
       )}
     </div>
   );
