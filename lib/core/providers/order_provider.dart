@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
+import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/server_checkout.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
@@ -18,6 +19,21 @@ final sellerOrdersProvider = FutureProvider<List<Order>>((ref) {
   final user = ref.watch(authProvider).user;
   if (user == null) return Future.value([]);
   return repo.getBySeller(user.id);
+});
+
+/// Live order feed for the seller. Supabase repositories stream Postgres
+/// changes; mock repositories emit the current snapshot once.
+final sellerOrdersRealtimeProvider = StreamProvider.autoDispose<List<Order>>((
+  ref,
+) {
+  final repo = ref.watch(orderRepositoryProvider);
+  final user = ref.watch(authProvider).user;
+  if (user == null) return Stream.value(const <Order>[]);
+
+  if (repo is SellerOrderStreamRepository) {
+    return repo.watchBySeller(user.id);
+  }
+  return Stream.fromFuture(repo.getBySeller(user.id));
 });
 
 final orderDetailProvider = FutureProvider.family<Order?, String>((
@@ -100,6 +116,7 @@ class OrderActions {
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(sellerOrdersRealtimeProvider);
     for (final order in createdOrders) {
       ref.invalidate(orderDetailProvider(order.id));
     }
@@ -121,6 +138,7 @@ class OrderActions {
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(sellerOrdersRealtimeProvider);
   }
 
   Future<void> confirmDelivery(String orderId) async {
@@ -155,6 +173,7 @@ class OrderActions {
     );
     ref.invalidate(buyerOrdersProvider);
     ref.invalidate(sellerOrdersProvider);
+    ref.invalidate(sellerOrdersRealtimeProvider);
     ref.invalidate(orderDetailProvider(orderId));
     return order;
   }
