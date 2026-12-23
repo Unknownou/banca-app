@@ -5,6 +5,16 @@ import '../../../core/network/api_client.dart';
 import '../../repositories/product_repository.dart';
 
 class SupabaseProductRepository implements ProductRepository {
+  /// A search term is interpolated into a PostgREST `or=` expression, where
+  /// `,` `.` `(` `)` `:` `"` are structural and `%` `_` `*` are pattern
+  /// wildcards. Dropping them keeps a crafted term from rewriting the filter.
+  static String _sanitizeSearch(String query) {
+    return query
+        .replaceAll(RegExp(r'[,.():"\\%_*]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
   SupabaseClient get _client => ApiClient.client;
 
   @override
@@ -57,8 +67,9 @@ class SupabaseProductRepository implements ProductRepository {
         .eq('active', true)
         .eq('approval_status', 'approved');
 
-    if (query != null && query.isNotEmpty) {
-      q = q.or('name.ilike.%$query%,description.ilike.%$query%');
+    final safeQuery = query == null ? '' : _sanitizeSearch(query);
+    if (safeQuery.isNotEmpty) {
+      q = q.or('name.ilike."%$safeQuery%",description.ilike."%$safeQuery%"');
     }
     if (categoryId != null) {
       q = q.eq('category', categoryId);
