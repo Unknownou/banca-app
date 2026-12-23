@@ -71,7 +71,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (mounted) _textController.forward();
     });
 
-    Future.delayed(const Duration(milliseconds: 2600), () {
+    Future.delayed(const Duration(milliseconds: 2600), () async {
+      if (!mounted) return;
+      await ref.read(authProvider.notifier).restore();
       if (!mounted) return;
       final auth = ref.read(authProvider);
       if (auth.isAuthenticated) {

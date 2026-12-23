@@ -121,21 +121,21 @@ class SellerProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/seller/settings'),
           ),
           const SizedBox(height: 16),
-          _SectionLabel(label: 'Mudar de Ambiente'),
-          Row(
-            children: [
-              Expanded(
-                child: _ModeCard(
-                  icon: Icons.shopping_bag_outlined,
-                  label: 'Comprador',
-                  color: AppColors.primary,
-                  onTap: () {
-                    ref.read(authProvider.notifier).switchMode(AppMode.buyer);
-                    context.go('/');
-                  },
-                ),
-              ),
-            ],
+          _SectionLabel(label: 'Conta'),
+          _MenuItem(
+            icon: Icons.account_balance_wallet_outlined,
+            label: 'Minha Carteira',
+            onTap: () => context.push('/wallet'),
+          ),
+          _MenuItem(
+            icon: Icons.notifications_outlined,
+            label: 'Notificações',
+            onTap: () => context.push('/notifications'),
+          ),
+          _MenuItem(
+            icon: Icons.person_outline,
+            label: 'Editar Perfil',
+            onTap: () => context.push('/edit-profile'),
           ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
@@ -156,49 +156,6 @@ class SellerProfileScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ModeCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ModeCard({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 6),
-            TrText(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

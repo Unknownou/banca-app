@@ -1,3 +1,5 @@
+import 'package:banca_app/core/models/seller_application.dart';
+
 import '../../../core/models/user.dart';
 import '../../repositories/auth_repository.dart';
 
@@ -67,26 +69,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> submitKyc({
-    required String nuit,
-    required String biNumber,
-    required String biPhotoFrontUrl,
-    required String biPhotoBackUrl,
-    required String selfieUrl,
-    required String establishmentPhotoUrl,
-    required String storeName,
-    required String storeCategory,
-  }) async {
-    await Future.delayed(const Duration(seconds: 1));
-    if (_currentUser != null) {
-      _currentUser = _currentUser!.copyWith(
-        kycStatus: KycStatus.pending,
-        nuit: nuit,
-        biNumber: biNumber,
-        isSeller: true,
-      );
-    }
-  }
+  Future<void> submitKyc(SellerApplication application) async {}
 
   @override
   Future<void> deleteAccount() async {

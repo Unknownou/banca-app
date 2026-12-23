@@ -19,7 +19,12 @@ class OtpVerificationSheet extends ConsumerStatefulWidget {
     super.key,
     required this.phone,
     required this.onVerified,
+    this.onSubmit,
   });
+
+  /// When set, it receives the code and password instead of the sheet
+  /// creating the account itself.
+  final void Function(String code, String password)? onSubmit;
 
   @override
   ConsumerState<OtpVerificationSheet> createState() =>
@@ -113,6 +118,11 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
 
     if (password != confirmPassword) {
       AppSnackbar.error(context, 'As senhas não coincidem');
+      return;
+    }
+
+    if (widget.onSubmit != null) {
+      widget.onSubmit!(code, password);
       return;
     }
 

@@ -28,6 +28,11 @@ class KycPendingScreen extends ConsumerWidget {
               else
                 _buildPending(context),
               const Spacer(),
+              TextButton.icon(
+                icon: const Icon(Icons.refresh),
+                label: const TrText('Verificar estado'),
+                onPressed: () => ref.read(authProvider.notifier).restore(),
+              ),
               _buildBottomActions(context, ref, kycStatus),
             ],
           ),
@@ -90,7 +95,7 @@ class KycPendingScreen extends ConsumerWidget {
         _InfoCard(
           icon: Icons.notifications_outlined,
           title: 'Notificação',
-          description: 'Receberá um SMS quando a sua conta for aprovada ou se precisarmos de mais informações.',
+          description: 'Receberá uma notificação quando a sua conta for aprovada ou se faltar algum documento.',
         ),
       ],
     );

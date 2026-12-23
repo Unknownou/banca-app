@@ -299,4 +299,7 @@ const englishStrings = <String, String>{
   'Avaliar e comentar': 'Rate and comment',
   'Entre na sua conta para avaliar. Não pode avaliar os seus próprios produtos.':
       'Sign in to review. You cannot review your own products.',
+  'Escolher do telemóvel': 'Choose from phone',
+  'Tirar fotografia': 'Take a photo',
+  'Verificar estado': 'Check status',
 };
