@@ -46,3 +46,15 @@ export async function issueCommissionOtp(withdrawalId: string) {
 export async function approveCommissionWithdrawal(withdrawalId: string, otp: string) {
   await treasuryAction({ action: 'approve', withdrawal_id: withdrawalId, otp });
 }
+
+export async function requestRecipientChange(newPhone: string) {
+  await treasuryAction({ action: 'request_recipient_change', new_phone: newPhone });
+}
+
+export async function issueRecipientChangeOtp(requestId: string) {
+  await treasuryAction({ action: 'issue_recipient_otp', request_id: requestId });
+}
+
+export async function approveRecipientChange(requestId: string, otp: string) {
+  await treasuryAction({ action: 'approve_recipient_change', request_id: requestId, otp });
+}
