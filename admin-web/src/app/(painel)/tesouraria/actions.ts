@@ -62,3 +62,7 @@ export async function approveRecipientChange(requestId: string, otp: string) {
 export async function processCommissionPayout(withdrawalId: string) {
   await treasuryAction({ action: 'process_payout', withdrawal_id: withdrawalId });
 }
+
+export async function reconcileCommissionPayout(withdrawalId: string) {
+  await treasuryAction({ action: 'reconcile_payout', withdrawal_id: withdrawalId });
+}
