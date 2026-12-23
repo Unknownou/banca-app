@@ -14,13 +14,17 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "BANCA Admin",
-  description: "Painel de administracao do marketplace BANCA",
+  description: "Painel de administração do marketplace BANCA",
+};
+
+export const viewport = {
+  themeColor: "#001F3F",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="pt"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

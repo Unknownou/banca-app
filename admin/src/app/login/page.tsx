@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BancaLogoTile } from "@/components/BancaLogo";
 import { signIn } from "@/lib/auth";
 
 export default function LoginPage() {
@@ -30,8 +31,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
       <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-[var(--primary)] rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-white text-2xl font-bold">B</span>
+          <div className="flex justify-center mb-4">
+            <BancaLogoTile size={64} animate />
           </div>
           <h1 className="text-2xl font-bold text-[var(--foreground)]">
             BANCA Admin

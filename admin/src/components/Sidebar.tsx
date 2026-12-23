@@ -12,12 +12,14 @@ import {
   MessageSquare,
   Star,
   Megaphone,
+  BadgeDollarSign,
   ShieldAlert,
   Headphones,
   UserCog,
   ClipboardList,
   LogOut,
 } from "lucide-react";
+import BancaLogo from "@/components/BancaLogo";
 import { signOut } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 
@@ -50,6 +52,7 @@ const navSections = [
     label: "Gestão",
     items: [
       { href: "/marketing", label: "Marketing", icon: Megaphone },
+      { href: "/ads", label: "Publicidade", icon: BadgeDollarSign },
       { href: "/security", label: "Segurança", icon: ShieldAlert },
       { href: "/admins", label: "Administradores", icon: UserCog },
       { href: "/audit", label: "Auditoria", icon: ClipboardList },
@@ -70,9 +73,7 @@ export default function Sidebar() {
     <aside className="w-64 bg-[var(--sidebar)] min-h-screen flex flex-col text-white shrink-0">
       <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[var(--yellow)] rounded-xl flex items-center justify-center">
-            <span className="text-[var(--primary)] text-lg font-bold">B</span>
-          </div>
+          <BancaLogo size={40} animate />
           <div>
             <h1 className="font-bold text-lg">BANCA</h1>
             <p className="text-xs text-white/50">Administração</p>
