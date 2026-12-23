@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
@@ -54,7 +55,6 @@ class SupabaseAuthRepository implements AuthRepository {
     final refreshToken = data['refresh_token'] as String;
     final expiresIn = data['expires_in'] as int? ?? 3600;
 
-    // Set session in Supabase client
     final sessionJson = jsonEncode({
       'access_token': accessToken,
       'refresh_token': refreshToken,
@@ -107,12 +107,57 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<User> updateProfile(User user) async {
+    final currentUserId = _auth.currentUser?.id;
+    if (currentUserId == null || currentUserId != user.id) {
+      throw Exception('Não está autorizado a alterar este perfil.');
+    }
+
     await _client.from('profile').update({
-      'full_name': user.name,
+      'full_name': user.name.trim(),
       'province': user.province,
       'avatar_url': user.avatarUrl,
-    }).eq('id', user.id);
-    return _fetchProfile(user.id);
+    }).eq('id', currentUserId);
+    return _fetchProfile(currentUserId);
+  }
+
+  @override
+  Future<String> uploadAvatar({
+    required String filePath,
+    required String contentType,
+    required String extension,
+  }) async {
+    final userId = _auth.currentUser?.id;
+    if (userId == null) throw Exception('Utilizador não autenticado');
+
+    const allowedTypes = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    };
+    final normalizedType = contentType.toLowerCase();
+    final normalizedExtension = extension.toLowerCase().replaceFirst('.', '');
+    if (allowedTypes[normalizedType] != normalizedExtension) {
+      throw Exception('Formato inválido. Use JPG, PNG ou WEBP.');
+    }
+
+    final file = File(filePath);
+    if (!await file.exists()) throw Exception('A imagem seleccionada não existe.');
+    final length = await file.length();
+    if (length == 0 || length > 5 * 1024 * 1024) {
+      throw Exception('A fotografia deve ter no máximo 5 MB.');
+    }
+
+    final objectPath = '$userId/avatar-${DateTime.now().microsecondsSinceEpoch}.$normalizedExtension';
+    await _client.storage.from('profile-photos').upload(
+      objectPath,
+      file,
+      fileOptions: supa.FileOptions(
+        contentType: normalizedType,
+        upsert: false,
+      ),
+    );
+
+    return _client.storage.from('profile-photos').getPublicUrl(objectPath);
   }
 
   @override
@@ -154,9 +199,7 @@ class SupabaseAuthRepository implements AuthRepository {
         .single();
 
     Map<String, dynamic>? wallet;
-
     final isSeller = profileData['role'] == 'seller';
-
     Map<String, dynamic>? sellerKyc;
 
     if (isSeller) {
@@ -195,10 +238,8 @@ class SupabaseAuthRepository implements AuthRepository {
       biPhotoFrontUrl: sellerKyc?['bi_photo_front_url'] as String?,
       biPhotoBackUrl: sellerKyc?['bi_photo_back_url'] as String?,
       selfieUrl: sellerKyc?['selfie_url'] as String?,
-      establishmentPhotoUrl:
-          sellerKyc?['establishment_photo_url'] as String?,
-      kycRejectionReason:
-          sellerKyc?['rejection_reason'] as String?,
+      establishmentPhotoUrl: sellerKyc?['establishment_photo_url'] as String?,
+      kycRejectionReason: sellerKyc?['rejection_reason'] as String?,
       walletId: wallet?['id'] as String?,
     );
   }
