@@ -8,7 +8,6 @@ import {
   requestRecipientChange,
   issueRecipientChangeOtp,
   approveRecipientChange,
-  processCommissionPayout,
 } from './actions';
 
 type Withdrawal = {
