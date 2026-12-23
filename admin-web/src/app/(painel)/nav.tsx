@@ -9,6 +9,7 @@ const links = [
   { href: '/utilizadores', label: 'Utilizadores' },
   { href: '/produtos', label: 'Produtos' },
   { href: '/encomendas', label: 'Encomendas' },
+  { href: '/tesouraria', label: 'Tesouraria' },
 ];
 
 export function Nav({ pendingCount }: { pendingCount: number }) {
