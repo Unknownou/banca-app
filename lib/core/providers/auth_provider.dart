@@ -54,8 +54,7 @@ class AuthState {
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      hasCompletedOnboarding:
-          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       isGuest: isGuest ?? this.isGuest,
       activeMode: activeMode ?? this.activeMode,
       authStep: authStep ?? this.authStep,
@@ -73,10 +72,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier(this._ref) : super(const AuthState());
 
   void enterGuestMode() {
-    state = state.copyWith(
-      hasCompletedOnboarding: true,
-      isGuest: true,
-    );
+    state = state.copyWith(hasCompletedOnboarding: true, isGuest: true);
   }
 
   void completeOnboarding() {
@@ -116,9 +112,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: user,
         hasCompletedOnboarding: true,
         authStep: AuthStep.authenticated,
-        activeMode: user.isAdmin
-            ? AppMode.admin
-            : (user.isSeller ? AppMode.seller : AppMode.buyer),
+        activeMode: user.isAdmin ? AppMode.admin : (user.isSeller ? AppMode.seller : AppMode.buyer),
       );
       return true;
     } catch (e) {
@@ -147,15 +141,39 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: user,
         hasCompletedOnboarding: true,
         authStep: AuthStep.authenticated,
-        activeMode: user.isAdmin
-            ? AppMode.admin
-            : (user.isSeller ? AppMode.seller : AppMode.buyer),
+        activeMode: user.isAdmin ? AppMode.admin : (user.isSeller ? AppMode.seller : AppMode.buyer),
       );
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
+  }
+
+  Future<bool> updateProfile(User updatedUser) async {
+    final currentUser = state.user;
+    if (currentUser == null || currentUser.id != updatedUser.id) return false;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final savedUser = await _ref.read(authRepositoryProvider).updateProfile(updatedUser);
+      state = state.copyWith(user: savedUser, isLoading: false, error: null);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<String> uploadAvatar({
+    required String filePath,
+    required String contentType,
+    required String extension,
+  }) {
+    return _ref.read(authRepositoryProvider).uploadAvatar(
+      filePath: filePath,
+      contentType: contentType,
+      extension: extension,
+    );
   }
 
   Future<void> submitKyc({
