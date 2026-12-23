@@ -21,36 +21,21 @@ class SupabaseAdsRepository implements AdsRepository {
       throw Exception('Escolha o produto que quer destacar');
     }
 
-    // The request reaches the administration through support, so it lands in
-    // the same queue as everything else they answer.
-    final ticket = await _client
-        .from('support_tickets')
-        .insert({
-          'user_id': userId,
-          'subject': 'Pedido de anúncio patrocinado — ${adType.label}',
-          'description':
-              goal + (notes != null && notes.isNotEmpty ? '\n\n$notes' : ''),
-          'category': 'publicidade',
-          'status': 'open',
-          'priority': 'normal',
-        })
-        .select('id')
-        .single();
-
+    final result = await _client.rpc(
+      'submit_ad_promotion_request',
+      params: {
+        'p_ad_type': adType.dbValue,
+        'p_product_id': adType == AdType.product ? productId : null,
+        'p_goal': goal.trim(),
+        'p_notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
+      },
+    );
+    final requestId = result['ad_request_id'] as String;
     final data = await _client
         .from('ad_requests')
-        .insert({
-          'seller_id': userId,
-          'ticket_id': ticket['id'],
-          'ad_type': adType.dbValue,
-          'product_id': productId,
-          'goal': goal,
-          'notes': notes,
-          'status': 'pending',
-        })
         .select('*, product:product_id(name)')
+        .eq('id', requestId)
         .single();
-
     return AdRequest.fromJson(data);
   }
 
