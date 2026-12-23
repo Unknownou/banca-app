@@ -13,6 +13,8 @@ class Order {
   final String deliveryAddress;
   final String paymentMethod;
   final DateTime createdAt;
+  final double? commissionAmount;
+  final double? sellerNetAmount;
   final List<OrderStatusUpdate> statusHistory;
   final int estimatedDeliveryDaysMin;
   final int estimatedDeliveryDaysMax;
@@ -30,6 +32,8 @@ class Order {
     required this.deliveryAddress,
     required this.paymentMethod,
     required this.createdAt,
+    this.commissionAmount,
+    this.sellerNetAmount,
     this.statusHistory = const [],
     this.estimatedDeliveryDaysMin = 2,
     this.estimatedDeliveryDaysMax = 5,
@@ -51,6 +55,8 @@ class Order {
       deliveryAddress: json['delivery_address'] as String,
       paymentMethod: json['payment_method'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
+      commissionAmount: (json['commission'] as num?)?.toDouble(),
+      sellerNetAmount: (json['seller_net'] as num?)?.toDouble(),
       statusHistory: json['status_history'] != null
           ? (json['status_history'] as List)
                 .map(
@@ -79,6 +85,8 @@ class Order {
       'delivery_address': deliveryAddress,
       'payment_method': paymentMethod,
       'created_at': createdAt.toIso8601String(),
+      'commission': commissionAmount,
+      'seller_net': sellerNetAmount,
       'status_history': statusHistory.map((s) => s.toJson()).toList(),
       'estimated_delivery_days_min': estimatedDeliveryDaysMin,
       'estimated_delivery_days_max': estimatedDeliveryDaysMax,
@@ -109,6 +117,8 @@ class Order {
     String? deliveryAddress,
     String? paymentMethod,
     DateTime? createdAt,
+    double? commissionAmount,
+    double? sellerNetAmount,
     List<OrderStatusUpdate>? statusHistory,
     int? estimatedDeliveryDaysMin,
     int? estimatedDeliveryDaysMax,
@@ -126,6 +136,8 @@ class Order {
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       createdAt: createdAt ?? this.createdAt,
+      commissionAmount: commissionAmount ?? this.commissionAmount,
+      sellerNetAmount: sellerNetAmount ?? this.sellerNetAmount,
       statusHistory: statusHistory ?? this.statusHistory,
       estimatedDeliveryDaysMin:
           estimatedDeliveryDaysMin ?? this.estimatedDeliveryDaysMin,
