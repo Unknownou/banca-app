@@ -8,6 +8,7 @@ import {
   requestRecipientChange,
   issueRecipientChangeOtp,
   approveRecipientChange,
+  processCommissionPayout,
 } from './actions';
 
 type Withdrawal = {
@@ -182,6 +183,21 @@ export function TreasuryClient({
                     <p className="text-xs text-banca-muted">
                       Aguarda o outro Super Admin. Não podes aprovar o teu próprio pedido.
                     </p>
+                  ) : null}
+                  {w.status === 'approved' ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => run(w.id, () => processCommissionPayout(w.id))}
+                        className="rounded-lg bg-banca-primary px-3 py-2 text-sm text-white disabled:opacity-50"
+                      >
+                        Processar via PaySuite
+                      </button>
+                      <span className="text-xs text-banca-muted">
+                        Exige activação segura da integração na função.
+                      </span>
+                    </div>
                   ) : null}
                   {messages[w.id] ? (
                     <p className="text-sm text-banca-muted">{messages[w.id]}</p>
