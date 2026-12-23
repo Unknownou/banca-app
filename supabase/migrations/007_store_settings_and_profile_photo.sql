@@ -1,11 +1,15 @@
 -- =============================================================================
--- NÃO APLICADA EM PRODUÇÃO. Aguarda aprovação do utilizador.
+-- APLICADA EM PRODUÇÃO, tal como está neste ficheiro, com a aprovação do
+-- utilizador (23/12/2026). Aplicada pela outra sessão (dona das migrações) e
+-- verificada de forma independente:
+--   * permissões e as 7 validações existem na base;
+--   * numa transacção desfeita, como `authenticated`: vendedor e cliente gravam
+--     nome, província e foto; o vendedor grava todos os campos da loja; e
+--     continuam recusados a auto-verificação, mudar dono/slug, tornar-se admin,
+--     alterar o telefone de registo, URLs de imagem externos, e (para um cliente
+--     ou outro vendedor) editar a loja alheia.
 --
--- Testada na base de produção dentro de uma transacção que se desfez (13 casos:
--- as duas escritas reais da app passam, e todas as tentativas de abuso são
--- recusadas). A base viva não foi alterada.
---
--- O número 007 é provisório: renumerar se outro ramo ocupar este.
+-- O número 007 foi mantido porque a migração foi aplicada com este conteúdo.
 -- =============================================================================
 --
 -- Definições da loja e foto de perfil: o que faltava para gravar.
