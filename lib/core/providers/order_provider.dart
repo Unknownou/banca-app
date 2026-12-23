@@ -4,6 +4,7 @@ import '../../data/di/repositories_module.dart';
 import '../../data/repositories/server_checkout.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
+import '../../core/network/api_client.dart';
 import 'cart_provider.dart';
 
 final buyerOrdersProvider = FutureProvider<List<Order>>((ref) {
@@ -161,3 +162,14 @@ class OrderActions {
 }
 
 final orderActionsProvider = Provider((ref) => OrderActions(ref));
+
+
+// Live seller analytics are aggregated by PostgreSQL using auth.uid().
+// The database function applies seller ownership and RLS; no client-supplied
+// seller id is accepted.
+final sellerAnalyticsProvider = FutureProvider.family<Map<String, dynamic>, int>((ref, days) async {
+  final user = ref.watch(authProvider).user;
+  if (user == null || !user.isSeller) return <String, dynamic>{};
+  final result = await ApiClient.client.rpc('get_seller_analytics', params: {'p_days': days});
+  return Map<String, dynamic>.from(result as Map);
+});

@@ -120,6 +120,11 @@ class SellerProfileScreen extends ConsumerWidget {
             label: 'Definições da Loja',
             onTap: () => context.push('/seller/settings'),
           ),
+          _MenuItem(
+            icon: Icons.assignment_return_outlined,
+            label: 'Pedidos de Devolução',
+            onTap: () => context.push('/seller/returns'),
+          ),
           const SizedBox(height: 16),
           _SectionLabel(label: 'Conta'),
           _MenuItem(
