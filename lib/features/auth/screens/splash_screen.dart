@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/banca_logo.dart';
+import '../../../core/widgets/liquid_waves.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -69,7 +70,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (mounted) _textController.forward();
     });
 
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(milliseconds: 2600), () {
       if (!mounted) return;
       final auth = ref.read(authProvider);
       if (auth.isAuthenticated) {
@@ -108,8 +109,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             stops: [0.0, 0.3, 0.7, 1.0],
           ),
         ),
-        child: Center(
-          child: Column(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: LiquidWaves()),
+            Center(
+              child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedBuilder(
@@ -146,7 +150,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'O marketplace de Moçambique',
+                        'Abra a tua banca online.',
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w400,
@@ -174,6 +178,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               ),
             ],
           ),
+            ),
+          ],
         ),
       ),
     );
