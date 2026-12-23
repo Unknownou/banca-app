@@ -33,12 +33,12 @@ export function TreasuryClient({ withdrawals, currentUserId, canRequest }: {
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
-  function run(id: string, task: () => Promise<unknown>) {
+  function run(id: string, task: () => Promise<unknown>, reload = true) {
     startTransition(async () => {
       try {
         const result = await task();
         setMessages((old) => ({ ...old, [id]: JSON.stringify(result) }));
-        window.location.reload();
+        if (reload) window.location.reload();
       } catch (error) {
         setMessages((old) => ({ ...old, [id]: error instanceof Error ? error.message : 'Erro inesperado.' }));
       }
@@ -87,7 +87,7 @@ export function TreasuryClient({ withdrawals, currentUserId, canRequest }: {
                   </div>
                   {awaiting && !isRequester ? (
                     <div className="flex flex-wrap items-end gap-2">
-                      <button type="button" disabled={pending} onClick={() => run(w.id, () => issueCommissionOtp(w.id))}
+                      <button type="button" disabled={pending} onClick={() => run(w.id, () => issueCommissionOtp(w.id), false)}
                         className="rounded-lg border border-banca-primary px-3 py-2 text-sm text-banca-primary disabled:opacity-50">
                         Enviar OTP para o meu telefone
                       </button>
