@@ -9,6 +9,7 @@ import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/extensions/string_extensions.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/company_credits.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -419,6 +420,7 @@ class ProfileScreen extends ConsumerWidget {
             icon: const Icon(Icons.logout),
             label: const TrText('Sair'),
           ),
+          const CompanyCredits(),
           const SizedBox(height: 12),
           Center(
             child: TextButton.icon(

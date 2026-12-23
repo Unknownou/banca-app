@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "./Sidebar";
+import CompanyCredits from "./CompanyCredits";
 
 export default function AdminLayout({
   children,
@@ -66,6 +67,7 @@ export default function AdminLayout({
           </div>
         </header>
         <div className="p-8">{children}</div>
+        <CompanyCredits />
       </main>
     </div>
   );

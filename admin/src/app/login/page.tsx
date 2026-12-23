@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BancaLogoTile } from "@/components/BancaLogo";
 import { signIn } from "@/lib/auth";
+import CompanyCredits from "@/components/CompanyCredits";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,6 +84,7 @@ export default function LoginPage() {
             {loading ? "A entrar..." : "Entrar"}
           </button>
         </form>
+        <CompanyCredits />
       </div>
     </div>
   );
