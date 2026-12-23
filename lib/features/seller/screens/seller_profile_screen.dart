@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/company_credits.dart';
 
 class SellerProfileScreen extends ConsumerWidget {
   const SellerProfileScreen({super.key});
@@ -153,6 +154,7 @@ class SellerProfileScreen extends ConsumerWidget {
             icon: const Icon(Icons.logout),
             label: const TrText('Sair'),
           ),
+          const CompanyCredits(),
           const SizedBox(height: 20),
           const Center(
             child: TrText(

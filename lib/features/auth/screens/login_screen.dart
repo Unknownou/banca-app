@@ -10,6 +10,7 @@ import '../../../core/theme/design_tokens.dart';
 import '../../../core/utils/operator_detector.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/company_credits.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -258,6 +259,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
+                const CompanyCredits(),
               ],
             ),
           ),

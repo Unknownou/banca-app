@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/company_credits.dart';
 
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
@@ -116,6 +117,7 @@ class TermsScreen extends StatelessWidget {
                   '• Telefone: +258 84 000 0000\n'
                   '• Website: www.banca.co.mz',
             ),
+            const CompanyCredits(),
             const SizedBox(height: 32),
           ],
         ),

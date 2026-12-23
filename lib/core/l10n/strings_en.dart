@@ -378,4 +378,6 @@ const englishStrings = <String, String>{
   'Deve aceitar os Termos e Condições':
       'You must accept the Terms and Conditions',
   'Ver os Termos e Condições': 'View the Terms and Conditions',
+  'Um aplicativo feito pela empresa DeliGo Triunfal, Lda. Todos os direitos reservados.':
+      'An app made by DeliGo Triunfal, Lda. All rights reserved.',
 };

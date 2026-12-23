@@ -8,6 +8,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/banca_logo.dart';
 import '../../../core/widgets/liquid_waves.dart';
+import '../../../core/widgets/company_credits.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -115,6 +116,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         child: Stack(
           children: [
             const Positioned.fill(child: LiquidWaves()),
+            const Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(child: CompanyCredits(color: Colors.white70)),
+            ),
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
