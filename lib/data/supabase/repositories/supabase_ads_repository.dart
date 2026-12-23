@@ -76,7 +76,7 @@ class SupabaseAdsRepository implements AdsRepository {
     int limit = 10,
   }) async {
     final data = await _client.rpc(
-      'get_sponsored_ads',
+      'get_sponsored_ads_v2',
       params: {'p_placement': placement, 'p_limit': limit},
     );
 
