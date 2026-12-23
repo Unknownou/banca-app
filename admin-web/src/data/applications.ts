@@ -8,48 +8,103 @@ const KYC_BUCKET = 'kyc-documents';
 /** Minutos, não horas: são documentos de identificação. */
 const SIGNED_URL_SECONDS = 300;
 
-type JoinedRow = {
-  profile_id: string;
-  nif: string | null;
-  bi_number: string | null;
+type KycRow = {
+  id: string;
+  user_id: string;
+  nuit: string;
+  bi_number: string;
   bi_photo_front_url: string | null;
   bi_photo_back_url: string | null;
   selfie_url: string | null;
   establishment_photo_url: string | null;
-  payout_method: string;
-  payout_phone: string;
-  kyc_status: KycStatus;
-  kyc_rejection_reason: string | null;
-  kyc_submitted_at: string | null;
-  kyc_reviewed_at: string | null;
-  seller_profile: {
-    store_name: string;
-    slug: string;
-    contact_phone: string | null;
-    profile: { full_name: string; phone: string | null; province: string } | null;
-  } | null;
+  store_name: string;
+  store_category: string;
+  status: KycStatus;
+  rejection_reason: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
 };
 
-function toApplication(row: JoinedRow): KycApplication {
-  const store = row.seller_profile;
-  const owner = store?.profile ?? null;
+const SELECT = `
+  id, user_id, nuit, bi_number,
+  bi_photo_front_url, bi_photo_back_url, selfie_url, establishment_photo_url,
+  store_name, store_category,
+  status, rejection_reason, reviewed_by, reviewed_at, created_at
+`;
+
+type Pessoa = { full_name: string | null; phone: string | null; province: string | null };
+
+/**
+ * Os perfis e as lojas de um conjunto de utilizadores, numa consulta cada.
+ *
+ * Não dá para pedir isto ao PostgREST junto com a candidatura: a chave
+ * estrangeira de `seller_kyc.user_id` aponta para `auth.users` e não para
+ * `public.profile`, e sem relação entre as duas tabelas o pedido é recusado
+ * com PGRST200. Duas consultas extra para a página toda, não uma por linha.
+ */
+async function contexto(ids: string[]): Promise<{
+  pessoas: Map<string, Pessoa>;
+  lojas: Map<string, string>;
+}> {
+  const pessoas = new Map<string, Pessoa>();
+  const lojas = new Map<string, string>();
+
+  if (ids.length === 0) return { pessoas, lojas };
+
+  const db = supabaseAdmin();
+  const [perfis, slugs] = await Promise.all([
+    db.from('profile').select('id, full_name, phone, province').in('id', ids),
+    db.from('seller_profile').select('profile_id, slug').in('profile_id', ids),
+  ]);
+
+  if (perfis.error) {
+    throw new Error(`Falha a ler os perfis: ${perfis.error.message}`);
+  }
+  // A loja é acessório: sem ela a candidatura mostra-se à mesma, só sem
+  // endereço. Um erro aqui não deve esconder a fila inteira.
+  if (!slugs.error) {
+    for (const l of slugs.data ?? []) {
+      lojas.set(l.profile_id as string, l.slug as string);
+    }
+  }
+
+  for (const p of perfis.data ?? []) {
+    pessoas.set(p.id as string, {
+      full_name: p.full_name as string | null,
+      phone: p.phone as string | null,
+      province: p.province as string | null,
+    });
+  }
+
+  return { pessoas, lojas };
+}
+
+export function toApplication(
+  row: KycRow,
+  pessoas: Map<string, Pessoa>,
+  lojas: Map<string, string>,
+  revisores: Map<string, string> = new Map(),
+): KycApplication {
+  const dono = pessoas.get(row.user_id);
 
   return {
-    profileId: row.profile_id,
-    storeName: store?.store_name ?? '(loja sem nome)',
-    slug: store?.slug ?? '',
-    ownerName: owner?.full_name ?? '(proprietário desconhecido)',
-    ownerPhone: owner?.phone ?? null,
-    contactPhone: store?.contact_phone ?? null,
-    province: owner?.province ?? '—',
-    nif: row.nif,
+    id: row.id,
+    userId: row.user_id,
+    storeName: row.store_name,
+    storeCategory: row.store_category,
+    slug: lojas.get(row.user_id) ?? null,
+    ownerName: dono?.full_name ?? '(proprietário sem perfil)',
+    ownerPhone: dono?.phone ?? null,
+    province: dono?.province ?? '—',
+    nuit: row.nuit,
     biNumber: row.bi_number,
-    payoutMethod: row.payout_method,
-    payoutPhone: row.payout_phone,
-    status: row.kyc_status,
-    rejectionReason: row.kyc_rejection_reason,
-    submittedAt: row.kyc_submitted_at,
-    reviewedAt: row.kyc_reviewed_at,
+    status: row.status,
+    rejectionReason: row.rejection_reason,
+    reviewedBy: row.reviewed_by,
+    reviewedByName: row.reviewed_by ? (revisores.get(row.reviewed_by) ?? null) : null,
+    submittedAt: row.created_at,
+    reviewedAt: row.reviewed_at,
     documents: {
       biFront: row.bi_photo_front_url,
       biBack: row.bi_photo_back_url,
@@ -59,17 +114,6 @@ function toApplication(row: JoinedRow): KycApplication {
   };
 }
 
-const SELECT = `
-  profile_id, nif, bi_number,
-  bi_photo_front_url, bi_photo_back_url, selfie_url, establishment_photo_url,
-  payout_method, payout_phone,
-  kyc_status, kyc_rejection_reason, kyc_submitted_at, kyc_reviewed_at,
-  seller_profile!inner (
-    store_name, slug, contact_phone,
-    profile!inner ( full_name, phone, province )
-  )
-`;
-
 /**
  * As candidaturas com um dado estado, mais antiga primeiro — quem espera há
  * mais tempo aparece em cima.
@@ -78,32 +122,68 @@ export async function applicationsByStatus(
   status: KycStatus,
 ): Promise<KycApplication[]> {
   const { data, error } = await supabaseAdmin()
-    .from('seller_private')
+    .from('seller_kyc')
     .select(SELECT)
-    .eq('kyc_status', status)
-    .order('kyc_submitted_at', { ascending: true, nullsFirst: false });
+    .eq('status', status)
+    .order('created_at', { ascending: true });
 
   if (error) {
     throw new Error(`Falha a ler as candidaturas: ${error.message}`);
   }
 
-  return (data as unknown as JoinedRow[]).map(toApplication);
+  const linhas = (data ?? []) as unknown as KycRow[];
+  const { pessoas, lojas } = await contexto(linhas.map((l) => l.user_id));
+
+  return linhas.map((l) => toApplication(l, pessoas, lojas));
 }
 
+/** Uma candidatura pelo seu `seller_kyc.id`. */
 export async function applicationById(
-  profileId: string,
+  id: string,
 ): Promise<KycApplication | null> {
   const { data, error } = await supabaseAdmin()
-    .from('seller_private')
+    .from('seller_kyc')
     .select(SELECT)
-    .eq('profile_id', profileId)
+    .eq('id', id)
     .maybeSingle();
 
   if (error) {
     throw new Error(`Falha a ler a candidatura: ${error.message}`);
   }
+  if (!data) return null;
 
-  return data ? toApplication(data as unknown as JoinedRow) : null;
+  const linha = data as unknown as KycRow;
+  const { pessoas, lojas } = await contexto([linha.user_id]);
+
+  // Quem reviu, se já foi revista. `reviewed_by` aponta para auth.users, por
+  // isso o nome vem do perfil com o mesmo id, quando existe.
+  const revisores = new Map<string, string>();
+  if (linha.reviewed_by) {
+    const { data: revisor } = await supabaseAdmin()
+      .from('profile')
+      .select('id, full_name')
+      .eq('id', linha.reviewed_by)
+      .maybeSingle();
+    if (revisor?.full_name) {
+      revisores.set(revisor.id as string, revisor.full_name as string);
+    }
+  }
+
+  return toApplication(linha, pessoas, lojas, revisores);
+}
+
+/** Quantas estão à espera de decisão. */
+export async function pendingCount(): Promise<number> {
+  const { count, error } = await supabaseAdmin()
+    .from('seller_kyc')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'pending');
+
+  if (error) {
+    throw new Error(`Falha a contar as candidaturas: ${error.message}`);
+  }
+
+  return count ?? 0;
 }
 
 /**

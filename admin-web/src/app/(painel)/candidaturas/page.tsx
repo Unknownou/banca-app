@@ -16,7 +16,6 @@ const emptyMessage: Record<KycStatus, string> = {
   pending: 'Nenhuma candidatura à espera de decisão.',
   approved: 'Nenhuma candidatura aprovada.',
   rejected: 'Nenhuma candidatura rejeitada.',
-  none: 'Nenhuma candidatura.',
 };
 
 export default async function CandidaturasPage({
@@ -77,12 +76,12 @@ export default async function CandidaturasPage({
             head={['Loja', 'Proprietário', 'Contacto', 'Província', 'Submetida', '']}
           >
             {applications.map((app) => (
-              <tr key={app.profileId} className="hover:bg-banca-bg">
+              <tr key={app.id} className="hover:bg-banca-bg">
                 <Cell>
                   <span className="font-medium">{app.storeName}</span>
                 </Cell>
                 <Cell muted>{app.ownerName}</Cell>
-                <Cell muted>{phone(app.contactPhone ?? app.ownerPhone)}</Cell>
+                <Cell muted>{phone(app.ownerPhone)}</Cell>
                 <Cell muted>{app.province}</Cell>
                 <Cell muted>
                   {date(app.submittedAt)}
@@ -97,7 +96,7 @@ export default async function CandidaturasPage({
                     ) : app.status === 'approved' ? (
                       <Badge tone="success">Aprovada</Badge>
                     ) : null}
-                    <ButtonLink href={`/candidaturas/${app.profileId}`}>
+                    <ButtonLink href={`/candidaturas/${app.id}`}>
                       Ver
                     </ButtonLink>
                   </div>

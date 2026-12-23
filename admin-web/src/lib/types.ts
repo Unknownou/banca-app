@@ -6,7 +6,14 @@
  * no plural que não existem.
  */
 
-export type KycStatus = 'none' | 'pending' | 'approved' | 'rejected';
+/** Os valores do tipo `kyc_status` em `seller_kyc`. */
+export type KycStatus = 'pending' | 'approved' | 'rejected';
+
+/**
+ * `seller_private.kyc_status` é uma coluna de texto e aceita também 'none'.
+ * É a tabela antiga: o KYC passou para `seller_kyc`, e o portal já não a lê.
+ */
+export type LegacyKycStatus = KycStatus | 'none';
 
 export type PurchaseStatus =
   | 'pending_payment'
@@ -47,28 +54,39 @@ export type SellerPrivate = {
   establishment_photo_url: string | null;
   payout_method: 'mpesa' | 'emola' | 'mkesh';
   payout_phone: string;
-  kyc_status: KycStatus;
+  kyc_status: LegacyKycStatus;
   kyc_rejection_reason: string | null;
   kyc_submitted_at: string | null;
   kyc_reviewed_at: string | null;
 };
 
-/** Uma candidatura na fila, já com a loja e o proprietário juntos. */
+/**
+ * Uma candidatura, tal como `seller_kyc` a guarda, já com o proprietário
+ * junto.
+ *
+ * O proprietário vem de uma segunda consulta e não de um join: a chave
+ * estrangeira de `seller_kyc.user_id` aponta para `auth.users`, não para
+ * `public.profile`, por isso o PostgREST recusa a relação (PGRST200).
+ */
 export type KycApplication = {
-  profileId: string;
+  /** `seller_kyc.id` — é este o identificador que a Edge Function recebe. */
+  id: string;
+  userId: string;
   storeName: string;
-  slug: string;
+  storeCategory: string;
+  /** Só existe depois de aprovada: a loja é criada na aprovação. */
+  slug: string | null;
   ownerName: string;
   ownerPhone: string | null;
-  contactPhone: string | null;
   province: string;
-  nif: string | null;
-  biNumber: string | null;
-  payoutMethod: string;
-  payoutPhone: string;
+  nuit: string;
+  biNumber: string;
   status: KycStatus;
   rejectionReason: string | null;
-  submittedAt: string | null;
+  reviewedBy: string | null;
+  /** Nome de quem decidiu, quando esse administrador ainda tem perfil. */
+  reviewedByName: string | null;
+  submittedAt: string;
   reviewedAt: string | null;
   documents: {
     biFront: string | null;

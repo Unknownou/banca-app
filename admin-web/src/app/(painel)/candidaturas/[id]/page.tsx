@@ -6,6 +6,7 @@ import { applicationById, documentLink } from '@/data/applications';
 import { requireAdmin } from '@/lib/auth';
 import { dateTime, phone } from '@/lib/format';
 
+import { DecisionForm } from './decision-form';
 import { DocumentCard } from './document-card';
 
 export const metadata = { title: 'Candidatura — BANCA Administração' };
@@ -51,10 +52,8 @@ export default async function CandidaturaPage({
             <Badge tone="warning">Por rever</Badge>
           ) : app.status === 'approved' ? (
             <Badge tone="success">Aprovada</Badge>
-          ) : app.status === 'rejected' ? (
-            <Badge tone="error">Rejeitada</Badge>
           ) : (
-            <Badge>Sem submissão</Badge>
+            <Badge tone="error">Rejeitada</Badge>
           )}
         </div>
       </div>
@@ -87,19 +86,18 @@ export default async function CandidaturaPage({
               <Row label="Proprietário" value={app.ownerName} />
               <Row label="Telefone" value={phone(app.ownerPhone)} />
               <Row label="Província" value={app.province} />
-              <Row label="NUIT" value={app.nif ?? '—'} />
-              <Row label="Nº do BI" value={app.biNumber ?? '—'} />
+              <Row label="NUIT" value={app.nuit} />
+              <Row label="Nº do BI" value={app.biNumber} />
             </dl>
           </Panel>
 
-          <Panel title="Loja e pagamento">
+          <Panel title="Loja">
             <dl className="divide-y divide-banca-border text-sm">
               <Row label="Nome" value={app.storeName} />
-              <Row label="Endereço" value={app.slug ? `/${app.slug}` : '—'} />
-              <Row label="Contacto" value={phone(app.contactPhone)} />
+              <Row label="Categoria" value={app.storeCategory} />
               <Row
-                label="Recebe por"
-                value={`${app.payoutMethod} · ${phone(app.payoutPhone)}`}
+                label="Endereço"
+                value={app.slug ? `/${app.slug}` : 'criado na aprovação'}
               />
             </dl>
           </Panel>
@@ -108,6 +106,9 @@ export default async function CandidaturaPage({
             <dl className="divide-y divide-banca-border text-sm">
               <Row label="Submetida" value={dateTime(app.submittedAt)} />
               <Row label="Revista" value={dateTime(app.reviewedAt)} />
+              {app.reviewedByName ? (
+                <Row label="Decidida por" value={app.reviewedByName} />
+              ) : null}
               {app.rejectionReason ? (
                 <Row label="Motivo da rejeição" value={app.rejectionReason} />
               ) : null}
@@ -116,11 +117,16 @@ export default async function CandidaturaPage({
         </div>
       </div>
 
-      <Notice title="Decidir ainda não está disponível">
-        Aprovar e rejeitar escrevem em duas tabelas e têm de deixar registo de
-        auditoria na mesma transação — ou acontece tudo, ou não acontece nada.
-        Isso precisa da migração <code>002</code>, que ainda não foi aplicada.
-      </Notice>
+      {app.status === 'pending' ? (
+        <Panel
+          title="Decisão"
+          description="Aprovar cria a loja e deixa o vendedor publicar. Fica registado quem decidiu."
+        >
+          <div className="p-5">
+            <DecisionForm kycId={app.id} />
+          </div>
+        </Panel>
+      ) : null}
     </div>
   );
 }

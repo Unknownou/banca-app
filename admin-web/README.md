@@ -5,18 +5,23 @@ móvel**: a administração foi removida da app e vive aqui.
 
 Desenho e decisões: [`docs/superpowers/specs/2026-12-22-portal-admin-design.md`](../docs/superpowers/specs/2026-12-22-portal-admin-design.md).
 
-## Estado actual: só de leitura
+## Estado actual
 
-O portal mostra o que existe na plataforma, mas **não altera nada**. Aprovar,
-rejeitar e moderar escrevem em mais do que uma tabela e têm de deixar registo
-de auditoria na mesma transação. Isso precisa da migração `002`, ainda por
-aplicar.
+O portal lê a plataforma e **decide candidaturas de loja**. Moderar produtos e
+encomendas continua por fazer.
+
+Aprovar e rejeitar não escrevem na base de dados a partir daqui: chamam a Edge
+Function `admin-review-kyc`, que verifica o JWT, confirma `is_admin` com a
+chave de serviço, cria a loja, muda o papel do utilizador, actualiza a
+candidatura e deixa registo em `admin_audit_log`. Um caminho de escrita só —
+se o portal escrevesse também, a autorização e a auditoria passariam a viver
+em dois sítios, e um deles acabaria por divergir.
 
 | Ecrã | Estado |
 |---|---|
 | Entrada por email e palavra-passe | Funciona |
 | Painel com métricas da plataforma | Funciona, lê dados reais |
-| Fila de candidaturas de loja | Lista e detalhe; **decidir não** |
+| Fila de candidaturas de loja | Lista, detalhe, aprovar e rejeitar |
 | Utilizadores | Lista |
 | Produtos | Lista; **moderar não** |
 | Encomendas | Lista, com comissão e líquido |
@@ -97,8 +102,15 @@ As tabelas estão no **singular** — `profile`, `seller_profile`,
 migração `001` deste repositório descreve tabelas no plural que **não
 existem**; não a apliques.
 
-O KYC vive em `seller_private` (`kyc_status`, `bi_photo_front_url`, …). A
-tabela `seller_kyc` está vazia e é órfã.
+O KYC vive em **`seller_kyc`** (`status`, `store_name`, `nuit`, `bi_number`,
+`reviewed_by`, `reviewed_at`, …), que é onde a aplicação móvel grava desde o
+commit `b8cab21`. As colunas `kyc_*` de `seller_private` são as antigas: o
+portal já não as lê.
+
+Atenção a uma consequência: `seller_kyc.user_id` aponta para `auth.users`, e
+não para `public.profile`. Não há relação entre as duas tabelas, por isso o
+PostgREST recusa o join com PGRST200 — o nome do proprietário vem de uma
+segunda consulta a `profile`, não de um `select` com `profile(...)`.
 
 ## Por resolver
 

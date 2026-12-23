@@ -1,5 +1,20 @@
 # Portal de administração BANCA — documento de desenho
 
+> **Nota de 2026-12-23 — parte deste desenho foi ultrapassada.**
+>
+> A sessão «Criação de conta e OTP» (commit `b8cab21`) mudou o KYC de
+> `seller_private` para a tabela `seller_kyc`, criou `admin_audit_log` com a
+> forma que a secção 7.5 pedia, e implantou a Edge Function
+> `admin-review-kyc`. O que aqui se diz sobre `seller_private.kyc_*` e sobre
+> a migração `002` deixou de valer: a migração não é precisa, porque
+> `seller_kyc` já tem `reviewed_by` e `reviewed_at`.
+>
+> O portal passou a ler `seller_kyc` e a decidir através dessa função, em vez
+> de escrever na base de dados. O desenho fica como está, por ser o registo
+> do que se decidiu na altura.
+
+
+
 **Data:** 22 de Dezembro de 2026
 **Estado:** proposto, à espera de aprovação
 

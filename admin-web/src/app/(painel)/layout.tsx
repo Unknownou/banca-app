@@ -1,5 +1,5 @@
 import { requireAdmin } from '@/lib/auth';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { pendingCount } from '@/data/applications';
 
 import { logout } from '../entrar/actions';
 import { Nav } from './nav';
@@ -15,10 +15,7 @@ export default async function PainelLayout({
 }) {
   const admin = await requireAdmin();
 
-  const { count } = await supabaseAdmin()
-    .from('seller_private')
-    .select('*', { count: 'exact', head: true })
-    .eq('kyc_status', 'pending');
+  const porRever = await pendingCount();
 
   return (
     <div className="min-h-screen">
@@ -28,7 +25,7 @@ export default async function PainelLayout({
             BANCA
           </p>
 
-          <Nav pendingCount={count ?? 0} />
+          <Nav pendingCount={porRever} />
 
           <div className="ml-auto flex items-center gap-4">
             <div className="text-right">

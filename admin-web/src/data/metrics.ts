@@ -42,7 +42,7 @@ export async function platformMetrics(): Promise<PlatformMetrics> {
     db.from('profile').select('*', head).eq('role', 'buyer'),
     db.from('seller_profile').select('*', head),
     db.from('seller_profile').select('*', head).eq('verified', true),
-    db.from('seller_private').select('*', head).eq('kyc_status', 'pending'),
+    db.from('seller_kyc').select('*', head).eq('status', 'pending'),
     db.from('product').select('*', head),
     db.from('product').select('*', head).eq('active', true),
     db.from('purchase').select('*', head),

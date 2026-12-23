@@ -91,7 +91,7 @@ export default async function PainelPage() {
           <ul className="divide-y divide-banca-border">
             {pending.slice(0, 5).map((app) => (
               <li
-                key={app.profileId}
+                key={app.id}
                 className="flex items-center gap-4 px-5 py-3"
               >
                 <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export default async function PainelPage() {
                 <p className="text-sm text-banca-hint">
                   {sinceNow(app.submittedAt)}
                 </p>
-                <ButtonLink href={`/candidaturas/${app.profileId}`}>
+                <ButtonLink href={`/candidaturas/${app.id}`}>
                   Rever
                 </ButtonLink>
               </li>

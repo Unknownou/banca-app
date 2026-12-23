@@ -66,18 +66,34 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-de-compilacao
-          SUPABASE_SERVICE_ROLE_KEY: chave-de-compilacao
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-publica-de-compilacao
+          SUPABASE_SERVICE_ROLE_KEY: chave-de-servico-de-compilacao
 
-      # A chave de serviço ignora o RLS. Se alguma vez aparecer num ficheiro
-      # servido ao browser, o PR não passa.
-      - name: A chave de serviço não chega ao browser
+      # Rede de segurança, não a defesa principal.
+      #
+      # A defesa principal é o marcador `server-only`, que faz o build falhar
+      # se um componente de cliente importar um módulo que fala com a base de
+      # dados — verificado em concreto neste repositório. O teste
+      # `server-only.test.ts`, que corre no passo acima, exige o marcador em
+      # cada um desses módulos.
+      #
+      # Este passo procura o valor em TODO o resultado do build, e não só em
+      # .next/static: o Next 16 não injecta variáveis sem o prefixo
+      # NEXT_PUBLIC_ no código do cliente, por isso um grep só sobre os
+      # ficheiros estáticos nunca dispara — nem com uma fuga deliberada.
+      # Serve para apanhar o valor escrito à mão ou passado como propriedade.
+      - name: A chave de serviço não aparece no resultado do build
         run: |
-          if grep -rl "chave-de-compilacao" .next/static/ 2>/dev/null; then
-            echo "::error::A chave de serviço apareceu num ficheiro estático servido ao browser."
+          # Primeiro, que haja mesmo onde procurar: um grep sobre uma pasta
+          # vazia passa sempre, e isso não é garantia nenhuma.
+          test "$(find .next -type f | wc -l)" -gt 50 \
+            || { echo "::error::O build não produziu ficheiros que cheguem."; exit 1; }
+
+          if grep -rl --exclude-dir=cache "chave-de-servico-de-compilacao" .next/ 2>/dev/null; then
+            echo "::error::A chave de serviço apareceu no resultado do build."
             exit 1
           fi
-          echo "A chave de serviço não aparece em nenhum ficheiro estático."
+          echo "A chave de serviço não aparece em nenhum ficheiro do build."
 
       - name: Vulnerabilidades nas dependências
         run: npm audit --audit-level=high
