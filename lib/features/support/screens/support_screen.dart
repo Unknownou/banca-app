@@ -82,6 +82,7 @@ class _SupportScreenState extends State<SupportScreen> {
       _subject.clear();
       _description.clear();
       if (!mounted) return;
+      setState(() => _sending = false);
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pedido enviado. A administração já pode recebê-lo.')),
@@ -135,7 +136,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   onPressed: _sending ? null : () async {
                     setSheetState(() {});
                     await _submit();
-                    if (mounted && _sending) setSheetState(() {});
+                    if (mounted) setSheetState(() {});
                   },
                   child: _sending ? const CircularProgressIndicator() : const Text('Enviar pedido'),
                 ),
