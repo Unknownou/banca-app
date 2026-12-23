@@ -1286,4 +1286,38 @@ const englishStrings = <String, String>{
       'The customer changed the delivery address.',
   'Veja o novo endereço na entrega.': 'See the new address on the delivery.',
   'EMERGÊNCIA de estafeta': 'Courier EMERGENCY',
+  '• A BANCA fica com 10% do valor dos produtos de cada venda e 2% da taxa de entrega.': '• BANCA keeps 10% of the product value of each sale and 2% of the delivery fee.',
+  '• A PaySuite cobra 3% em cada depósito na carteira.':
+      '• PaySuite charges 3% on every wallet deposit.',
+  '• O estafeta recebe a taxa de entrega menos os 2%.':
+      '• The courier receives the delivery fee less the 2%.',
+  '• As comissões são descontadas só quando o cliente confirma a recepção.':
+      '• Commissions are taken only when the customer confirms receipt.',
+  '• O valor pago fica retido pela BANCA até o cliente confirmar que recebeu.':
+      '• BANCA holds the payment until the customer confirms receipt.',
+  '• Entrega: quando o estafeta carrega em Cheguei, o cliente recebe o código na aplicação e por notificação, e só o dá com a encomenda nas mãos.': '• Delivery: when the courier taps I have arrived, the customer gets the code in the app and by notification, and gives it only with the order in hand.',
+  '• Recolha na loja: o cliente carrega em Cheguei, o vendedor entrega a encomenda e dá-lhe o código, que o cliente escreve na aplicação.': '• Store pickup: the customer taps I have arrived, the seller hands over the order and gives a code, which the customer types in the app.',
+  '• Só depois dessa confirmação o vendedor, o estafeta e a BANCA recebem.': '• Only after that confirmation do the seller, the courier and BANCA get paid.',
+  '• Sem código, pode ser enviada uma fotografia como prova; o dinheiro fica retido até o cliente confirmar ou a BANCA decidir.': '• Without a code, a photo may be sent as proof; the money is held until the customer confirms or BANCA decides.',
+  'Cheguei': 'I have arrived',
+  'A loja foi avisada.': 'The store was notified.',
+  'Código que o vendedor lhe der': 'Code the seller gives you',
+  'O cliente chegou. Entregue a encomenda e dê-lhe o código.':
+      'The customer is here. Hand over the order and give them the code.',
+  'Código para dar ao cliente': 'Code to give the customer',
+  'Dê-o ao cliente só com a encomenda entregue. O pagamento é libertado quando ele o escrever.': 'Give it only after handing over the order. Payment is released when the customer types it.',
+  'Cliente avisado. Peça-lhe o código.': 'Customer notified. Ask for the code.',
+  'A BANCA cobra 10% de comissão sobre cada venda':
+      'BANCA takes a 10% commission on each sale',
+  'Comissão (10%)': 'Commission (10%)',
+  'Comissao da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depositos.':
+      'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
+  'O estafeta chegou com a sua encomenda':
+      'The courier is here with your order',
+  'O seu código de recepção é {}. Dê-o só depois de ter a encomenda nas mãos.':
+      'Your receipt code is {}. Give it only with the order in hand.',
+  'O cliente chegou para recolher a encomenda':
+      'The customer is here to collect the order',
+  'Abra a encomenda, entregue o produto e dê-lhe o código.':
+      'Open the order, hand over the product and give them the code.',
 };

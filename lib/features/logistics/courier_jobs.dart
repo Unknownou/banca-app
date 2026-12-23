@@ -247,6 +247,13 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
           }, 'Cliente avisado.'),
           child: const TrText('Avisar que estou a caminho'),
         ),
+        ElevatedButton.icon(
+          onPressed: () => _run('courier_arrived', {
+            'p_job': id,
+          }, 'Cliente avisado. Peça-lhe o código.'),
+          icon: const Icon(Icons.place),
+          label: const TrText('Cheguei'),
+        ),
         CodeEntry(
           key: ValueKey('done-$id'),
           label: 'Código do cliente',

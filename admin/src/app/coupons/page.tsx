@@ -103,7 +103,7 @@ export default function CouponsPage() {
             <input type="checkbox" checked={form.welcome_only} onChange={(e) => setForm({ ...form, welcome_only: e.target.checked })} />
             Só para a primeira compra
           </label>
-          <p className="text-xs text-[var(--muted)]">A plataforma paga o desconto a partir da comissão, até 12% do valor da encomenda (fica sempre com pelo menos 3%).</p>
+          <p className="text-xs text-[var(--muted)]">A plataforma paga o desconto a partir da comissão, até 7% do valor da encomenda (fica sempre com pelo menos 3%).</p>
           <button className="px-4 py-2 rounded-lg bg-[var(--primary)] text-white text-sm font-medium">Criar cupão</button>
         </form>
 

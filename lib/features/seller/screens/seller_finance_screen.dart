@@ -24,7 +24,7 @@ class SellerFinanceScreen extends ConsumerWidget {
             0,
             (s, o) => s + o.totalAmount,
           );
-          final commission = totalSales * 0.12;
+          final commission = totalSales * 0.10;
           final balance = totalSales - commission;
 
           return SingleChildScrollView(
@@ -92,7 +92,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _InfoCard(
-                        label: 'Comissão (12%)',
+                        label: 'Comissão (10%)',
                         value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
@@ -125,7 +125,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount: '-${formatMt(order.totalAmount * 0.12)}',
+                          amount: '-${formatMt(order.totalAmount * 0.10)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),

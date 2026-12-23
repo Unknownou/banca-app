@@ -189,6 +189,8 @@ class TrackingCard extends ConsumerWidget {
                     TrText(
                       buyer
                           ? 'O seu código de recepção'
+                          : pickup
+                          ? 'Código para dar ao cliente'
                           : 'Código para entregar ao estafeta',
                     ),
                     SelectableText(
@@ -203,6 +205,8 @@ class TrackingCard extends ConsumerWidget {
                     TrText(
                       buyer
                           ? 'Só o diga quando tiver a encomenda nas mãos. O vendedor só recebe depois disso.'
+                          : pickup
+                          ? 'Dê-o ao cliente só com a encomenda entregue. O pagamento é libertado quando ele o escrever.'
                           : 'Diga-o só quando entregar a encomenda ao estafeta.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 12),
@@ -211,17 +215,37 @@ class TrackingCard extends ConsumerWidget {
                 ),
               ),
             ],
-            if (pickup && !buyer && status == 'paid') ...[
+            if (pickup && buyer && status == 'paid') ...[
               const SizedBox(height: 12),
-              CodeEntry(
-                label: 'Código do cliente',
-                button: 'Confirmar entrega ao cliente',
-                onSubmit: (value) => _run(context, ref, 'confirm_pickup', {
-                  'p_purchase': orderId,
-                  'p_code': value,
-                }, 'Entrega confirmada. O valor está na sua carteira.'),
-              ),
+              if (t['arrived'] == null)
+                ElevatedButton.icon(
+                  onPressed: () => _run(context, ref, 'buyer_arrived', {
+                    'p_purchase': orderId,
+                  }, 'A loja foi avisada.'),
+                  icon: const Icon(Icons.place),
+                  label: const TrText('Cheguei'),
+                )
+              else
+                CodeEntry(
+                  label: 'Código que o vendedor lhe der',
+                  button: 'Confirmo que recebi',
+                  onSubmit: (value) => _run(
+                    context,
+                    ref,
+                    'buyer_confirm_pickup',
+                    {'p_purchase': orderId, 'p_code': value},
+                    'Obrigado. Recepção confirmada.',
+                  ),
+                ),
             ],
+            if (pickup && !buyer && status == 'paid' && t['arrived'] != null)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: TrText(
+                  'O cliente chegou. Entregue a encomenda e dê-lhe o código.',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
             if (buyer && status == 'paid' && job?['status'] == 'searching') ...[
               const SizedBox(height: 8),
               TextButton(
