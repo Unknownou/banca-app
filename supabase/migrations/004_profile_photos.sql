@@ -38,3 +38,22 @@ using (
   bucket_id = 'profile-photos'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+-- Signup phone is the permanent account/wallet identity. Reject every attempt
+-- to change it, including direct API calls outside the mobile UI.
+create or replace function public.prevent_profile_phone_change()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.phone is distinct from old.phone then
+    raise exception 'O número de cadastro é permanente e não pode ser alterado.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profile_phone_immutable on public.profile;
+create trigger profile_phone_immutable
+before update of phone on public.profile
+for each row execute function public.prevent_profile_phone_change();
