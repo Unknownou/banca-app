@@ -1,3 +1,5 @@
+import '../../features/home/widgets/banner_slot.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,6 +42,8 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
     'profile',
     'seller_kyc',
     'notifications',
+    'banners',
+    'campaigns',
     'purchase',
     'wallets',
     'wallet_transactions',
@@ -169,6 +173,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
       ref.invalidate(productReviewsProvider);
       ref.invalidate(reviewSummaryProvider);
     }
+    if (has(['banners', 'campaigns'])) ref.invalidate(bannersProvider);
     if (has(['ad_requests'])) ref.invalidate(myAdRequestsProvider);
     if (has(['coupons', 'promotions'])) {
       ref.invalidate(openCouponsProvider);

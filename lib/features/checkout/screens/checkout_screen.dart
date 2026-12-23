@@ -1,3 +1,5 @@
+import '../../home/widgets/banner_slot.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +62,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       body: Column(
         children: [
           const SponsoredBanner(placement: 'checkout'),
+          const BannerSlot(position: 'checkout', ratio: 16 / 4),
           Expanded(
             child: Stepper(
               currentStep: _currentStep,

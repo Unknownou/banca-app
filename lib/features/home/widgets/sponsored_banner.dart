@@ -1,23 +1,31 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/models/ad.dart';
 import '../../../data/di/repositories_module.dart';
 
-final _placementAdsProvider = FutureProvider.autoDispose.family<List<SponsoredAd>, String>((
-  ref, placement,
-) {
-  return ref.watch(adsRepositoryProvider).sponsoredFor(placement, limit: 1);
-});
+final _placementAdsProvider = FutureProvider.autoDispose
+    .family<List<SponsoredAd>, String>((ref, placement) {
+      return ref.watch(adsRepositoryProvider).sponsoredFor(placement, limit: 1);
+    });
 
-Future<void> _openSponsoredAd(WidgetRef ref, SponsoredAd ad) async {
+Future<void> _openSponsoredAd(
+  BuildContext context,
+  WidgetRef ref,
+  SponsoredAd ad,
+) async {
   ref.read(adsRepositoryProvider).recordEvent(ad.id, clicked: true);
   final uri = Uri.tryParse(ad.linkUrl ?? '');
   if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } else if (context.mounted && ad.productId != null) {
+    context.push('/product/${ad.productId}');
+  } else if (context.mounted && ad.adType == AdType.store) {
+    context.push('/store/${ad.sellerId}');
   }
 }
 
@@ -35,7 +43,9 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final ads = ref.watch(_placementAdsProvider(widget.placement)).valueOrNull ?? const [];
+    final ads =
+        ref.watch(_placementAdsProvider(widget.placement)).valueOrNull ??
+        const [];
     if (ads.isEmpty || (ads.first.imageUrl ?? '').isEmpty) {
       return const SizedBox.shrink();
     }
@@ -52,16 +62,12 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
         child: AspectRatio(
           aspectRatio: 16 / 7,
           child: GestureDetector(
-            onTap: () => _openSponsoredAd(ref, ad),
+            onTap: () => _openSponsoredAd(context, ref, ad),
             child: Stack(
               fit: StackFit.expand,
               children: [
                 _SponsoredMedia(ad: ad),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: _SponsoredLabel(),
-                ),
+                Positioned(top: 8, left: 8, child: _SponsoredLabel()),
               ],
             ),
           ),
@@ -84,8 +90,11 @@ class _SponsoredPopupState extends ConsumerState<SponsoredPopup> {
 
   @override
   Widget build(BuildContext context) {
-    final ads = ref.watch(_placementAdsProvider('popup')).valueOrNull ?? const [];
-    if (ads.isNotEmpty && ads.first.id != _shownId && (ads.first.imageUrl ?? '').isNotEmpty) {
+    final ads =
+        ref.watch(_placementAdsProvider('popup')).valueOrNull ?? const [];
+    if (ads.isNotEmpty &&
+        ads.first.id != _shownId &&
+        (ads.first.imageUrl ?? '').isNotEmpty) {
       final ad = ads.first;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _shownId == ad.id) return;
@@ -104,7 +113,7 @@ class _SponsoredPopupState extends ConsumerState<SponsoredPopup> {
                     GestureDetector(
                       onTap: () async {
                         Navigator.of(dialogContext).pop();
-                        await _openSponsoredAd(ref, ad);
+                        await _openSponsoredAd(context, ref, ad);
                       },
                       child: AspectRatio(
                         aspectRatio: 4 / 3,
@@ -128,7 +137,10 @@ class _SponsoredPopupState extends ConsumerState<SponsoredPopup> {
                 if ((ad.title ?? '').isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.all(14),
-                    child: Text(ad.title!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      ad.title!,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
               ],
             ),

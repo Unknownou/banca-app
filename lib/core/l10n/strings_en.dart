@@ -364,4 +364,8 @@ const englishStrings = <String, String>{
       'An app made by DeliGo Triunfal, Lda. All rights reserved.',
   'Ajuda e reclamações': 'Help and complaints',
   'Editar Perfil e Loja': 'Edit profile and store',
+  'Quero ser estafeta': 'I want to be a courier',
+  'Conta de estafeta': 'Courier account',
+  'Registo de Estafeta': 'Courier registration',
+  'Primeiro a conta; a seguir envia os documentos e o veículo': 'First the account; then your documents and vehicle',
 };

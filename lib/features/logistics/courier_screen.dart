@@ -13,6 +13,15 @@ import 'logistics_api.dart';
 import 'proof.dart';
 
 /// Courier area: apply, wait for approval, then take and complete deliveries.
+/// A way out when the screen was reached straight from sign-up.
+Widget? _home(BuildContext context) => context.canPop()
+    ? null
+    : IconButton(
+        tooltip: 'Início',
+        icon: const Icon(Icons.home_outlined),
+        onPressed: () => context.go('/'),
+      );
+
 class CourierScreen extends ConsumerWidget {
   const CourierScreen({super.key});
 
@@ -24,7 +33,10 @@ class CourierScreen extends ConsumerWidget {
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (_, _) => Scaffold(
-        appBar: AppBar(title: const TrText('Fazer entregas')),
+        appBar: AppBar(
+          leading: _home(context),
+          title: const TrText('Fazer entregas'),
+        ),
         body: Center(
           child: TextButton(
             onPressed: () => ref.invalidate(myCourierProvider),
@@ -39,7 +51,10 @@ class CourierScreen extends ConsumerWidget {
         }
         if (status == 'approved') return const _Jobs();
         return Scaffold(
-          appBar: AppBar(title: const TrText('Fazer entregas')),
+          appBar: AppBar(
+            leading: _home(context),
+            title: const TrText('Fazer entregas'),
+          ),
           body: Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
@@ -201,7 +216,10 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const TrText('Fazer entregas')),
+      appBar: AppBar(
+        leading: _home(context),
+        title: const TrText('Fazer entregas'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -393,6 +411,7 @@ class _JobsState extends ConsumerState<_Jobs> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
+          leading: _home(context),
           title: const TrText('Entregas'),
           actions: [
             IconButton(

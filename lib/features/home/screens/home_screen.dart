@@ -1,3 +1,5 @@
+import '../widgets/banner_slot.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,7 +160,9 @@ class HomeScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
+                      const BannerSlot(position: 'home', inset: 0),
+                      const SizedBox(height: 8),
                       SizedBox(
                         height: 90,
                         child: ListView.separated(
@@ -389,6 +393,10 @@ class HomeScreen extends ConsumerWidget {
                       ),
               ),
 
+              const SliverToBoxAdapter(
+                child: BannerSlot(position: 'home_mid', ratio: 16 / 6),
+              ),
+
               // === Lojas ===
               if ((ref.watch(storesProvider).valueOrNull ?? const [])
                   .isNotEmpty) ...[
@@ -419,6 +427,7 @@ class HomeScreen extends ConsumerWidget {
               ],
 
               const SliverToBoxAdapter(child: SponsoredPopup()),
+              const SliverToBoxAdapter(child: BannerPopup()),
               const SliverToBoxAdapter(child: SponsoredBanner()),
 
               // === Produtos Recomendados ===

@@ -222,6 +222,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label: const TrText('Abrir minha banca'),
                   ),
                 ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/register?as=courier'),
+                    icon: const Icon(Icons.delivery_dining_outlined),
+                    label: const TrText('Quero ser estafeta'),
+                  ),
+                ),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,

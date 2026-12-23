@@ -20,6 +20,10 @@ class RegisterBuyerScreen extends ConsumerStatefulWidget {
 }
 
 class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
+  /// Opened from "Quero ser estafeta": the application follows the account.
+  bool get _asCourier =>
+      GoRouterState.of(context).uri.queryParameters['as'] == 'courier';
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -108,7 +112,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
         onVerified: () {
           Navigator.of(context).pop();
           AppSnackbar.success(context, 'Conta criada com sucesso!');
-          context.go('/');
+          context.go(_asCourier ? '/courier' : '/');
         },
       ),
     );
@@ -119,7 +123,9 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
     final authState = ref.watch(authProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const TrText('Criar Conta')),
+      appBar: AppBar(
+        title: TrText(_asCourier ? 'Conta de estafeta' : 'Criar Conta'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -128,7 +134,7 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TrText(
-                'Registo de Comprador',
+                _asCourier ? 'Registo de Estafeta' : 'Registo de Comprador',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -138,7 +144,9 @@ class _RegisterBuyerScreenState extends ConsumerState<RegisterBuyerScreen> {
               ),
               const SizedBox(height: 8),
               TrText(
-                'Preencha os dados para criar a sua conta',
+                _asCourier
+                    ? 'Primeiro a conta; a seguir envia os documentos e o veículo'
+                    : 'Preencha os dados para criar a sua conta',
                 style: GoogleFonts.inter(
                   fontSize: 15,
                   color: AppColors.textSecondary,

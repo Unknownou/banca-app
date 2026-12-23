@@ -152,7 +152,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               : '/kyc-pending';
         }
         if (path == '/register-seller') return null;
-        if (authPages.contains(path)) return '/';
+        if (authPages.contains(path)) {
+          // whoever came to be a courier continues to the application
+          return state.uri.queryParameters['as'] == 'courier'
+              ? '/courier'
+              : '/';
+        }
         if (path == '/seller' || path.startsWith('/seller/')) return '/';
       }
       return null;

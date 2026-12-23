@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase";
+import MarketingForm, { POSITIONS } from "@/components/MarketingForm";
 import { Megaphone, Tag, Image, Plus, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
 
 type Coupon = { id: string; code: string; discount_type: string; discount_value: number; min_purchase: number; max_uses: number | null; used_count: number; active: boolean; valid_until: string | null; created_at: string; };
-type Banner = { id: string; title: string; image_url: string; link_url: string | null; position: string; active: boolean; sort_order: number; created_at: string; };
+type Banner = { media_type: string; id: string; title: string; image_url: string; link_url: string | null; position: string; active: boolean; sort_order: number; created_at: string; };
 type Campaign = { id: string; name: string; description: string | null; type: string | null; status: string; start_date: string | null; end_date: string | null; created_at: string; };
 
 export default function MarketingPage() {
@@ -39,23 +40,14 @@ export default function MarketingPage() {
     setShowForm(false); setForm({}); loadAll();
   }
 
-  async function createBanner() {
-    const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("banners").insert({ title: form.title, image_url: form.image_url, link_url: form.link_url || null, position: form.position || "home", created_by: session?.user.id });
-    setShowForm(false); setForm({}); loadAll();
-  }
-
-  async function createCampaign() {
-    const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("campaigns").insert({ name: form.name, description: form.description || null, type: form.type || "discount", start_date: form.start_date || null, end_date: form.end_date || null, created_by: session?.user.id });
-    setShowForm(false); setForm({}); loadAll();
-  }
-
   async function toggleCoupon(id: string, active: boolean) { await supabase.from("coupons").update({ active: !active }).eq("id", id); loadAll(); }
   async function toggleBanner(id: string, active: boolean) { await supabase.from("banners").update({ active: !active }).eq("id", id); loadAll(); }
 
   async function deleteCoupon(id: string) { if (!confirm("Eliminar este cupão?")) return; await supabase.from("coupons").delete().eq("id", id); loadAll(); }
   async function deleteBanner(id: string) { if (!confirm("Eliminar este banner?")) return; await supabase.from("banners").delete().eq("id", id); loadAll(); }
+
+  async function setCampaignStatus(id: string, status: string) { const { error } = await supabase.from("campaigns").update({ status }).eq("id", id); if (error) alert(error.message); loadAll(); }
+  async function deleteCampaign(id: string) { if (!confirm("Eliminar esta campanha?")) return; await supabase.from("campaigns").delete().eq("id", id); loadAll(); }
 
   const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString("pt-MZ", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
@@ -91,25 +83,9 @@ export default function MarketingPage() {
               </div>
               <button onClick={createCoupon} className="px-6 py-2.5 bg-[var(--primary)] text-white rounded-lg text-sm font-medium hover:opacity-90">Criar Cupão</button>
             </>)}
-            {tab === "banners" && (<>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className="text-xs text-[var(--muted)]">Título</label><input className={inputCls} value={form.title || ""} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">URL da imagem</label><input className={inputCls} value={form.image_url || ""} onChange={(e) => setForm({ ...form, image_url: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">Link (opcional)</label><input className={inputCls} value={form.link_url || ""} onChange={(e) => setForm({ ...form, link_url: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">Posição</label><select className={inputCls} value={form.position || "home"} onChange={(e) => setForm({ ...form, position: e.target.value })}><option value="home">Home</option><option value="category">Categoria</option><option value="checkout">Checkout</option><option value="popup">Popup</option></select></div>
-              </div>
-              <button onClick={createBanner} className="px-6 py-2.5 bg-[var(--primary)] text-white rounded-lg text-sm font-medium hover:opacity-90">Criar Banner</button>
-            </>)}
-            {tab === "campaigns" && (<>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className="text-xs text-[var(--muted)]">Nome</label><input className={inputCls} value={form.name || ""} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">Tipo</label><select className={inputCls} value={form.type || "discount"} onChange={(e) => setForm({ ...form, type: e.target.value })}><option value="discount">Desconto</option><option value="featured">Destaque</option><option value="notification">Notificação</option><option value="banner">Banner</option></select></div>
-                <div className="col-span-2"><label className="text-xs text-[var(--muted)]">Descrição</label><textarea className={inputCls} rows={2} value={form.description || ""} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">Data início</label><input className={inputCls} type="date" value={form.start_date || ""} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></div>
-                <div><label className="text-xs text-[var(--muted)]">Data fim</label><input className={inputCls} type="date" value={form.end_date || ""} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></div>
-              </div>
-              <button onClick={createCampaign} className="px-6 py-2.5 bg-[var(--primary)] text-white rounded-lg text-sm font-medium hover:opacity-90">Criar Campanha</button>
-            </>)}
+            {tab !== "coupons" && (
+              <MarketingForm key={tab} kind={tab === "banners" ? "banner" : "campaign"} coupons={coupons.filter((c) => c.active).map((c) => c.code)} onDone={() => { setShowForm(false); loadAll(); }} />
+            )}
           </div>
         )}
 
@@ -143,9 +119,9 @@ export default function MarketingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
                   {banners.map((b) => (
                     <div key={b.id} className="border border-[var(--border)] rounded-lg overflow-hidden">
-                      <img src={b.image_url} alt={b.title} className="w-full h-32 object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                      {b.media_type === "video" ? <video src={b.image_url} className="w-full h-32 object-cover" muted loop autoPlay playsInline /> : <img src={b.image_url} alt={b.title} className="w-full h-32 object-cover" />}
                       <div className="p-3 flex justify-between items-center">
-                        <div><p className="font-medium text-sm">{b.title}</p><p className="text-xs text-[var(--muted)]">{b.position}</p></div>
+                        <div><p className="font-medium text-sm">{b.title}</p><p className="text-xs text-[var(--muted)]">{POSITIONS[b.position]?.label ?? b.position}</p></div>
                         <div className="flex gap-1">
                           <button onClick={() => toggleBanner(b.id, b.active)} className={`p-1.5 rounded-lg ${b.active ? "bg-green-50 text-green-600" : "bg-gray-50 text-gray-400"}`}>{b.active ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}</button>
                           <button onClick={() => deleteBanner(b.id)} className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"><Trash2 size={16} /></button>
@@ -162,6 +138,7 @@ export default function MarketingPage() {
                   <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase px-6 py-3">Tipo</th>
                   <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase px-6 py-3">Estado</th>
                   <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase px-6 py-3">Período</th>
+                  <th className="text-left text-xs font-semibold text-[var(--muted)] uppercase px-6 py-3">Acções</th>
                 </tr></thead><tbody className="divide-y divide-[var(--border)]">
                   {campaigns.map((c) => (
                     <tr key={c.id} className="hover:bg-gray-50">
@@ -169,6 +146,10 @@ export default function MarketingPage() {
                       <td className="px-6 py-3 text-sm capitalize">{c.type}</td>
                       <td className="px-6 py-3"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${c.status === "active" ? "bg-green-100 text-green-700" : c.status === "paused" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-700"}`}>{c.status}</span></td>
                       <td className="px-6 py-3 text-sm text-[var(--muted)]">{fmtDate(c.start_date)} — {fmtDate(c.end_date)}</td>
+                      <td className="px-6 py-3 text-xs whitespace-nowrap">
+                        <button onClick={() => setCampaignStatus(c.id, c.status === "active" ? "paused" : "active")} className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium mr-1">{c.status === "active" ? "Pausar" : "Ativar"}</button>
+                        <button onClick={() => deleteCampaign(c.id)} className="px-2 py-1 rounded-lg bg-red-50 text-red-700 font-medium">Eliminar</button>
+                      </td>
                     </tr>
                   ))}
                 </tbody></table>
