@@ -62,7 +62,7 @@ class _SupportScreenState extends State<SupportScreen> {
     return s;
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({required VoidCallback refreshSheet}) async {
     final subject = _subject.text.trim();
     final description = _description.text.trim();
     if (subject.length < 4 || description.length < 10) {
@@ -70,6 +70,7 @@ class _SupportScreenState extends State<SupportScreen> {
       return;
     }
     setState(() { _sending = true; _error = null; });
+    refreshSheet();
     try {
       await _db.from('support_tickets').insert({
         'user_id': _userId,
@@ -91,6 +92,7 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() { _error = _friendly(e); _sending = false; });
+      refreshSheet();
     }
   }
 
@@ -134,9 +136,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _sending ? null : () async {
-                    setSheetState(() {});
-                    await _submit();
-                    if (mounted) setSheetState(() {});
+                    await _submit(refreshSheet: () => setSheetState(() {}));
                   },
                   child: _sending ? const CircularProgressIndicator() : const Text('Enviar pedido'),
                 ),
