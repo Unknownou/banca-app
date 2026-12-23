@@ -1,0 +1,6 @@
+-- Applied to the live project after 20261223170000_logistics.sql, as migrations:
+--   logistics_amounts_and_pickup_time
+--   logistics_kyc_claims_and_timeouts
+--   logistics_courier_jobs_purchase_id
+--   courier_terms_acceptance
+-- Their SQL is stored in supabase_migrations.schema_migrations of the project.

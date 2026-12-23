@@ -4,12 +4,13 @@ import 'dart:typed_data';
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
 import 'code_entry.dart';
 import 'logistics_api.dart';
+import 'proof.dart';
 
 /// Courier area: apply, wait for approval, then take and complete deliveries.
 class CourierScreen extends ConsumerWidget {
@@ -84,11 +85,14 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
   final _name = TextEditingController();
   final _kg = TextEditingController();
   final _items = TextEditingController();
+  final _license = TextEditingController();
+  final _plate = TextEditingController();
   String _kind = 'estafeta';
   String _vehicle = 'mota';
   String _province = 'Maputo';
   final Map<String, Uint8List> _photos = {};
   bool _busy = false;
+  bool _acceptedTerms = false;
 
   static const _provinces = [
     'Maputo',
@@ -103,10 +107,15 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
     'Cabo Delgado',
     'Niassa',
   ];
-  static const _documents = {
+  bool get _motor => _vehicle != 'bicicleta';
+
+  Map<String, String> get _documents => {
     'bi': 'Bilhete de Identidade',
-    'selfie': 'Fotografia do rosto',
-    'veiculo': 'Fotografia do veículo',
+    'selfie': 'Fotografia pessoal (rosto)',
+    'vehicle': 'Fotografia do veículo',
+    'rider': 'Veículo com o entregador',
+    if (_motor) 'license': 'Carta de condução',
+    if (_kind == 'empresa') 'company': 'Fotografia da empresa',
   };
 
   @override
@@ -114,36 +123,13 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
     _name.dispose();
     _kg.dispose();
     _items.dispose();
+    _license.dispose();
+    _plate.dispose();
     super.dispose();
   }
 
   Future<void> _pick(String key) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const TrText('Escolher do telemóvel'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const TrText('Tirar fotografia'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-    final file = await ImagePicker().pickImage(
-      source: source,
-      maxWidth: 1600,
-      imageQuality: 80,
-    );
+    final file = await pickPhoto(context);
     if (file == null) return;
     final bytes = await file.readAsBytes();
     if (mounted) setState(() => _photos[key] = bytes);
@@ -157,16 +143,23 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
         kg <= 0 ||
         items == null ||
         items <= 0 ||
-        _photos.length < _documents.length) {
-      AppSnackbar.error(context, 'Preencha tudo e junte as três fotografias.');
+        (_motor &&
+            (_license.text.trim().length < 4 ||
+                _plate.text.trim().length < 5)) ||
+        !_documents.keys.every(_photos.containsKey)) {
+      AppSnackbar.error(context, 'Preencha tudo e junte todas as fotografias.');
+      return;
+    }
+    if (!_acceptedTerms) {
+      AppSnackbar.error(context, 'Deve aceitar os Termos e Condições');
       return;
     }
     setState(() => _busy = true);
     String? error;
     try {
       final paths = <String, String>{};
-      for (final entry in _photos.entries) {
-        paths[entry.key] = await uploadCourierDocument(entry.key, entry.value);
+      for (final key in _documents.keys) {
+        paths[key] = await uploadCourierDocument(key, _photos[key]!);
       }
       error = await logisticsCall('apply_courier', {
         'p_kind': _kind,
@@ -175,9 +168,9 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
         'p_max_kg': kg,
         'p_max_items': items,
         'p_province': _province,
-        'p_id_photo': paths['bi'],
-        'p_selfie': paths['selfie'],
-        'p_vehicle_photo': paths['veiculo'],
+        'p_license': _license.text,
+        'p_plate': _plate.text,
+        'p_docs': {...paths, 'terms': 'yes'},
       });
     } catch (_) {
       error = 'Não foi possível enviar as fotografias.';
@@ -239,6 +232,21 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
             'camiao',
           ], (v) => _vehicle = v),
           const SizedBox(height: 12),
+          if (_motor) ...[
+            TextField(
+              controller: _license,
+              decoration: const InputDecoration(
+                label: TrText('Número da carta de condução'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _plate,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(label: TrText('Matrícula')),
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             controller: _kg,
             keyboardType: TextInputType.number,
@@ -266,6 +274,17 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
               title: TrText(d.value),
               onTap: _busy ? null : () => _pick(d.key),
             ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _acceptedTerms,
+            onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
+            title: const TrText('Li e aceito os Termos e Condições'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/terms'),
+            child: const TrText('Ver os Termos e Condições'),
+          ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _busy ? null : _send,
@@ -463,6 +482,14 @@ class _JobsState extends ConsumerState<_Jobs> {
             'p_job': id,
             'p_code': code,
           }, 'Entrega concluída. O pagamento está na sua carteira.'),
+        ),
+        TextButton(
+          onPressed: () => claimWithoutCode(
+            context,
+            j['purchase_id'] as String,
+            () => ref.invalidate(courierJobsProvider),
+          ),
+          child: const TrText('O cliente não deu o código'),
         ),
       ],
     ]);

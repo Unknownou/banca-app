@@ -343,4 +343,21 @@ const englishStrings = <String, String>{
   'Máximo de artigos por entrega': 'Max items per delivery',
   'Fotografia do rosto': 'Face photo',
   'Fotografia do veículo': 'Vehicle photo',
+  'Reportar problema': 'Report a problem',
+  'O que aconteceu?': 'What happened?',
+  'Confirmo que recebi': 'I confirm I received it',
+  'O cliente não deu o código': 'The customer did not give the code',
+  'Encomenda contestada. O dinheiro fica retido até a equipa BANCA decidir.':
+      'Order disputed. The money is held until the BANCA team decides.',
+  'Fotografia pessoal (rosto)': 'Personal photo (face)',
+  'Veículo com o entregador': 'Vehicle with the courier',
+  'Carta de condução': 'Driving licence',
+  'Fotografia da empresa': 'Company photo',
+  'Número da carta de condução': 'Driving licence number',
+  'Matrícula': 'Plate number',
+  'Li e aceito os Termos e Condições':
+      'I have read and accept the Terms and Conditions',
+  'Deve aceitar os Termos e Condições':
+      'You must accept the Terms and Conditions',
+  'Ver os Termos e Condições': 'View the Terms and Conditions',
 };

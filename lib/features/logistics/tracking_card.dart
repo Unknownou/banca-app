@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
 import 'code_entry.dart';
 import 'logistics_api.dart';
+import 'proof.dart';
 
 /// Where the order is, who has it, and the code that proves each handover.
 class TrackingCard extends ConsumerWidget {
@@ -34,6 +35,38 @@ class TrackingCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _dispute(BuildContext context, WidgetRef ref) async {
+    final reason = TextEditingController();
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const TrText('Reportar problema'),
+        content: TextField(
+          controller: reason,
+          maxLines: 3,
+          decoration: const InputDecoration(label: TrText('O que aconteceu?')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const TrText('Voltar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const TrText('Enviar'),
+          ),
+        ],
+      ),
+    );
+    final text = reason.text;
+    reason.dispose();
+    if (send != true || !context.mounted) return;
+    await _run(context, ref, 'dispute_order', {
+      'p_purchase': orderId,
+      'p_reason': text,
+    }, 'Contestação registada. O dinheiro fica retido até a equipa decidir.');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tracking = ref.watch(trackingProvider(orderId));
@@ -51,6 +84,10 @@ class TrackingCard extends ConsumerWidget {
     final store = t['store'] as Map<String, dynamic>?;
     final code = t['code'] as String?;
     final events = (t['events'] as List? ?? []).cast<Map<String, dynamic>>();
+    final claim = t['claim'] as Map<String, dynamic>?;
+    final claimed = claim?['claimed'] == true;
+    final disputed = claim?['disputed'] == true;
+    final active = status == 'paid' || status == 'shipped';
 
     return Card(
       child: Padding(
@@ -153,6 +190,41 @@ class TrackingCard extends ConsumerWidget {
                 child: const TrText('Cancelar encomenda'),
               ),
             ],
+            if (disputed && active) ...[
+              const SizedBox(height: 8),
+              const TrText(
+                'Encomenda contestada. O dinheiro fica retido até a equipa BANCA decidir.',
+                style: TextStyle(color: AppColors.error),
+              ),
+            ] else if (claimed && active) ...[
+              const SizedBox(height: 8),
+              TrText(
+                claim!['release_at'] == null
+                    ? 'Declarada como entregue sem código. A equipa BANCA vai verificar.'
+                    : 'Declarada como entregue sem código. O pagamento é libertado em ${formatWhen(claim['release_at'] as String)} se não contestar.',
+              ),
+            ],
+            if (buyer && claimed && active)
+              ElevatedButton(
+                onPressed: () => _run(context, ref, 'buyer_confirm_receipt', {
+                  'p_purchase': orderId,
+                }, 'Obrigado. Recepção confirmada.'),
+                child: const TrText('Confirmo que recebi'),
+              ),
+            if (buyer && active && !disputed)
+              TextButton(
+                onPressed: () => _dispute(context, ref),
+                child: const TrText('Reportar problema'),
+              ),
+            if (pickup && !buyer && status == 'paid' && !claimed)
+              TextButton(
+                onPressed: () => claimWithoutCode(
+                  context,
+                  orderId,
+                  () => ref.invalidate(trackingProvider(orderId)),
+                ),
+                child: const TrText('O cliente não deu o código'),
+              ),
             for (final e in events.reversed)
               ListTile(
                 dense: true,

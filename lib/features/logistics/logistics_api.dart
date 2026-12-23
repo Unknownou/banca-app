@@ -18,7 +18,11 @@ final trackingProvider = FutureProvider.autoDispose
         'order_tracking',
         params: {'p_purchase': orderId},
       );
-      return data as Map<String, dynamic>;
+      final claim = await ApiClient.client.rpc(
+        'order_claim',
+        params: {'p_purchase': orderId},
+      );
+      return {...data as Map<String, dynamic>, 'claim': claim};
     });
 
 /// The signed-in user's courier application, if any.
