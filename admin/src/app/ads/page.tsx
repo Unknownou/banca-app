@@ -708,6 +708,9 @@ function CreateCampaignDialog({
 
       if (insErr) {
         const message = insErr.message ?? "Erro desconhecido ao criar campanha.";
+        const errorContext = [insErr.message, insErr.details, insErr.hint, insErr.code]
+          .filter(Boolean)
+          .join(" ");
         const constraintHints: Array<[string, string]> = [
           ["ad_campaigns_product_required", "A campanha de produto exige um produto associado ao pedido."],
           ["ad_campaigns_banner_needs_image", "A campanha do tipo banner exige uma imagem."],
@@ -715,7 +718,7 @@ function CreateCampaignDialog({
           ["ad_campaigns_placement_check", "A posição seleccionada não é permitida."],
           ["ad_campaigns_live_requires_payment", "A campanha só pode ser agendada ou activada depois da confirmação do pagamento."],
         ];
-        const hint = constraintHints.find(([constraint]) => message.includes(constraint));
+        const hint = constraintHints.find(([constraint]) => errorContext.includes(constraint));
         setError(
           hint
             ? hint[1] + " (constraint: " + hint[0] + ")"
