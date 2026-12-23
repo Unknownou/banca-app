@@ -71,11 +71,11 @@ export async function currentAdmin(): Promise<AdminUser | null> {
 
   const { data: profile } = await supabaseAdmin()
     .from('profile')
-    .select('id, full_name, is_admin')
+    .select('id, full_name, is_admin, status')
     .eq('id', user.id)
     .maybeSingle();
 
-  if (!profile || profile.is_admin !== true) return null;
+  if (!profile || profile.is_admin !== true || profile.status !== 'active') return null;
 
   return {
     id: user.id,
