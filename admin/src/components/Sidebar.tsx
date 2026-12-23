@@ -9,19 +9,52 @@ import {
   Package,
   ShoppingCart,
   Wallet,
-  Shield,
+  MessageSquare,
+  Star,
+  Megaphone,
+  ShieldAlert,
+  Headphones,
+  UserCog,
+  ClipboardList,
   LogOut,
 } from "lucide-react";
 import { signOut } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/users", label: "Utilizadores", icon: Users },
-  { href: "/sellers", label: "Vendedores & KYC", icon: Store },
-  { href: "/products", label: "Produtos", icon: Package },
-  { href: "/orders", label: "Encomendas", icon: ShoppingCart },
-  { href: "/finances", label: "Finanças", icon: Wallet },
+const navSections = [
+  {
+    label: "Principal",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/users", label: "Utilizadores", icon: Users },
+      { href: "/sellers", label: "Vendedores & KYC", icon: Store },
+    ],
+  },
+  {
+    label: "Negócio",
+    items: [
+      { href: "/products", label: "Produtos", icon: Package },
+      { href: "/orders", label: "Encomendas", icon: ShoppingCart },
+      { href: "/finances", label: "Finanças", icon: Wallet },
+    ],
+  },
+  {
+    label: "Moderação",
+    items: [
+      { href: "/complaints", label: "Reclamações", icon: MessageSquare },
+      { href: "/reviews", label: "Avaliações", icon: Star },
+      { href: "/support", label: "Suporte", icon: Headphones },
+    ],
+  },
+  {
+    label: "Gestão",
+    items: [
+      { href: "/marketing", label: "Marketing", icon: Megaphone },
+      { href: "/security", label: "Segurança", icon: ShieldAlert },
+      { href: "/admins", label: "Administradores", icon: UserCog },
+      { href: "/audit", label: "Auditoria", icon: ClipboardList },
+    ],
+  },
 ];
 
 export default function Sidebar() {
@@ -34,7 +67,7 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="w-64 bg-[var(--sidebar)] min-h-screen flex flex-col text-white">
+    <aside className="w-64 bg-[var(--sidebar)] min-h-screen flex flex-col text-white shrink-0">
       <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-[var(--yellow)] rounded-xl flex items-center justify-center">
@@ -47,25 +80,34 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition text-sm font-medium ${
-                active
-                  ? "bg-white/15 text-[var(--yellow)]"
-                  : "text-white/70 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon size={18} />
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 p-4 space-y-4 overflow-y-auto">
+        {navSections.map((section) => (
+          <div key={section.label}>
+            <p className="text-[10px] uppercase tracking-wider text-white/30 font-semibold px-4 mb-1">
+              {section.label}
+            </p>
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition text-sm font-medium ${
+                      active
+                        ? "bg-white/15 text-[var(--yellow)]"
+                        : "text-white/70 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <Icon size={16} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       <div className="p-4 border-t border-white/10">
