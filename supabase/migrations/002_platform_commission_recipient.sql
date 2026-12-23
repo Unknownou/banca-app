@@ -26,7 +26,7 @@ CREATE POLICY platform_settings_admin_select
   FOR SELECT TO authenticated
   USING (
     EXISTS (
-      SELECT 1 FROM public.profile p
+      SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid() AND p.is_admin = true
     )
   );
