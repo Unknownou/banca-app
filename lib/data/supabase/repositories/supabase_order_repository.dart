@@ -5,8 +5,19 @@ import '../../../core/network/api_client.dart';
 import '../../repositories/order_repository.dart';
 import '../../repositories/server_checkout.dart';
 
-class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
+class SupabaseOrderRepository
+    implements OrderRepository, ServerCheckout, SellerOrderStreamRepository {
   SupabaseClient get _client => ApiClient.client;
+
+  @override
+  Stream<List<Order>> watchBySeller(String sellerId) {
+    return _client
+        .from('purchase')
+        .stream(primaryKey: ['id'])
+        .eq('seller_id', sellerId)
+        .order('created_at', ascending: false)
+        .map((rows) => rows.map(_mapRow).toList());
+  }
 
   @override
   Future<List<Order>> getAll() async {
