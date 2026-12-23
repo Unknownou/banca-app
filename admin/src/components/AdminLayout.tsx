@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "./Sidebar";
+import { useAlerts } from "@/lib/useAlerts";
 import CompanyCredits from "./CompanyCredits";
 
 export default function AdminLayout({
@@ -15,6 +16,7 @@ export default function AdminLayout({
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [adminName, setAdminName] = useState("");
+  const alert = useAlerts();
 
   useEffect(() => {
     async function check() {
@@ -52,6 +54,12 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen">
       <Sidebar />
+      {alert && (
+        <div role="status" className="fixed bottom-6 right-6 z-50 max-w-sm rounded-xl bg-[var(--primary)] text-white p-4 shadow-lg">
+          <p className="font-semibold text-sm">{alert.title}</p>
+          <p className="text-sm">{alert.body}</p>
+        </div>
+      )}
       <main className="flex-1 overflow-auto">
         <header className="h-16 border-b border-[var(--border)] bg-white flex items-center justify-between px-8">
           <h2 className="text-lg font-semibold text-[var(--foreground)]">

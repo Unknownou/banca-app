@@ -117,11 +117,6 @@ class SellerProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/seller/promotions'),
           ),
           _MenuItem(
-            icon: Icons.settings_outlined,
-            label: 'Definições da Loja',
-            onTap: () => context.push('/seller/settings'),
-          ),
-          _MenuItem(
             icon: Icons.assignment_return_outlined,
             label: 'Pedidos de Devolução',
             onTap: () => context.push('/seller/returns'),
@@ -140,7 +135,7 @@ class SellerProfileScreen extends ConsumerWidget {
           ),
           _MenuItem(
             icon: Icons.person_outline,
-            label: 'Editar Perfil',
+            label: 'Editar Perfil e Loja',
             onTap: () => context.push('/edit-profile'),
           ),
           const SizedBox(height: 20),

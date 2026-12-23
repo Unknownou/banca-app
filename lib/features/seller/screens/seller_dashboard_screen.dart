@@ -272,7 +272,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 ),
                 _MenuTile(
                   icon: Icons.settings_outlined,
-                  label: 'Definições',
+                  label: 'Editar Perfil',
                   onTap: () => context.push('/seller/settings'),
                 ),
                 _MenuTile(

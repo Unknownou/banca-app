@@ -9,6 +9,7 @@ import '../../features/logistics/logistics_api.dart';
 import '../../features/seller/screens/seller_advertising_screen.dart';
 import '../config/env_config.dart';
 import '../network/api_client.dart';
+import '../notifications/alert_sound.dart';
 import '../providers/auth_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/order_provider.dart';
@@ -114,6 +115,9 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
   }
 
   void _announce(Map<String, dynamic> row) {
+    // in the background the push notification already rings
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) playAlertSound();
     widget.messenger.currentState?.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
@@ -179,6 +183,9 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
     ref.listen(authProvider.select((a) => a.user?.id), (_, _) {
       if (_enabled) _subscribe();
     });
-    return widget.child;
+    return Listener(
+      onPointerDown: (_) => primeAlertSound(),
+      child: widget.child,
+    );
   }
 }

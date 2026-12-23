@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/di/repositories_module.dart';
 
 class SellerSettingsScreen extends ConsumerStatefulWidget {
   const SellerSettingsScreen({super.key});
@@ -34,6 +35,103 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   static const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   final Set<String> _days = {};
   final _note = TextEditingController();
+
+  // the seller's own data, saved together with the store
+  final _ownName = TextEditingController();
+  String _ownProvince = 'Maputo';
+  Uint8List? _ownPhoto;
+  static const _provinces = [
+    'Maputo',
+    'Maputo Cidade',
+    'Gaza',
+    'Inhambane',
+    'Sofala',
+    'Manica',
+    'Tete',
+    'Zambézia',
+    'Nampula',
+    'Cabo Delgado',
+    'Niassa',
+  ];
+
+  Future<void> _pickOwnPhoto() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1200,
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (mounted) setState(() => _ownPhoto = bytes);
+  }
+
+  List<Widget> _personalFields() {
+    final user = ref.watch(authProvider).user;
+    final ImageProvider? image = _ownPhoto != null
+        ? MemoryImage(_ownPhoto!)
+        : user?.avatarUrl != null
+        ? NetworkImage(user!.avatarUrl!) as ImageProvider
+        : null;
+    return [
+      _section('Os seus dados'),
+      Center(
+        child: GestureDetector(
+          onTap: _pickOwnPhoto,
+          child: Stack(
+            children: [
+              CircleAvatar(
+                radius: 48,
+                backgroundColor: AppColors.primarySurface,
+                backgroundImage: image,
+                child: image == null
+                    ? const Icon(
+                        Icons.person,
+                        size: 44,
+                        color: AppColors.primary,
+                      )
+                    : null,
+              ),
+              const Positioned(
+                right: 0,
+                bottom: 0,
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.primary,
+                  child: Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      TextFormField(
+        controller: _ownName,
+        maxLength: 120,
+        decoration: const InputDecoration(labelText: 'O seu nome'),
+        validator: (v) => (v == null || v.trim().length < 2)
+            ? 'Introduza um nome válido.'
+            : null,
+      ),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        initialValue: _ownProvince,
+        decoration: const InputDecoration(labelText: 'Província'),
+        items: [
+          // keeps a province typed before the list existed
+          for (final p in {..._provinces, _ownProvince})
+            DropdownMenuItem(value: p, child: Text(p)),
+        ],
+        onChanged: (v) => setState(() => _ownProvince = v!),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Número da conta: +258 ${user?.phone ?? ''} (não pode ser alterado)',
+        style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+      ),
+      const SizedBox(height: 24),
+    ];
+  }
 
   bool _isOpen = true;
   bool _returnsAccepted = true;
@@ -66,6 +164,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
       _returnPolicy,
       _returnDays,
       _note,
+      _ownName,
     ]) {
       c.dispose();
     }
@@ -76,6 +175,9 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
     try {
       final user = ref.read(authProvider).user;
       if (user == null) throw StateError('Sessão não encontrada.');
+      _ownName.text = user.name;
+      final province = user.province.trim();
+      if (province.isNotEmpty) _ownProvince = province;
       final row = await ApiClient.client
           .from('seller_profile')
           .select()
@@ -200,14 +302,30 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
             'return_policy': _returnPolicy.text.trim(),
           })
           .eq('profile_id', user.id);
+      var avatar = user.avatarUrl;
+      if (_ownPhoto != null) {
+        avatar = await ref
+            .read(authRepositoryProvider)
+            .uploadAvatar(_ownPhoto!);
+      }
+      await ref
+          .read(authProvider.notifier)
+          .updateProfile(
+            user.copyWith(
+              name: _ownName.text.trim(),
+              province: _ownProvince,
+              avatarUrl: avatar,
+            ),
+          );
       if (!mounted) return;
       setState(() {
+        _ownPhoto = null;
         _logoUrl = logo;
         _coverUrl = cover;
         _logoBytes = null;
         _coverBytes = null;
       });
-      _message('Definições da loja guardadas com sucesso.');
+      _message('Perfil e loja guardados com sucesso.');
     } catch (e) {
       _message('Não foi possível guardar: $e', error: true);
     } finally {
@@ -229,7 +347,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Definições da Loja'),
+        title: const Text('Editar Perfil'),
         actions: [
           // shows what is already saved, exactly as buyers see it
           IconButton(
@@ -249,6 +367,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  ..._personalFields(),
                   _section('Identidade da loja'),
                   _imagePicker(
                     'Fotografia / logótipo',
@@ -444,7 +563,7 @@ class _SellerSettingsScreenState extends ConsumerState<SellerSettingsScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Guardar definições'),
+                          : const Text('Guardar'),
                     ),
                   ),
                 ],

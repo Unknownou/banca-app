@@ -255,7 +255,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/edit-profile',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const EditProfileScreen(),
+        // sellers edit themselves and their store on a single screen
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(authProvider.select((a) => a.user?.isSeller ?? false))
+              ? const SellerSettingsScreen()
+              : const EditProfileScreen(),
+        ),
       ),
       GoRoute(
         path: '/wishlist',

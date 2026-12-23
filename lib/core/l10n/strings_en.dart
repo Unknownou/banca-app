@@ -363,4 +363,5 @@ const englishStrings = <String, String>{
   'Um aplicativo feito pela empresa DeliGo Triunfal, Lda. Todos os direitos reservados.':
       'An app made by DeliGo Triunfal, Lda. All rights reserved.',
   'Ajuda e reclamações': 'Help and complaints',
+  'Editar Perfil e Loja': 'Edit profile and store',
 };
