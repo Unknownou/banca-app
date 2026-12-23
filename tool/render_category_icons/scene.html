@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Paleta da BANCA. O azul é o mesmo que a app usa como primária.
+const AZUL      = 0x0756b8;
+const AZUL_ESC  = 0x064a9e;
+const AZUL_CLARO= 0x3b82f6;
+const BRANCO    = 0xf8fafc;
+const CINZA     = 0xcbd5e1;
+
+const SUP = 2;            // supersampling: renderiza a 2x e reduz-se depois
+const TAM = 512 * SUP;
+
+const cena = new THREE.Scene();
+
+// --- Câmara: a MESMA nas cinco. É isto que faz a fila parecer um conjunto. ---
+// Ortográfica de propósito: em perspectiva, objectos de tamanhos diferentes
+// ganham distorções diferentes e a fila deixa de parecer coerente.
+const f = 1.55;
+const cam = new THREE.OrthographicCamera(-f, f, f, -f, 0.1, 100);
+cam.position.set(3.6, 3.0, 4.6);
+cam.lookAt(0, 0.12, 0);
+
+// --- Luz: a MESMA nas cinco, vinda do topo-esquerdo. ---
+cena.add(new THREE.AmbientLight(0xffffff, 0.58));
+
+const chave = new THREE.DirectionalLight(0xffffff, 2.5);
+chave.position.set(-4, 7, 5);
+chave.castShadow = true;
+chave.shadow.mapSize.set(2048, 2048);
+chave.shadow.radius = 5;
+chave.shadow.blurSamples = 25;
+const c = chave.shadow.camera;
+c.left = -3; c.right = 3; c.top = 3; c.bottom = -3; c.near = 0.5; c.far = 25;
+cena.add(chave);
+
+// Preenchimento frio do lado oposto, para a sombra não ficar morta.
+const preench = new THREE.DirectionalLight(0xdbeafe, 0.75);
+preench.position.set(5, 2, 3);
+cena.add(preench);
+
+// Luz de contorno por trás, que separa o objecto do fundo transparente.
+const contorno = new THREE.DirectionalLight(0xffffff, 0.5);
+contorno.position.set(1, 3, -5);
+cena.add(contorno);
+
+// --- Chão que recebe só a sombra: mantém o PNG transparente. ---
+const chao = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 14),
+  new THREE.ShadowMaterial({ opacity: 0.17 }),
+);
+chao.rotation.x = -Math.PI / 2;
+chao.position.y = -0.76;
+chao.receiveShadow = true;
+cena.add(chao);
+
+// O ângulo que põe a face da frente de um objecto virada para esta câmara.
+// Vem da posição dela, não de um número à sorte: se a câmara mudar, isto segue.
+const VIRADO_PARA_CAMARA = Math.atan2(cam.position.x, cam.position.z);
+
+function mat(cor, { rugosidade = 0.55, metal = 0.0 } = {}) {
+  return new THREE.MeshStandardMaterial({ color: cor, roughness: rugosidade, metalness: metal });
+}
+
+/** Caixa de arestas suaves — a forma base deste estilo. */
+function caixa(l, a, p, raio, material) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(l, a, p, 6, raio), material);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function cilindro(rTopo, rBase, alt, material, segmentos = 48) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTopo, rBase, alt, segmentos), material);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// ---------------------------------------------------------------- objectos
+
+function moda() {
+  // T-shirt vista de frente. A primeira tentativa foi uma camisa dobrada e
+  // lia-se como uma pilha de lajes: sem silhueta, não é roupa.
+  const g = new THREE.Group();
+  const tecido = mat(AZUL, { rugosidade: 0.72 });
+
+  const torso = caixa(1.12, 1.35, 0.2, 0.1, tecido);
+  g.add(torso);
+
+  // Mangas em ângulo, que é o que dá a forma de T.
+  for (const s of [-1, 1]) {
+    const manga = caixa(0.62, 0.42, 0.19, 0.09, tecido);
+    manga.position.set(s * 0.73, 0.46, 0);
+    manga.rotation.z = s * -0.42;
+    g.add(manga);
+  }
+
+  // Ombros, a encher o canto entre o torso e a manga.
+  for (const s of [-1, 1]) {
+    const ombro = caixa(0.3, 0.3, 0.195, 0.09, tecido);
+    ombro.position.set(s * 0.5, 0.58, 0);
+    g.add(ombro);
+  }
+
+  // Gola, em branco: é o detalhe que fecha a leitura.
+  const gola = cilindro(0.21, 0.21, 0.1, mat(BRANCO, { rugosidade: 0.6 }), 32);
+  gola.rotation.x = Math.PI / 2;
+  gola.position.set(0, 0.63, 0.07);
+  g.add(gola);
+
+  g.rotation.y = VIRADO_PARA_CAMARA * 0.75;
+  return g;
+}
+
+function eletronicos() {
+  const g = new THREE.Group();
+  const corpo = caixa(0.95, 1.85, 0.17, 0.12, mat(AZUL, { rugosidade: 0.35 }));
+  g.add(corpo);
+
+  // Ecrã escuro, não branco. Com o ecrã claro lia-se como uma placa em branco.
+  const ecra = caixa(0.8, 1.66, 0.04, 0.08, mat(0x0b1b33, { rugosidade: 0.15 }));
+  ecra.position.z = 0.095;
+  g.add(ecra);
+
+  // Reflexo em diagonal: é o que diz "vidro" sem precisar de mais nada.
+  const reflexo = caixa(0.2, 1.5, 0.02, 0.03, mat(0x93c5fd, { rugosidade: 0.1 }));
+  reflexo.position.set(-0.17, 0.05, 0.118);
+  reflexo.rotation.z = -0.32;
+  g.add(reflexo);
+
+  const lentes = caixa(0.28, 0.3, 0.06, 0.05, mat(AZUL_ESC));
+  lentes.position.set(-0.27, 0.68, -0.105);
+  g.add(lentes);
+
+  // Menos do que virado de frente: assim vê-se a espessura, e tem volume.
+  g.rotation.y = VIRADO_PARA_CAMARA * 0.6;
+  return g;
+}
+
+function casa() {
+  // Sofá de dois lugares.
+  const g = new THREE.Group();
+  const base = caixa(1.75, 0.4, 0.95, 0.1, mat(AZUL));
+  base.position.y = -0.4;
+  g.add(base);
+
+  const costas = caixa(1.75, 0.8, 0.26, 0.1, mat(AZUL_ESC));
+  costas.position.set(0, 0.06, -0.37);
+  g.add(costas);
+
+  for (const s of [-1, 1]) {
+    const braco = caixa(0.26, 0.56, 0.95, 0.1, mat(AZUL_ESC));
+    braco.position.set(s * 0.755, -0.12, 0);
+    g.add(braco);
+  }
+
+  for (const s of [-1, 1]) {
+    const almofada = caixa(0.6, 0.18, 0.72, 0.08, mat(BRANCO));
+    almofada.position.set(s * 0.31, -0.11, 0.06);
+    g.add(almofada);
+  }
+
+  // Pés, que levantam o sofá do chão e dão a sombra certa.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const pe = cilindro(0.055, 0.045, 0.22, mat(CINZA, { rugosidade: 0.4, metal: 0.3 }), 16);
+    pe.position.set(sx * 0.68, -0.69, sz * 0.33);
+    g.add(pe);
+  }
+
+  return g;
+}
+
+function beleza() {
+  const g = new THREE.Group();
+  const corpo = cilindro(0.47, 0.43, 1.12, mat(AZUL, { rugosidade: 0.3 }));
+  corpo.position.y = -0.18;
+  g.add(corpo);
+
+  const ombro = cilindro(0.2, 0.47, 0.2, mat(AZUL, { rugosidade: 0.3 }));
+  ombro.position.y = 0.48;
+  g.add(ombro);
+
+  const pescoco = cilindro(0.17, 0.17, 0.2, mat(BRANCO));
+  pescoco.position.y = 0.67;
+  g.add(pescoco);
+
+  // Cabeça da bomba, com o bico de lado: é o que a torna reconhecível.
+  const cabeca = cilindro(0.22, 0.22, 0.14, mat(BRANCO));
+  cabeca.position.y = 0.83;
+  g.add(cabeca);
+
+  const bico = caixa(0.3, 0.12, 0.14, 0.05, mat(BRANCO));
+  bico.position.set(0.21, 0.8, 0);
+  g.add(bico);
+
+  // Faixa clara a meio do frasco, no lugar de um rótulo escrito.
+  const faixa = cilindro(0.475, 0.455, 0.3, mat(BRANCO, { rugosidade: 0.5 }));
+  faixa.position.y = -0.2;
+  g.add(faixa);
+
+  return g;
+}
+
+function outros() {
+  // Encomenda: caixa fechada com a tampa marcada.
+  const g = new THREE.Group();
+  const corpo = caixa(1.4, 1.1, 1.4, 0.07, mat(AZUL));
+  corpo.position.y = -0.2;
+  g.add(corpo);
+
+  const tampa = caixa(1.44, 0.16, 1.44, 0.06, mat(AZUL_CLARO));
+  tampa.position.y = 0.4;
+  g.add(tampa);
+
+  // Duas abas, que leem como caixa de entregas e não como cubo.
+  for (const s of [-1, 1]) {
+    const aba = caixa(0.68, 0.07, 1.3, 0.03, mat(BRANCO));
+    aba.position.set(s * 0.36, 0.49, 0);
+    aba.rotation.z = s * 0.02;
+    g.add(aba);
+  }
+
+  return g;
+}
+
+const OBJECTOS = { moda, eletronicos, casa, beleza, outros };
+
+const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderizador.setSize(TAM, TAM);
+renderizador.setPixelRatio(1);
+renderizador.setClearColor(0x000000, 0);
+renderizador.shadowMap.enabled = true;
+renderizador.shadowMap.type = THREE.VSMShadowMap;
+renderizador.toneMapping = THREE.ACESFilmicToneMapping;
+renderizador.toneMappingExposure = 1.05;
+document.body.appendChild(renderizador.domElement);
+
+let actual = null;
+
+/**
+ * Põe o objecto do mesmo tamanho aparente que os outros e assente no chão.
+ *
+ * Sem isto, o telemóvel alto e estreito e o sofá largo ocupam áreas muito
+ * diferentes, e na fila um parece grande e o outro pequeno.
+ */
+// O enquadramento em coordenadas de projecção vai de -1 a 1, ou seja 2 de
+// largura. Estava aqui 0.86, que pedia 43% do quadro e deixava os ícones
+// perdidos no meio do vazio. 1.5 deixa uma margem folgada à volta.
+const ALVO = 1.5;
+const ALTURA_NO_QUADRO = 0.07;  // ligeiramente acima do centro, para a sombra caber
+
+/**
+ * A largura e a altura que o objecto ocupa NO ECRÃ, em coordenadas -1..1.
+ *
+ * As matrizes da câmara são actualizadas à mão aqui. Sem isto, o PRIMEIRO
+ * objecto desenhado era projectado contra uma matriz ainda por calcular — só
+ * se actualiza no primeiro render — e saía do enquadramento, invisível. Os
+ * seguintes acertavam, o que tornava a falha fácil de não ver.
+ */
+function medirNoEcra(objecto) {
+  cam.updateMatrixWorld(true);
+  cam.updateProjectionMatrix();
+  objecto.updateWorldMatrix(true, true);
+  const env = new THREE.Box3().setFromObject(objecto);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const ix of [env.min.x, env.max.x]) {
+    for (const iy of [env.min.y, env.max.y]) {
+      for (const iz of [env.min.z, env.max.z]) {
+        const v = new THREE.Vector3(ix, iy, iz).project(cam);
+        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+      }
+    }
+  }
+  return { l: maxX - minX, a: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+}
+
+/**
+ * Põe o objecto do mesmo tamanho aparente que os outros e assente no chão.
+ *
+ * Mede no ecrã, e não nos eixos do mundo: nesta projecção a profundidade
+ * também ocupa espaço, por isso uma caixa cúbica desenha-se bem maior do que
+ * uma t-shirt plana com a mesma largura. Medido no mundo, a fila saía desigual.
+ */
+function normalizar(objecto) {
+  const antes = medirNoEcra(objecto);
+  objecto.scale.setScalar(ALVO / Math.max(antes.l, antes.a));
+
+  // Centrar na horizontal, já com a escala aplicada.
+  const env = new THREE.Box3().setFromObject(objecto);
+  const centro = env.getCenter(new THREE.Vector3());
+  objecto.position.x -= centro.x;
+  objecto.position.z -= centro.z;
+
+  // Centrar na vertical pelo que se vê, e não pela geometria: dois passos,
+  // porque mover em y no mundo não é mover a mesma coisa no ecrã.
+  for (let i = 0; i < 2; i++) {
+    const m = medirNoEcra(objecto);
+    const v0 = new THREE.Vector3(0, 0, 0).project(cam).y;
+    const v1 = new THREE.Vector3(0, 1, 0).project(cam).y;
+    objecto.position.y += (ALTURA_NO_QUADRO - m.cy) / (v1 - v0);
+  }
+
+  // O chão segue a base do objecto, para a sombra ser sempre de contacto.
+  const base = new THREE.Box3().setFromObject(objecto);
+  chao.position.y = base.min.y - 0.002;
+}
+
+window.desenhar = (nome) => {
+  if (actual) { cena.remove(actual); actual = null; }
+  actual = OBJECTOS[nome]();
+  normalizar(actual);
+  cena.add(actual);
+  renderizador.render(cena, cam);
+  return renderizador.domElement.toDataURL('image/png');
+};
+
+window.pronto = true;
+</script>
+</body>
+</html>

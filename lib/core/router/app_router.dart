@@ -166,7 +166,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           GoRoute(
             path: '/categories',
-            builder: (context, state) => const CategoryScreen(),
+            // `?categoria=<id>` diz com que categoria o ecrã abre. Sem ela, a
+            // rota não sabia qual o utilizador tinha tocado.
+            builder: (context, state) => CategoryScreen(
+              categoriaInicial: state.uri.queryParameters['categoria'],
+            ),
           ),
           GoRoute(
             path: '/cart',

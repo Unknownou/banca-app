@@ -32,3 +32,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    # Os ícones 3D das categorias. Cada ficheiro chama-se como o `id` da
+    # categoria, que é também o valor que a coluna `product.category` aceita —
+    # assim o nome do ficheiro e o id não podem divergir sem se dar por isso.
+    # São gerados por tool/render_category_icons/, não desenhados à mão.
+    - assets/categories/

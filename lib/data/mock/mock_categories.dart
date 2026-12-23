@@ -17,30 +17,35 @@ import '../../core/theme/app_colors.dart';
 final List<Category> mockCategories = [
   const Category(
     id: 'moda',
+    assetPath: 'assets/categories/moda.png',
     name: 'Moda',
     icon: Icons.checkroom,
     color: AppColors.catFashion,
   ),
   const Category(
     id: 'eletronicos',
+    assetPath: 'assets/categories/eletronicos.png',
     name: 'Eletrónicos',
     icon: Icons.devices,
     color: AppColors.catElectronics,
   ),
   const Category(
     id: 'casa',
+    assetPath: 'assets/categories/casa.png',
     name: 'Casa',
     icon: Icons.home_outlined,
     color: AppColors.catHome,
   ),
   const Category(
     id: 'beleza',
+    assetPath: 'assets/categories/beleza.png',
     name: 'Beleza',
     icon: Icons.spa,
     color: AppColors.catBeauty,
   ),
   const Category(
     id: 'outros',
+    assetPath: 'assets/categories/outros.png',
     name: 'Outros',
     icon: Icons.more_horiz,
     color: AppColors.catMore,
