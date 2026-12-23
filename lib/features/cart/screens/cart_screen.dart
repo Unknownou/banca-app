@@ -229,22 +229,34 @@ class CartScreen extends ConsumerWidget {
                                             ),
                                           ),
                                           InkWell(
-                                            onTap: () => ref
-                                                .read(cartProvider.notifier)
-                                                .updateQuantity(
-                                                  item.product.id,
-                                                  item.quantity + 1,
-                                                ),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                            child: const SizedBox(
+                                            onTap: item.quantity >= item.product.stock
+                                                ? null
+                                                : () {
+                                                    try {
+                                                      ref
+                                                          .read(cartProvider.notifier)
+                                                          .updateQuantity(
+                                                            item.product.id,
+                                                            item.quantity + 1,
+                                                          );
+                                                    } on StateError catch (error) {
+                                                      AppSnackbar.warning(
+                                                        context,
+                                                        error.message,
+                                                      );
+                                                    }
+                                                  },
+                                            borderRadius: BorderRadius.circular(6),
+                                            child: SizedBox(
                                               width: 36,
                                               height: 36,
                                               child: Center(
                                                 child: Icon(
                                                   Icons.add,
                                                   size: 18,
+                                                  color: item.quantity >= item.product.stock
+                                                      ? AppColors.textHint
+                                                      : AppColors.textPrimary,
                                                 ),
                                               ),
                                             ),
