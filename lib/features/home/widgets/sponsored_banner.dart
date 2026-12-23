@@ -2,6 +2,7 @@ import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/models/ad.dart';
 import '../../../data/di/repositories_module.dart';
@@ -12,7 +13,7 @@ final _homeBannersProvider = FutureProvider.autoDispose<List<SponsoredAd>>((
   return ref.watch(adsRepositoryProvider).sponsoredFor('home_banner', limit: 1);
 });
 
-/// The paid home-page banner. Takes no space when there is no live campaign.
+/// Paid home banner. Supports images and muted, looping video creatives.
 class SponsoredBanner extends ConsumerStatefulWidget {
   const SponsoredBanner({super.key});
 
@@ -54,12 +55,15 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
-                  ad.imageUrl!,
-                  fit: BoxFit.cover,
-                  semanticLabel: ad.title ?? 'Anúncio patrocinado',
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
+                if (ad.mediaType == 'video')
+                  _MutedBannerVideo(url: ad.imageUrl!)
+                else
+                  Image.network(
+                    ad.imageUrl!,
+                    fit: BoxFit.cover,
+                    semanticLabel: ad.title ?? 'Anúncio patrocinado',
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
                 Positioned(
                   top: 8,
                   left: 8,
@@ -82,6 +86,54 @@ class _SponsoredBannerState extends ConsumerState<SponsoredBanner> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MutedBannerVideo extends StatefulWidget {
+  const _MutedBannerVideo({required this.url});
+  final String url;
+
+  @override
+  State<_MutedBannerVideo> createState() => _MutedBannerVideoState();
+}
+
+class _MutedBannerVideoState extends State<_MutedBannerVideo> {
+  late final VideoPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url))
+      ..setLooping(true)
+      ..setVolume(0)
+      ..initialize().then((_) {
+        if (mounted) {
+          setState(() {});
+          _controller.play();
+        }
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_controller.value.isInitialized || _controller.value.hasError) {
+      return const ColoredBox(color: Color(0xFF172033));
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: _controller.value.size.width,
+        height: _controller.value.size.height,
+        child: VideoPlayer(_controller),
       ),
     );
   }
