@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/order.dart';
@@ -5,8 +7,49 @@ import '../../../core/network/api_client.dart';
 import '../../repositories/order_repository.dart';
 import '../../repositories/server_checkout.dart';
 
-class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
+class SupabaseOrderRepository
+    implements OrderRepository, ServerCheckout, SellerOrderStreamRepository {
   SupabaseClient get _client => ApiClient.client;
+
+  @override
+  Stream<List<Order>> watchBySeller(String sellerId) {
+    final controller = StreamController<List<Order>>();
+    RealtimeChannel? channel;
+
+    Future<void> publishLatest() async {
+      try {
+        final orders = await getBySeller(sellerId);
+        if (!controller.isClosed) controller.add(orders);
+      } catch (error, stackTrace) {
+        if (!controller.isClosed) controller.addError(error, stackTrace);
+      }
+    }
+
+    // Load the joined purchase_item/product data first. Realtime events then
+    // trigger a fresh joined query so the UI never loses order line details.
+    unawaited(publishLatest());
+
+    channel = _client
+        .channel('seller-orders-$sellerId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'purchase',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'seller_id',
+            value: sellerId,
+          ),
+          callback: (_) => unawaited(publishLatest()),
+        )
+        .subscribe();
+
+    controller.onCancel = () {
+      if (channel != null) unawaited(_client.removeChannel(channel!));
+    };
+
+    return controller.stream;
+  }
 
   @override
   Future<List<Order>> getAll() async {
