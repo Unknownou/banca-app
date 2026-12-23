@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:banca_app/core/models/seller_application.dart';
 
 import '../../../core/models/user.dart';
@@ -67,6 +69,10 @@ class MockAuthRepository implements AuthRepository {
     _currentUser = user;
     return user;
   }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes) async =>
+      throw UnsupportedError('Upload de fotografia indisponível no modo de demonstração.');
 
   @override
   Future<void> submitKyc(SellerApplication application) async {}
