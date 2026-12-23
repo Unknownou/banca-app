@@ -1,3 +1,5 @@
+import '../../../core/widgets/notification_bell.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,7 @@ class SellerDashboardScreen extends ConsumerWidget {
         title: const TrText('A Minha Banca'),
         automaticallyImplyLeading: false,
         actions: [
+          const NotificationBell(),
           IconButton(
             onPressed: () => context.push('/seller/settings'),
             icon: const Icon(Icons.settings_outlined),

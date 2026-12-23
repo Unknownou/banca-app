@@ -271,6 +271,7 @@ class _ApplyFormState extends ConsumerState<_ApplyForm> {
             'carro',
             'carrinha',
             'camiao',
+            'outro',
           ], (v) => _vehicle = v),
           const SizedBox(height: 12),
           if (_motor) ...[

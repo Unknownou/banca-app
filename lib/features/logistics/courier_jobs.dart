@@ -1,3 +1,6 @@
+import 'courier_extras.dart';
+import '../../core/widgets/notification_bell.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/tr.dart';
-import '../../core/location/current_location.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
 import 'code_entry.dart';
@@ -22,8 +24,6 @@ class CourierJobs extends ConsumerStatefulWidget {
 
 class _CourierJobsState extends ConsumerState<CourierJobs> {
   Timer? _timer;
-  bool _hasActive = false;
-  bool _locationRefused = false;
 
   @override
   void initState() {
@@ -31,7 +31,6 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
     // another courier taking a job sends no event to the rest
     _timer = Timer.periodic(const Duration(seconds: 30), (_) {
       ref.invalidate(courierJobsProvider);
-      _shareLocation();
     });
   }
 
@@ -39,22 +38,6 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
-  }
-
-  /// Only while carrying a job, and only with the app open.
-  Future<void> _shareLocation() async {
-    if (!_hasActive) return;
-    try {
-      final at = await currentLocation();
-      await logisticsCall('share_location', {'p_lat': at.lat, 'p_lng': at.lng});
-      if (mounted && _locationRefused) {
-        setState(() => _locationRefused = false);
-      }
-    } catch (_) {
-      if (mounted && !_locationRefused) {
-        setState(() => _locationRefused = true);
-      }
-    }
   }
 
   Future<void> _run(String fn, Map<String, dynamic> params, String done) async {
@@ -101,8 +84,6 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
       'p_job': job,
       'p_eta_minutes': minutes,
     }, 'A entrega é sua.');
-    _hasActive = true;
-    _shareLocation();
   }
 
   Future<void> _giveUp(String job) async {
@@ -143,7 +124,6 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
         .cast<Map<String, dynamic>>()
         .where((j) => !const ['delivered', 'cancelled'].contains(j['status']))
         .toList();
-    _hasActive = active.isNotEmpty;
     final state = !online
         ? 'Offline'
         : active.isEmpty
@@ -152,7 +132,10 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
         ? 'A caminho da entrega'
         : 'A caminho da recolha';
     return Scaffold(
-      appBar: AppBar(title: const TrText('Entregas')),
+      appBar: AppBar(
+        title: const TrText('Entregas'),
+        actions: const [NotificationBell()],
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(courierJobsProvider),
         child: ListView(
@@ -174,14 +157,7 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
                 ),
               ),
             ),
-            if (_locationRefused)
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: TrText(
-                  'Ligue a localização para o cliente acompanhar a entrega.',
-                  style: TextStyle(color: AppColors.error),
-                ),
-              ),
+            const EmergencyButton(),
             if (jobs.hasError && !jobs.hasValue)
               const TrText('Sem ligação. Tente novamente.'),
             if (active.isNotEmpty) const CourierHeading('Em curso'),

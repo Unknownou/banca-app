@@ -1,3 +1,5 @@
+import '../../core/providers/address_provider.dart';
+
 import 'dart:async';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -36,6 +38,41 @@ class TrackingCard extends ConsumerWidget {
     } else {
       AppSnackbar.error(context, error);
     }
+  }
+
+  Future<void> _changeAddress(BuildContext context, WidgetRef ref) async {
+    final addresses = await ref.read(addressesProvider.future);
+    if (!context.mounted) return;
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const TrText('Mudar o endereço de entrega'),
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: TrText(
+              'Só é possível para um endereço à mesma distância ou mais perto.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+          for (final a in addresses)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, a.id),
+              child: Text('${a.label} · ${a.fullAddress}, ${a.city}'),
+            ),
+          if (addresses.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: TrText('Sem endereços'),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || !context.mounted) return;
+    await _run(context, ref, 'change_delivery_address', {
+      'p_purchase': orderId,
+      'p_address': chosen,
+    }, 'Endereço actualizado!');
   }
 
   Future<void> _dispute(BuildContext context, WidgetRef ref) async {
@@ -194,6 +231,14 @@ class TrackingCard extends ConsumerWidget {
                 child: const TrText('Cancelar encomenda'),
               ),
             ],
+            if (buyer &&
+                !pickup &&
+                status == 'paid' &&
+                const ['searching', 'accepted'].contains(job?['status']))
+              TextButton(
+                onPressed: () => _changeAddress(context, ref),
+                child: const TrText('Mudar o endereço de entrega'),
+              ),
             if (disputed && active) ...[
               const SizedBox(height: 8),
               const TrText(

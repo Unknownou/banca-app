@@ -10,6 +10,8 @@ const DOCS: [string, string, string][] = [
   ["vehicle", "vehicle_photo", "Veículo"],
   ["rider", "rider_vehicle_photo", "Veículo com o entregador"],
   ["company", "company_photo", "Empresa"],
+  ["booklet", "booklet_photo", "Livrete"],
+  ["insurance", "insurance_photo", "Seguro"],
 ];
 const STATE: Record<string, string> = { approved: "aprovado", requested: "pedido de novo", sent: "reenviado, por rever" };
 
@@ -37,7 +39,7 @@ export default function CourierReview({ courier, open, done }: { courier: object
 
   async function document(doc: string, ok: boolean) {
     let expires: string | null = null;
-    if (ok && (doc === "bi" || doc === "license")) {
+    if (ok && (doc === "bi" || doc === "license" || doc === "insurance")) {
       const answer = prompt("Validade do documento (AAAA-MM-DD). Deixe vazio se não souber:");
       if (answer === null) return;
       if (answer && !/^\d{4}-\d{2}-\d{2}$/.test(answer)) return setMessage("Data inválida: use AAAA-MM-DD.");

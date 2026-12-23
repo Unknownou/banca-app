@@ -199,6 +199,7 @@ class SupabaseAuthRepository implements AuthRepository {
       isSeller: isSeller,
       isAdmin: profileData['is_admin'] as bool? ?? false,
       isCourier: profileData['courier_account'] as bool? ?? false,
+      publicId: profileData['public_id'] as String? ?? '',
       createdAt: DateTime.parse(profileData['created_at'] as String),
       kycStatus: _parseKycStatus(sellerKyc?['status'] as String?),
       nuit: sellerKyc?['nuit'] as String?,

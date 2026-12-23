@@ -1,3 +1,5 @@
+import '../../../core/widgets/account_tools.dart';
+import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/preferences_tiles.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -19,7 +21,10 @@ class SellerProfileScreen extends ConsumerWidget {
     final user = authState.user;
 
     return Scaffold(
-      appBar: AppBar(title: const TrText('Perfil do Vendedor')),
+      appBar: AppBar(
+        title: const TrText('Perfil do Vendedor'),
+        actions: const [NotificationBell()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -141,6 +146,7 @@ class SellerProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/edit-profile'),
           ),
           const PreferencesTiles(),
+          const AccountSecurityTiles(),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => context.push('/support'),

@@ -20,6 +20,7 @@ export default function DeliveryRules() {
   const [rules, setRules] = useState<Rules | null>(null);
   const [zones, setZones] = useState<Zone[]>([]);
   const [message, setMessage] = useState("");
+  const [emergency, setEmergency] = useState("");
 
   async function load() {
     const [r, z] = await Promise.all([
@@ -28,6 +29,8 @@ export default function DeliveryRules() {
     ]);
     setRules(r.data);
     setZones(z.data ?? []);
+    const phone = await supabase.rpc("emergency_phone");
+    setEmergency((phone.data as string | null) ?? "");
   }
   useEffect(() => { load(); }, []);
 
@@ -39,6 +42,11 @@ export default function DeliveryRules() {
     });
     setMessage(error ? error.message : "Regras guardadas.");
     load();
+  }
+
+  async function saveEmergency() {
+    const { error } = await supabase.rpc("set_emergency_phone", { p_phone: emergency });
+    setMessage(error ? "Só Super Admins; use 3 a 15 dígitos." : emergency ? "Número de emergência guardado." : "Botão de emergência desligado.");
   }
 
   async function saveZone(zone: Zone, factor: number) {
@@ -74,6 +82,12 @@ export default function DeliveryRules() {
               onBlur={(e) => saveZone(z, Number(e.target.value))} />
           </label>
         ))}
+      </div>
+      <h3 className="font-medium text-sm pt-2">Emergência de estafetas</h3>
+      <p className="text-sm text-gray-500">O botão só aparece aos estafetas se houver aqui um número atendido por alguém. Vazio desliga-o.</p>
+      <div className="flex gap-2 items-end">
+        <input aria-label="Número de emergência" value={emergency} onChange={(e) => setEmergency(e.target.value)} placeholder="+2588XXXXXXXX" className={`${input} w-48`} />
+        <button onClick={saveEmergency} className="px-4 py-2 rounded-lg bg-blue-700 text-white text-sm">Guardar número</button>
       </div>
       <p className="text-xs text-gray-400">Temperatura: Open-Meteo, actualizada de 30 em 30 minutos.</p>
       {message && <p role="status" className="text-sm text-blue-800">{message}</p>}

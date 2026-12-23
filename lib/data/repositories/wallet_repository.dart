@@ -13,7 +13,11 @@ abstract class WalletRepository {
 
   /// Requests a Paysuite payout. Funds are held immediately and returned
   /// if the payout fails.
-  Future<WithdrawResult> withdraw({required int amountCents, String? holder});
+  Future<WithdrawResult> withdraw({
+    required int amountCents,
+    String? holder,
+    String? pin,
+  });
 
   Future<Wallet> refreshBalance();
 }

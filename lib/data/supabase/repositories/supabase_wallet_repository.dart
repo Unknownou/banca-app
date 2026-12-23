@@ -61,11 +61,13 @@ class SupabaseWalletRepository implements WalletRepository {
   Future<WithdrawResult> withdraw({
     required int amountCents,
     String? holder,
+    String? pin,
   }) async {
     final response = await _client.functions.invoke(
       'paysuite-withdraw',
       body: {
         'amount_cents': amountCents,
+        if (pin != null && pin.isNotEmpty) 'pin': pin,
         if (holder != null && holder.isNotEmpty) 'holder': holder,
       },
     );

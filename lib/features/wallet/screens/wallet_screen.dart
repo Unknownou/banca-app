@@ -620,12 +620,14 @@ class _WithdrawSheet extends ConsumerStatefulWidget {
 
 class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
   final _amountController = TextEditingController();
+  final _pin = TextEditingController();
   bool _submitting = false;
   String? _error;
 
   @override
   void dispose() {
     _amountController.dispose();
+    _pin.dispose();
     super.dispose();
   }
 
@@ -638,7 +640,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
     try {
       final result = await ref
           .read(walletRepositoryProvider)
-          .withdraw(amountCents: (amount * 100).round());
+          .withdraw(amountCents: (amount * 100).round(), pin: _pin.text);
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -734,6 +736,15 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
               suffixText: 'MT',
             ),
             onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _pin,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              label: TrText('PIN de segurança (se definiu um)'),
+            ),
           ),
           if (amount >= 100) ...[
             const SizedBox(height: 16),

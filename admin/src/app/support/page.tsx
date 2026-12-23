@@ -61,13 +61,13 @@ export default function SupportPage() {
   async function loadPeople(ids: string[]) {
     if (ids.length === 0) return;
     const [{ data: profiles }, { data: couriers }] = await Promise.all([
-      supabase.from("profile").select("id, full_name, phone, role").in("id", ids),
+      supabase.from("profile").select("id, full_name, phone, role, public_id").in("id", ids),
       supabase.from("courier").select("profile_id").in("profile_id", ids),
     ]);
     const delivering = new Set((couriers ?? []).map((c) => c.profile_id));
     setPeople(Object.fromEntries((profiles ?? []).map((p) => [
       p.id,
-      `${p.full_name} · ${p.phone} · ${p.role === "seller" ? "Vendedor" : delivering.has(p.id) ? "Estafeta" : "Cliente"}`,
+      `${p.full_name} · ${p.phone} · ${p.public_id} · ${p.role === "seller" ? "Vendedor" : delivering.has(p.id) ? "Estafeta" : "Cliente"}`,
     ])));
   }
 

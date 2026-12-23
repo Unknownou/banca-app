@@ -1,3 +1,6 @@
+import 'courier_extras.dart';
+import 'location_sharing.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,9 +12,22 @@ import '../../core/widgets/app_snackbar.dart';
 import 'logistics_api.dart';
 
 /// Bottom navigation of the courier area; only approved couriers have it.
-class CourierShell extends ConsumerWidget {
+class CourierShell extends ConsumerStatefulWidget {
   const CourierShell({super.key, required this.child});
   final Widget child;
+
+  @override
+  ConsumerState<CourierShell> createState() => _CourierShellState();
+}
+
+class _CourierShellState extends ConsumerState<CourierShell> {
+  final _sharing = LocationSharing();
+
+  @override
+  void dispose() {
+    _sharing.stop();
+    super.dispose();
+  }
 
   static const _tabs = [
     ('/courier', Icons.delivery_dining_outlined, 'Início'),
@@ -22,13 +38,23 @@ class CourierShell extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    // the position is shared from any tab while a delivery is in hand
+    final carrying =
+        (ref.watch(courierJobsProvider).value?['mine'] as List? ?? []).any(
+          (j) => const [
+            'accepted',
+            'picked_up',
+            'in_transit',
+          ].contains(j['status']),
+        );
+    carrying ? _sharing.start() : _sharing.stop();
     final approved =
         ref.watch(myCourierProvider).value?['status'] == 'approved';
     final location = GoRouterState.of(context).matchedLocation;
     final index = _tabs.indexWhere((t) => t.$1 == location);
     return Scaffold(
-      body: child,
+      body: widget.child,
       bottomNavigationBar: !approved
           ? null
           : NavigationBar(
@@ -73,6 +99,7 @@ class CourierHistoryScreen extends ConsumerWidget {
             _line('Entregas concluídas', '${d['completed'] ?? 0}'),
             _line('Em curso', '${d['running'] ?? 0}'),
             _line('Canceladas', '${d['cancelled'] ?? 0}'),
+            _line('Entregas falhadas', '${d['failed'] ?? 0}'),
             _line('Desistências', '${d['gave_up'] ?? 0}'),
             _line('Taxa de aceitação', percent(d['acceptance'])),
             _line('Taxa de conclusão', percent(d['completion'])),
@@ -87,6 +114,13 @@ class CourierHistoryScreen extends ConsumerWidget {
           if (mine.isEmpty) const TrText('Ainda não aceitou nenhuma entrega.'),
           for (final j in mine)
             CourierCard([
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => showJobDetail(context, j['id'] as String),
+                  child: const TrText('Ver detalhes'),
+                ),
+              ),
               TrText(
                 deliveryStatusLabels[j['status']] ?? '${j['status']}',
                 style: const TextStyle(color: AppColors.primary),

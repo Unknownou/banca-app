@@ -1,3 +1,5 @@
+import '../../features/auth/screens/privacy_screen.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,6 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/onboarding',
         '/forgot-password',
         '/terms',
+        '/privacy',
         '/kyc-pending',
       ];
 
@@ -125,6 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/notifications',
             '/support',
             '/terms',
+            '/privacy',
             '/edit-profile',
             '/product/',
             '/store/',
@@ -140,7 +144,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         }
         if (user.isCourier) {
           // a courier account only ever sees the courier area
-          const shared = ['/wallet', '/notifications', '/support', '/terms'];
+          const shared = [
+            '/wallet',
+            '/notifications',
+            '/support',
+            '/terms',
+            '/privacy',
+          ];
           final allowed =
               path == '/courier' ||
               path.startsWith('/courier/') ||
@@ -149,7 +159,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         }
         final kyc = user.kycStatus;
         if (kyc == KycStatus.pending) {
-          return path == '/kyc-pending' || path == '/terms'
+          return path == '/kyc-pending' ||
+                  path == '/terms' ||
+                  path == '/privacy'
               ? null
               : '/kyc-pending';
         }
@@ -163,7 +175,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               : '/kyc-pending';
         }
         if (path == '/register-seller') return null;
-        if (authPages.contains(path)) {
+        if (authPages.contains(path) &&
+            path != '/terms' &&
+            path != '/privacy') {
           // whoever came to be a courier continues to the application
           return state.uri.queryParameters['as'] == 'courier'
               ? '/courier'
@@ -196,6 +210,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(path: '/terms', builder: (context, state) => const TermsScreen()),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => const PrivacyScreen(),
+      ),
       GoRoute(
         path: '/kyc-pending',
         builder: (context, state) => const KycPendingScreen(),

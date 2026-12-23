@@ -1,3 +1,7 @@
+import 'courier_extras.dart';
+import '../../core/widgets/notification_bell.dart';
+import '../../core/widgets/account_tools.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +35,8 @@ class CourierProfileScreen extends ConsumerWidget {
     'vehicle': ('vehicle_photo', 'Fotografia do veículo'),
     'rider': ('rider_vehicle_photo', 'Veículo com o entregador'),
     'company': ('company_photo', 'Fotografia da empresa'),
+    'booklet': ('booklet_photo', 'Livrete do veículo'),
+    'insurance': ('insurance_photo', 'Seguro do veículo'),
   };
 
   Future<void> _call(
@@ -121,6 +127,7 @@ class CourierProfileScreen extends ConsumerWidget {
       ('Email (opcional)', '${c['email'] ?? ''}'),
       ('Marca e modelo', '${c['vehicle_model'] ?? ''}'),
       ('Cor do veículo', '${c['vehicle_color'] ?? ''}'),
+      ('Número de chassi', '${c['chassis'] ?? ''}'),
     ]);
     if (v == null || !context.mounted) return;
     await _call(context, ref, 'update_courier_profile', {
@@ -128,6 +135,7 @@ class CourierProfileScreen extends ConsumerWidget {
       'p_email': v[1],
       'p_model': v[2],
       'p_color': v[3],
+      'p_chassis': v[4],
     }, 'Dados guardados.');
   }
 
@@ -147,6 +155,7 @@ class CourierProfileScreen extends ConsumerWidget {
             'carro',
             'carrinha',
             'camiao',
+            'outro',
           ])
             SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, v),
@@ -184,6 +193,17 @@ class CourierProfileScreen extends ConsumerWidget {
     final path = await uploadCourierDocument(doc, await file.readAsBytes());
     if (!context.mounted) return;
     await _call(context, ref, 'resend_courier_document', {
+      'p_doc': doc,
+      'p_path': path,
+    }, 'Documento enviado.');
+  }
+
+  Future<void> _paper(BuildContext context, WidgetRef ref, String doc) async {
+    final file = await pickPhoto(context);
+    if (file == null) return;
+    final path = await uploadCourierDocument(doc, await file.readAsBytes());
+    if (!context.mounted) return;
+    await _call(context, ref, 'send_vehicle_paper', {
       'p_doc': doc,
       'p_path': path,
     }, 'Documento enviado.');
@@ -237,7 +257,10 @@ class CourierProfileScreen extends ConsumerWidget {
     final review = (c['doc_review'] as Map?) ?? const {};
     final expiry = {'bi': c['id_expires'], 'license': c['license_expires']};
     return Scaffold(
-      appBar: AppBar(title: const TrText('Meu perfil')),
+      appBar: AppBar(
+        title: const TrText('Meu perfil'),
+        actions: const [NotificationBell()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -310,6 +333,11 @@ class CourierProfileScreen extends ConsumerWidget {
               value: c['vehicle_color'] ?? '—',
             ),
             _tile(
+              Icons.numbers,
+              'Número de chassi',
+              value: c['chassis'] ?? '—',
+            ),
+            _tile(
               Icons.swap_horiz,
               'Pedir alteração do veículo',
               onTap: () => _changeVehicle(context, ref, c),
@@ -338,9 +366,27 @@ class CourierProfileScreen extends ConsumerWidget {
                       : null,
                 ),
           ]),
+          const CourierHeading('Documentos do veículo'),
+          CourierCard([
+            for (final (doc, column, label) in const [
+              ('booklet', 'booklet_photo', 'Livrete do veículo'),
+              ('insurance', 'insurance_photo', 'Seguro do veículo'),
+            ])
+              _tile(
+                Icons.upload_file_outlined,
+                label,
+                value: c[column] == null
+                    ? 'Toque para enviar'
+                    : review[doc] == 'sent'
+                    ? 'Em análise'
+                    : 'Enviado',
+                onTap: () => _paper(context, ref, doc),
+              ),
+          ]),
           const CourierHeading('Definições'),
           CourierCard([
             const PreferencesTiles(),
+            const AccountSecurityTiles(),
             _tile(
               Icons.notifications_outlined,
               'Notificações',
@@ -353,6 +399,7 @@ class CourierProfileScreen extends ConsumerWidget {
             ),
           ]),
           const CourierHeading('Segurança e suporte'),
+          const EmergencyButton(),
           CourierCard([
             _tile(
               Icons.support_agent,
@@ -366,6 +413,11 @@ class CourierProfileScreen extends ConsumerWidget {
               (Icons.no_accounts_outlined, 'Pedir encerramento da conta'),
             ])
               _tile(icon, label, onTap: () => context.pushSupport(label)),
+            _tile(
+              Icons.history,
+              'Histórico de reclamações',
+              onTap: () => context.push('/support'),
+            ),
             _tile(
               Icons.description_outlined,
               'Termos e Condições',

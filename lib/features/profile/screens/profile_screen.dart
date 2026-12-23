@@ -1,3 +1,5 @@
+import '../../../core/widgets/account_tools.dart';
+
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -398,11 +400,7 @@ class ProfileScreen extends ConsumerWidget {
             label: 'Termos e Condições',
             onTap: () => context.push('/terms'),
           ),
-          _MenuItem(
-            icon: Icons.privacy_tip_outlined,
-            label: 'Política de Privacidade',
-            onTap: () => context.push('/terms'),
-          ),
+          const AccountSecurityTiles(),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
@@ -633,7 +631,7 @@ class _GuestProfileView extends ConsumerWidget {
           _MenuItem(
             icon: Icons.privacy_tip_outlined,
             label: 'Política de Privacidade',
-            onTap: () => context.push('/terms'),
+            onTap: () => context.push('/privacy'),
           ),
           const SizedBox(height: 20),
           Center(

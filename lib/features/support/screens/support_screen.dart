@@ -1,3 +1,5 @@
+import '../../../core/widgets/account_tools.dart';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -169,6 +171,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   const TrText(
                     'A sua mensagem será encaminhada à equipa de administração.',
                   ),
+                  const UserIdTile(),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _subject,

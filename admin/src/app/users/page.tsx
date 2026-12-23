@@ -10,6 +10,7 @@ type Profile = {
   id: string;
   full_name: string;
   phone: string;
+  public_id: string | null;
   role: string;
   province: string;
   is_admin: boolean;
@@ -50,7 +51,8 @@ export default function UsersPage() {
   const filtered = users.filter(
     (u) =>
       u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-      u.phone?.includes(search)
+      u.phone?.includes(search) ||
+      u.public_id?.toLowerCase().includes(search.toLowerCase())
   );
 
   const roleIcon = (role: string, isAdmin: boolean) => {
@@ -127,6 +129,7 @@ export default function UsersPage() {
                     </td>
                     <td className="px-6 py-4 text-sm text-[var(--muted)]">
                       {u.phone}
+                      <span className="block text-[11px] text-[var(--muted)]">{u.public_id}</span>
                     </td>
                     <td className="px-6 py-4">
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium">
