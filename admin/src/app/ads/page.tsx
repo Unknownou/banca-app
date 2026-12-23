@@ -651,14 +651,35 @@ function CreateCampaignDialog({
     const priceNum = Number(price);
     const daysNum = Number(days);
     if (!Number.isFinite(priceNum) || priceNum <= 0) { setError("Preço inválido."); return; }
-    if (!Number.isInteger(daysNum) || daysNum <= 0) { setError("Duração inválida."); return; }
+    if (!Number.isInteger(daysNum) || daysNum <= 0 || daysNum > 365) {
+      setError("A duração deve ser um número inteiro entre 1 e 365 dias.");
+      return;
+    }
+    // Validate database CHECK requirements before attempting the INSERT.
+    if (request.ad_type === "product" && !request.product_id) {
+      setError("Este pedido é de um produto, mas não tem produto associado. Peça ao vendedor para submeter novamente o pedido com um produto válido.");
+      return;
+    }
     if (request.ad_type === "banner" && !imageUrl.trim()) {
-      setError("Um banner precisa de uma imagem."); return;
+      setError("Um banner precisa de uma imagem.");
+      return;
+    }
+    if (!Object.prototype.hasOwnProperty.call(PLACEMENT_LABEL, placement)) {
+      setError("A posição seleccionada não é válida.");
+      return;
     }
 
     const start = new Date(`${startsAt}T00:00:00`);
+    if (Number.isNaN(start.getTime())) {
+      setError("A data de início não é válida.");
+      return;
+    }
     const end = new Date(start);
     end.setDate(end.getDate() + daysNum);
+    if (!(end.getTime() > start.getTime())) {
+      setError("A data de fim deve ser posterior à data de início.");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -685,7 +706,26 @@ function CreateCampaignDialog({
         .select("id")
         .single();
 
-      if (insErr) { setError(insErr.message); return; }
+      if (insErr) {
+        const message = insErr.message ?? "Erro desconhecido ao criar campanha.";
+        const errorContext = [insErr.message, insErr.details, insErr.hint, insErr.code]
+          .filter(Boolean)
+          .join(" ");
+        const constraintHints: Array<[string, string]> = [
+          ["ad_campaigns_product_required", "A campanha de produto exige um produto associado ao pedido."],
+          ["ad_campaigns_banner_needs_image", "A campanha do tipo banner exige uma imagem."],
+          ["ad_campaigns_dates_ordered", "A data final tem de ser posterior à data inicial."],
+          ["ad_campaigns_placement_check", "A posição seleccionada não é permitida."],
+          ["ad_campaigns_live_requires_payment", "A campanha só pode ser agendada ou activada depois da confirmação do pagamento."],
+        ];
+        const hint = constraintHints.find(([constraint]) => errorContext.includes(constraint));
+        setError(
+          hint
+            ? hint[1] + " (constraint: " + hint[0] + ")"
+            : "Não foi possível criar a campanha: " + message,
+        );
+        return;
+      }
 
       await supabase.from("admin_audit_log").insert({
         admin_id: session?.user.id,
