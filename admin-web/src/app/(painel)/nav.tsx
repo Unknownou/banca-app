@@ -10,6 +10,7 @@ const links = [
   { href: '/produtos', label: 'Produtos' },
   { href: '/encomendas', label: 'Encomendas' },
   { href: '/marketing', label: 'Marketing' },
+  { href: '/suporte', label: 'Suporte' },
   { href: '/tesouraria', label: 'Tesouraria' },
 ];
 
