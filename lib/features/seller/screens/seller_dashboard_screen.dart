@@ -265,6 +265,11 @@ class SellerDashboardScreen extends ConsumerWidget {
                   onTap: () => context.push('/seller/promotions'),
                 ),
                 _MenuTile(
+                  icon: Icons.campaign_outlined,
+                  label: 'Promover a minha loja ou produto',
+                  onTap: () => context.push('/seller/advertising'),
+                ),
+                _MenuTile(
                   icon: Icons.settings_outlined,
                   label: 'Definições',
                   onTap: () => context.push('/seller/settings'),

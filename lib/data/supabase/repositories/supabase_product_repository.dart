@@ -5,12 +5,12 @@ import '../../../core/network/api_client.dart';
 import '../../repositories/product_repository.dart';
 
 class SupabaseProductRepository implements ProductRepository {
-  /// A search term is interpolated into a PostgREST `or=` expression, where
-  /// `,` `.` `(` `)` `:` `"` are structural and `%` `_` `*` are pattern
-  /// wildcards. Dropping them keeps a crafted term from rewriting the filter.
+  /// The term is quoted inside a PostgREST `or=` expression: `"` and `\` could
+  /// close the quotes, and `%` `_` `*` are wildcards. `.` stays so that
+  /// searches like "3.5 kg" still match.
   static String _sanitizeSearch(String query) {
     return query
-        .replaceAll(RegExp(r'[,.():"\\%_*]'), ' ')
+        .replaceAll(RegExp(r'[,()"\\%_*]'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }

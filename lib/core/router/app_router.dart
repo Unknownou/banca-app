@@ -36,6 +36,7 @@ import '../../features/seller/screens/seller_orders_screen.dart';
 import '../../features/seller/screens/seller_stats_screen.dart';
 import '../../features/seller/screens/seller_finance_screen.dart';
 import '../../features/seller/screens/seller_promotions_screen.dart';
+import '../../features/seller/screens/seller_advertising_screen.dart';
 import '../../features/seller/screens/seller_settings_screen.dart';
 import '../../features/seller/screens/seller_profile_screen.dart';
 import '../../features/seller/screens/seller_public_profile_screen.dart';
@@ -347,6 +348,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/promotions',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SellerPromotionsScreen(),
+      ),
+      GoRoute(
+        path: '/seller/advertising',
+        builder: (context, state) => const SellerAdvertisingScreen(),
       ),
       GoRoute(
         path: '/seller/settings',
