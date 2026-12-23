@@ -1,7 +1,7 @@
-import { Badge, Cell, Empty, Panel, Table } from '@/components/ui';
+import { Panel } from '@/components/ui';
 import { people } from '@/data/people';
 import { requireAdmin } from '@/lib/auth';
-import { date, phone } from '@/lib/format';
+import { PeopleTable } from './people-table';
 
 export const metadata = { title: 'Utilizadores — BANCA Administração' };
 
@@ -20,47 +20,10 @@ export default async function UtilizadoresPage() {
         </p>
       </div>
 
-      <Panel title={`${rows.length} utilizador(es)`}>
-        {rows.length === 0 ? (
-          <Empty title="Nenhum utilizador registado." />
-        ) : (
-          <Table head={['Nome', 'Telefone', 'Papel', 'Loja', 'Província', 'Registo']}>
-            {rows.map((p) => (
-              <tr key={p.id} className="hover:bg-banca-bg">
-                <Cell>
-                  <span className="font-medium">{p.fullName}</span>
-                  {p.isAdmin ? (
-                    <span className="ml-2">
-                      <Badge tone="info">Admin</Badge>
-                    </span>
-                  ) : null}
-                </Cell>
-                <Cell muted>{phone(p.phone)}</Cell>
-                <Cell muted>{p.role === 'seller' ? 'Vendedor' : 'Comprador'}</Cell>
-                <Cell muted>
-                  {p.storeName ? (
-                    <>
-                      {p.storeName}
-                      {p.storeVerified ? (
-                        <span className="ml-2">
-                          <Badge tone="success">Verificada</Badge>
-                        </span>
-                      ) : (
-                        <span className="ml-2">
-                          <Badge tone="warning">Por verificar</Badge>
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    '—'
-                  )}
-                </Cell>
-                <Cell muted>{p.province}</Cell>
-                <Cell muted>{date(p.createdAt)}</Cell>
-              </tr>
-            ))}
-          </Table>
-        )}
+      <Panel title={`${rows.length} utilizador(es)`} description="Pesquisa e filtros aplicam-se aos 100 registos mais recentes carregados.">
+        <div className="p-5">
+          <PeopleTable rows={rows} />
+        </div>
       </Panel>
     </div>
   );
