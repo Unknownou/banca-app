@@ -12,6 +12,7 @@ import '../repositories/coupon_repository.dart';
 import '../repositories/tracking_repository.dart';
 import '../repositories/loyalty_repository.dart';
 import '../repositories/wallet_repository.dart';
+import '../repositories/ads_repository.dart';
 
 import '../mock/repositories/mock_product_repository.dart';
 import '../mock/repositories/mock_order_repository.dart';
@@ -29,6 +30,7 @@ import '../supabase/repositories/supabase_product_repository.dart';
 import '../supabase/repositories/supabase_order_repository.dart';
 import '../supabase/repositories/supabase_review_repository.dart';
 import '../supabase/repositories/supabase_wallet_repository.dart';
+import '../supabase/repositories/supabase_ads_repository.dart';
 
 bool get _useMock => EnvConfig.current.useMockData;
 
@@ -58,6 +60,10 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final walletRepositoryProvider = Provider<WalletRepository>(
   (ref) => SupabaseWalletRepository(),
+);
+
+final adsRepositoryProvider = Provider<AdsRepository>(
+  (ref) => SupabaseAdsRepository(),
 );
 
 final chatRepositoryProvider = Provider<ChatRepository>(
