@@ -10,17 +10,18 @@ export default async function MarketingPage() {
   await requireAdmin();
   const db = supabaseAdmin();
   const [{ data: campaigns, error: campaignsError }, { data: coupons, error: couponsError }, { data: events }] = await Promise.all([
-    db.from('ad_campaigns').select('id,title,image_url,media_type,placement,status,target_type,starts_at,ends_at,created_at').order('created_at',{ascending:false}).limit(100),
+    db.from('ad_campaigns').select('id,title,image_url,media_type,placement,status,target_type,starts_at,ends_at,created_at,impressions,clicks').order('created_at',{ascending:false}).limit(100),
     db.from('coupons').select('id,code,discount_type,discount_value,approval_status,active,used_count,max_uses,valid_until,created_at,seller_id').order('created_at',{ascending:false}).limit(100),
-    db.from('ad_events').select('campaign_id,kind').limit(10000),
+    Promise.resolve({ data: null, error: null }),
   ]);
   if (campaignsError) throw new Error('Falha ao carregar campanhas: '+campaignsError.message);
   if (couponsError) throw new Error('Falha ao carregar cupões: '+couponsError.message);
-  const allEvents = events ?? [];
-  const impressions = allEvents.filter(e=>e.kind==='impression').length;
-  const clicks = allEvents.filter(e=>e.kind==='click').length;
+  const impressions = (campaigns ?? []).reduce((sum,c)=>sum+Number(c.impressions ?? 0),0);
+  const clicks = (campaigns ?? []).reduce((sum,c)=>sum+Number(c.clicks ?? 0),0);
   const ctr = impressions ? (clicks/impressions*100).toFixed(1)+'%' : '0%';
-  const active = (campaigns ?? []).filter(c=>c.status==='active').length;
+  const now = Date.now();
+  const isLive = (c: {status:string;starts_at:string|null;ends_at:string|null}) => (c.status==='active' || c.status==='scheduled') && (!c.starts_at || new Date(c.starts_at).getTime()<=now) && (!c.ends_at || new Date(c.ends_at).getTime()>now);
+  const active = (campaigns ?? []).filter(isLive).length;
 
   return <div className="space-y-6">
     <div><h1 className="text-xl font-semibold tracking-tight text-banca-text">Marketing</h1>
@@ -34,12 +35,14 @@ export default async function MarketingPage() {
     <MarketingClient/>
     <Panel title={`Campanhas (${campaigns?.length ?? 0})`} description="Banners e anúncios publicados, agendados ou em rascunho.">
       {!campaigns?.length ? <Empty title="Ainda não existem campanhas."/> :
-      <Table head={['Campanha','Posição','Público','Estado','Período','Acções']}>
+      <Table head={['Campanha','Posição','Impressões','Cliques','CTR','Estado','Período','Acções']}>
         {campaigns.map(c=><tr key={c.id} className="hover:bg-banca-bg">
           <Cell><div className="font-medium">{c.title}</div><div className="text-xs text-banca-hint">{c.media_type==='video'?'Vídeo':'Imagem'}</div></Cell>
           <Cell muted>{({home_banner:'Home',category:'Categoria',checkout:'Checkout',popup:'Popup'} as Record<string,string>)[c.placement] ?? c.placement}</Cell>
-          <Cell muted>{({all:'Todos',category:'Categoria',product:'Produto',seller:'Vendedor'} as Record<string,string>)[c.target_type] ?? c.target_type}</Cell>
-          <Cell><Badge tone={c.status==='active'?'success':c.status==='paused'?'warning':'neutral'}>{({draft:'Rascunho',scheduled:'Agendada',active:'Activa',paused:'Pausada',ended:'Terminada'} as Record<string,string>)[c.status] ?? c.status}</Badge></Cell>
+          <Cell muted>{Number(c.impressions ?? 0).toLocaleString('pt-MZ')}</Cell>
+          <Cell muted>{Number(c.clicks ?? 0).toLocaleString('pt-MZ')}</Cell>
+          <Cell muted>{Number(c.impressions ?? 0) ? (Number(c.clicks ?? 0)/Number(c.impressions ?? 0)*100).toFixed(1)+'%' : '0%'}</Cell>
+          <Cell><Badge tone={isLive(c)?'success':c.status==='paused'?'warning':'neutral'}>{isLive(c)?'Activa':({draft:'Rascunho',scheduled:'Agendada',active:'Activa',paused:'Pausada',ended:'Terminada'} as Record<string,string>)[c.status] ?? c.status}</Badge></Cell>
           <Cell muted>{new Date(c.starts_at).toLocaleDateString('pt-MZ')} – {c.ends_at?new Date(c.ends_at).toLocaleDateString('pt-MZ'):'Sem fim'}</Cell>
           <Cell><div className="flex flex-wrap gap-2">
             <form action={setCampaignStatus}><input type="hidden" name="id" value={c.id}/><input type="hidden" name="status" value={c.status==='active'?'paused':'active'}/><button className="text-xs font-medium text-banca-primary">{c.status==='active'?'Pausar':'Activar'}</button></form>
@@ -65,6 +68,6 @@ export default async function MarketingPage() {
         </tr>)}
       </Table>}
     </Panel>
-    <p className="text-xs text-banca-hint">As métricas representam os eventos recebidos pela aplicação. Os banners activos em Home são servidos automaticamente pela função get_sponsored_ads.</p>
+    <p className="text-xs text-banca-hint">As métricas são actualizadas pelos eventos de visualização e clique da aplicação. Os banners da Home são servidos automaticamente pela integração de anúncios patrocinados.</p>
   </div>;
 }
