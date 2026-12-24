@@ -1,14 +1,23 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class SellerShell extends StatelessWidget {
+import '../../features/chat/unread_messages.dart';
+import '../providers/order_provider.dart';
+
+class SellerShell extends ConsumerWidget {
   final Widget child;
 
   const SellerShell({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(sellerOrdersProvider).valueOrNull;
+    final active = activeOrders(orders);
+    final news = unreadFor(ref.watch(unreadMessagesProvider), orders);
+    Widget badge(IconData icon) =>
+        OrderCounterIcon(icon, active: active, unread: news);
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
@@ -26,8 +35,8 @@ class SellerShell extends StatelessWidget {
             label: tr(context, 'Produtos'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
+            icon: badge(Icons.receipt_long_outlined),
+            selectedIcon: badge(Icons.receipt_long),
             label: tr(context, 'Pedidos'),
           ),
           NavigationDestination(

@@ -1,3 +1,5 @@
+import '../chat/order_chat.dart';
+import '../chat/unread_messages.dart';
 import 'courier_extras.dart';
 import 'location_sharing.dart';
 
@@ -40,6 +42,18 @@ class _CourierShellState extends ConsumerState<CourierShell> {
 
   @override
   Widget build(BuildContext context) {
+    final mine = (ref.watch(courierJobsProvider).value?['mine'] as List? ?? [])
+        .cast<Map<String, dynamic>>()
+        .where((j) => !const ['delivered', 'cancelled'].contains(j['status']))
+        .toList();
+    final unread = ref.watch(unreadMessagesProvider);
+    var news = 0;
+    if (unread.isNotEmpty) {
+      for (final j in mine) {
+        final order = ref.watch(jobOrderProvider('${j['id']}')).valueOrNull;
+        news += unread[order] ?? 0;
+      }
+    }
     // the position is shared from any tab while a delivery is in hand
     final carrying =
         (ref.watch(courierJobsProvider).value?['mine'] as List? ?? []).any(
@@ -64,7 +78,13 @@ class _CourierShellState extends ConsumerState<CourierShell> {
               destinations: [
                 for (final t in _tabs)
                   NavigationDestination(
-                    icon: Icon(t.$2),
+                    icon: t.$1 == '/courier'
+                        ? OrderCounterIcon(
+                            t.$2,
+                            active: mine.length,
+                            unread: news,
+                          )
+                        : Icon(t.$2),
                     label: tr(context, t.$3),
                   ),
               ],

@@ -171,6 +171,7 @@ const englishStrings = <String, String>{
   'Novos Pedidos': 'New Orders',
   'Pedidos activos': 'Active orders',
   'Conversa da encomenda': 'Order chat',
+  'Tem mensagens novas': 'You have new messages',
   'Cliente, loja, estafeta e a equipa BANCA lêem esta conversa.':
       'The customer, the shop, the courier and the BANCA team read this chat.',
   'Ligar: Cliente': 'Call: Customer',

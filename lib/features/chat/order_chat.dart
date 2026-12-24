@@ -1,5 +1,6 @@
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +9,7 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/design_tokens.dart';
 import '../../core/widgets/app_snackbar.dart';
+import 'unread_messages.dart';
 
 const orderRoleLabels = {
   'buyer': 'Cliente',
@@ -20,6 +22,11 @@ const orderRoleLabels = {
 Future<Map<String, dynamic>> orderContacts(String ref) async =>
     await ApiClient.client.rpc('order_contacts', params: {'p_ref': ref})
         as Map<String, dynamic>;
+
+/// The order behind a delivery, which is all a courier's job list names.
+final jobOrderProvider = FutureProvider.family<String?, String>(
+  (ref, jobId) async => (await orderContacts(jobId))['purchase_id'] as String?,
+);
 
 /// Chat with everyone on the order, plus one call button per person.
 class OrderContacts extends StatefulWidget {
@@ -60,7 +67,20 @@ class _OrderContactsState extends State<OrderContacts> {
           children: [
             ElevatedButton.icon(
               onPressed: () => context.push('/order-chat/${widget.orderRef}'),
-              icon: const Icon(Icons.forum_outlined),
+              icon: Consumer(
+                builder: (context, ref, _) {
+                  final count =
+                      ref.watch(
+                        unreadMessagesProvider,
+                      )[snap.data?['purchase_id']] ??
+                      0;
+                  return Badge(
+                    isLabelVisible: count > 0,
+                    label: Text('$count'),
+                    child: const Icon(Icons.forum_outlined),
+                  );
+                },
+              ),
               label: const TrText('Conversa da encomenda'),
             ),
             for (final p in people)
@@ -79,15 +99,15 @@ class _OrderContactsState extends State<OrderContacts> {
   }
 }
 
-class OrderChatScreen extends StatefulWidget {
+class OrderChatScreen extends ConsumerStatefulWidget {
   const OrderChatScreen({super.key, required this.orderRef});
   final String orderRef;
 
   @override
-  State<OrderChatScreen> createState() => _OrderChatScreenState();
+  ConsumerState<OrderChatScreen> createState() => _OrderChatScreenState();
 }
 
-class _OrderChatScreenState extends State<OrderChatScreen> {
+class _OrderChatScreenState extends ConsumerState<OrderChatScreen> {
   final _text = TextEditingController();
   bool _sending = false;
   late final String _me = ApiClient.client.auth.currentUser?.id ?? '';
@@ -104,6 +124,18 @@ class _OrderChatScreenState extends State<OrderChatScreen> {
   void dispose() {
     _text.dispose();
     super.dispose();
+  }
+
+  // what is on screen counts as read
+  void _markRead(Map<String, dynamic> newest) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state != null && state != AppLifecycleState.resumed) return;
+      ref
+          .read(chatReadProvider.notifier)
+          .markRead('${newest['purchase_id']}', '${newest['created_at']}');
+    });
   }
 
   Future<void> _send() async {
@@ -162,6 +194,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> {
                         ),
                       );
                     }
+                    _markRead(rows.first);
                     return ListView.builder(
                       reverse: true,
                       padding: const EdgeInsets.all(AppSpacing.md),

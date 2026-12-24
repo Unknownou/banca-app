@@ -13,6 +13,7 @@ import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../chat/unread_messages.dart';
 import '../../../core/widgets/price_tag.dart';
 
 class SellerDashboardScreen extends ConsumerStatefulWidget {
@@ -81,24 +82,31 @@ class _SellerDashboardScreenState extends ConsumerState<SellerDashboardScreen> {
                           o.status == OrderStatus.inTransit,
                     )
                     .length;
-                if (active == 0) return const <Widget>[];
+                final news = unreadFor(
+                  ref.watch(unreadMessagesProvider),
+                  ordersAsync.valueOrNull,
+                );
+                if (active == 0 && news == 0) return const <Widget>[];
                 return <Widget>[
                   Card(
                     color: AppColors.primarySurface,
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
-                      leading: Badge(
-                        label: Text('$active'),
-                        child: const Icon(
-                          Icons.shopping_bag_outlined,
-                          color: AppColors.primary,
-                        ),
+                      leading: OrderCounterIcon(
+                        Icons.shopping_bag_outlined,
+                        active: active,
+                        unread: news,
+                        color: AppColors.primary,
                       ),
                       title: const TrText(
                         'Pedidos activos',
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      subtitle: const TrText('Toque para ver e entregar'),
+                      subtitle: TrText(
+                        news > 0
+                            ? 'Tem mensagens novas'
+                            : 'Toque para ver e entregar',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push('/seller/orders'),
                     ),

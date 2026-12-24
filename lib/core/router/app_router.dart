@@ -1,6 +1,7 @@
 import '../utils/share.dart';
 import '../../features/chat/chat_screens.dart';
 import '../../features/chat/order_chat.dart';
+import '../../features/chat/unread_messages.dart';
 import '../../features/auth/screens/privacy_screen.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -14,6 +15,7 @@ import '../../features/logistics/courier_screen.dart';
 
 import '../models/user.dart';
 import '../providers/auth_provider.dart';
+import '../providers/order_provider.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/login_required_dialog.dart';
@@ -499,6 +501,9 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartCount = ref.watch(cartItemCountProvider);
+    final orders = ref.watch(buyerOrdersProvider).valueOrNull;
+    final active = activeOrders(orders);
+    final news = unreadFor(ref.watch(unreadMessagesProvider), orders);
 
     return Scaffold(
       body: child,
@@ -571,8 +576,16 @@ class MainShell extends ConsumerWidget {
                 label: tr(context, 'Carrinho'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
+                icon: OrderCounterIcon(
+                  Icons.person_outline_rounded,
+                  active: active,
+                  unread: news,
+                ),
+                selectedIcon: OrderCounterIcon(
+                  Icons.person_rounded,
+                  active: active,
+                  unread: news,
+                ),
                 label: tr(context, 'Perfil'),
               ),
             ],
