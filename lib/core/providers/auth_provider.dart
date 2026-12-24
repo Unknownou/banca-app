@@ -256,3 +256,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 }
+
+/// O id de quem está autenticado, ou `null` sem sessão.
+///
+/// Tudo o que é de uma pessoa (notificações, carrinho, encomendas...) tem de
+/// depender disto, para se refazer quando a conta muda. Um provider que guarda o
+/// resultado em memória sem olhar para quem está autenticado mostra a conta
+/// seguinte o que era da anterior, até alguém o invalidar.
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(authProvider.select((a) => a.user?.id)),
+);
