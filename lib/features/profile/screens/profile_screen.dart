@@ -324,6 +324,11 @@ class ProfileScreen extends ConsumerWidget {
             label: 'Convidar amigos',
             onTap: () => context.push('/convidar'),
           ),
+          _MenuItem(
+            icon: Icons.chat_bubble_outline,
+            label: 'Mensagens',
+            onTap: () => context.push('/chats'),
+          ),
           const SizedBox(height: 8),
           _SectionLabel(label: 'Conta'),
           _MenuItem(

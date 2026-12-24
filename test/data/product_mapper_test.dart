@@ -117,7 +117,6 @@ void main() {
         'review_count',
         'delivery_days_min',
         'delivery_city',
-        'variants',
         'id',
       ]) {
         expect(row.containsKey(ausente), isFalse, reason: ausente);

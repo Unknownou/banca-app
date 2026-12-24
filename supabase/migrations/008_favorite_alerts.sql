@@ -1,7 +1,11 @@
 -- 008: alerta quando um FAVORITO baixa de preço ou volta a ter stock.
 --
--- ESTADO: NÃO APLICADA. Testada em bloco com rollback (ver o fim do ficheiro);
--- aguarda aprovação do utilizador para ser aplicada à base de produção.
+-- ESTADO: APLICADA à base de produção em 2026-12-24, com aprovação do
+-- utilizador (migração 'favorite_alerts'). Testada antes em bloco com rollback
+-- (13 casos) e validada depois em produção, também com rollback: o aviso chega
+-- a quem tem o favorito, não chega ao vendedor nem a quem não o tem, e a função
+-- não é executável por authenticated/anon. Não a voltar a aplicar: é idempotente,
+-- mas não é preciso.
 --
 -- O que faz: quem tem um produto nos favoritos recebe uma notificação (e push,
 -- se não a desligou nas preferências "system") quando

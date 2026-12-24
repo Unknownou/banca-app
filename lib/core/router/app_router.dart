@@ -1,3 +1,5 @@
+import '../utils/share.dart';
+import '../../features/chat/chat_screens.dart';
 import '../../features/auth/screens/privacy_screen.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -123,9 +125,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/convidar',
         '/support',
         '/courier',
+        '/chat',
       ];
 
       if (path == '/splash') return null;
+      // the splash restores the session before opening a shared link
+      if (startLinkPending) return '/splash';
       if (!isOnboarded && path != '/onboarding') return '/onboarding';
 
       if (!canBrowse && !authPages.contains(path)) {
@@ -152,6 +157,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/product/',
             '/store/',
             '/reviews/',
+            '/chats',
+            '/chat/',
             '/orders/',
             '/order/',
           ];
@@ -229,6 +236,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(path: '/terms', builder: (context, state) => const TermsScreen()),
+      GoRoute(
+        path: '/chats',
+        builder: (context, state) => const ChatListScreen(),
+      ),
+      GoRoute(
+        path: '/chat/:product/:buyer',
+        builder: (context, state) => ChatScreen(
+          productId: state.pathParameters['product']!,
+          buyerId: state.pathParameters['buyer'],
+        ),
+      ),
       GoRoute(
         path: '/privacy',
         builder: (context, state) => const PrivacyScreen(),

@@ -22,13 +22,6 @@ final List<Product> mockProducts = [
     deliveryDaysMin: 2,
     deliveryDaysMax: 5,
     deliveryCity: 'Maputo',
-    variants: [
-      const ProductVariant(
-        name: 'Tamanho',
-        options: ['38', '39', '40', '41', '42', '43'],
-      ),
-      const ProductVariant(name: 'Cor', options: ['Branco', 'Preto', 'Azul']),
-    ],
     createdAt: DateTime(2026, 10, 1),
   ),
   Product(
@@ -49,9 +42,6 @@ final List<Product> mockProducts = [
     reviewCount: 856,
     stock: 20,
     deliveryCity: 'Maputo',
-    variants: [
-      const ProductVariant(name: 'Cor', options: ['Rosa', 'Preto', 'Castanho']),
-    ],
     createdAt: DateTime(2026, 9, 15),
   ),
   Product(
@@ -75,9 +65,6 @@ final List<Product> mockProducts = [
     deliveryDaysMin: 3,
     deliveryDaysMax: 7,
     deliveryCity: 'Maputo',
-    variants: [
-      const ProductVariant(name: 'Cor', options: ['Preto', 'Azul', 'Branco']),
-    ],
     createdAt: DateTime(2026, 10, 5),
   ),
   Product(
@@ -95,9 +82,6 @@ final List<Product> mockProducts = [
     reviewCount: 540,
     stock: 30,
     deliveryCity: 'Maputo',
-    variants: [
-      const ProductVariant(name: 'Cor', options: ['Preto', 'Branco']),
-    ],
     createdAt: DateTime(2026, 10, 8),
   ),
   Product(

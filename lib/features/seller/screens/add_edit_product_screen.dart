@@ -18,6 +18,28 @@ import '../../../core/widgets/app_snackbar.dart';
 
 import 'package:banca_app/core/data/categories.dart';
 
+/// "40:2, Azul:5" into variants; null when something is not written that way.
+List<ProductVariant>? parseVariants(String text) {
+  final out = <ProductVariant>[];
+  final seen = <String>{};
+  for (final part in text.split(',')) {
+    if (part.trim().isEmpty) continue;
+    final cut = part.lastIndexOf(':');
+    if (cut < 0) return null;
+    final name = part.substring(0, cut).trim();
+    final stock = int.tryParse(part.substring(cut + 1).trim());
+    if (name.isEmpty || name.length > 40 || stock == null) return null;
+    if (stock < 0 || stock > 99999 || !seen.add(name.toLowerCase())) {
+      return null;
+    }
+    out.add(ProductVariant(name: name, stock: stock));
+  }
+  return out.length > 30 ? null : out;
+}
+
+String formatVariants(List<ProductVariant> variants) =>
+    variants.map((v) => '${v.name}:${v.stock}').join(', ');
+
 class AddEditProductScreen extends ConsumerStatefulWidget {
   final String? productId;
 
@@ -35,10 +57,14 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   final _priceController = TextEditingController();
   final _originalPriceController = TextEditingController();
   final _stockController = TextEditingController();
+  final _variantsController = TextEditingController();
   final _weightController = TextEditingController(text: '1');
   String _selectedCategoryId = 'moda';
   bool _isLoading = false;
   bool _initialized = false;
+  // what the form was opened with, to tell an edit from a sale made meanwhile
+  String _openedStock = '';
+  String _openedVariants = '';
 
   // the three slots: an address already saved, or a photo just picked
   final List<String?> _savedPhotos = List.filled(3, null);
@@ -95,6 +121,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
     _priceController.dispose();
     _originalPriceController.dispose();
     _stockController.dispose();
+    _variantsController.dispose();
     _weightController.dispose();
     super.dispose();
   }
@@ -109,6 +136,9 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       _originalPriceController.text = product.originalPrice!.toStringAsFixed(0);
     }
     _stockController.text = product.stock.toString();
+    _variantsController.text = formatVariants(product.variants);
+    _openedStock = _stockController.text;
+    _openedVariants = _variantsController.text;
     _weightController.text = product.weightKg.toString();
     _selectedCategoryId = product.categoryId;
     for (var i = 0; i < 3 && i < product.imageUrls.length; i++) {
@@ -131,7 +161,10 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       final originalPrice = _originalPriceController.text.isNotEmpty
           ? double.parse(_originalPriceController.text)
           : null;
-      final stock = int.tryParse(_stockController.text) ?? 0;
+      final variants = parseVariants(_variantsController.text)!;
+      final stock = variants.isEmpty
+          ? int.tryParse(_stockController.text) ?? 0
+          : variants.fold(0, (sum, v) => sum + v.stock);
       final weight = double.parse(_weightController.text.replaceAll(',', '.'));
 
       final repo = ref.read(productRepositoryProvider);
@@ -148,6 +181,11 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             .read(productRepositoryProvider)
             .getById(widget.productId!);
         if (existing == null) throw Exception('Produto não encontrado');
+        // untouched quantities keep the current values, not the ones from
+        // when the form was opened
+        final untouched =
+            _stockController.text == _openedStock &&
+            _variantsController.text == _openedVariants;
 
         await actions.updateProduct(
           existing.copyWith(
@@ -156,7 +194,8 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             price: price,
             originalPrice: originalPrice,
             categoryId: _selectedCategoryId,
-            stock: stock,
+            stock: untouched ? existing.stock : stock,
+            variants: untouched ? existing.variants : variants,
             weightKg: weight,
             imageUrls: [...photos, ...existing.imageUrls.skip(3)],
           ),
@@ -174,6 +213,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
             sellerId: '',
             sellerName: '',
             stock: stock,
+            variants: variants,
             weightKg: weight,
             createdAt: DateTime.now(),
           ),
@@ -326,8 +366,26 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                   label: TrText('Stock disponível'),
                 ),
                 keyboardType: TextInputType.number,
-                validator: Validators.stock,
+                // with sizes or colours the total comes from them
+                validator: (v) => _variantsController.text.trim().isEmpty
+                    ? Validators.stock(v)
+                    : null,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _variantsController,
+                decoration: InputDecoration(
+                  label: const TrText('Tamanhos ou cores (opcional)'),
+                  helperText: tr(
+                    context,
+                    'Nome e quantidade: 40:2, 41:5. Substitui o stock.',
+                  ),
+                  helperMaxLines: 2,
+                ),
+                validator: (v) => parseVariants(v ?? '') == null
+                    ? 'Escreva assim: 40:2, 41:5'
+                    : null,
               ),
               const SizedBox(height: 14),
               TextFormField(

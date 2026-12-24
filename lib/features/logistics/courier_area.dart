@@ -10,6 +10,7 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
 import 'logistics_api.dart';
+import '../../core/providers/auth_provider.dart';
 
 /// Bottom navigation of the courier area; only approved couriers have it.
 class CourierShell extends ConsumerStatefulWidget {
@@ -182,6 +183,7 @@ class CourierEarningsScreen extends ConsumerWidget {
 
 final _reviewsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   (ref) async {
+    ref.watch(currentUserIdProvider);
     final uid = ApiClient.auth.currentUser?.id;
     if (uid == null) return const [];
     return ApiClient.client

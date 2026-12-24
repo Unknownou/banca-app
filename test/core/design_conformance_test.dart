@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// escrito à mão é. Um literal que coincide com um degrau da escala também
 /// passa, porque o problema nunca foi o 14: foram o 13, o 15, o 17 e o 19.
 const migrados = [
+  'lib/features/chat/chat_screens.dart',
   'lib/core/theme/app_theme.dart',
   'lib/core/widgets/category_chip.dart',
   'lib/core/widgets/category_strip.dart',

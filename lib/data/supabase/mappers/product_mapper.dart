@@ -38,6 +38,10 @@ class ProductMapper {
       rating: _toDouble(row['rating']) ?? 0,
       reviewCount: (row['review_count'] as int?) ?? 0,
       stock: (row['stock'] as int?) ?? 0,
+      variants: [
+        for (final v in row['variants'] as List? ?? const [])
+          ProductVariant.fromJson(Map<String, dynamic>.from(v as Map)),
+      ],
       weightKg: _toDouble(row['weight_kg']) ?? 1,
       // Prazos, cidade e variantes não têm coluna. Ficam com o valor por
       // omissão do modelo, para não aparecerem como dados verdadeiros.
@@ -90,6 +94,7 @@ class ProductMapper {
       'price': product.price,
       'compare_at_price': product.originalPrice,
       'stock': product.stock,
+      'variants': [for (final v in product.variants) v.toJson()],
       'weight_kg': product.weightKg,
       'photos': product.imageUrls,
       'category': product.categoryId,
