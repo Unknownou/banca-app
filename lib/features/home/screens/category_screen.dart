@@ -18,6 +18,7 @@ import '../../../core/widgets/shimmer_loading.dart';
 import 'package:banca_app/core/data/categories.dart';
 
 import '../widgets/sponsored_banner.dart';
+import '../../../core/widgets/product_grid.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
   /// A categoria com que o ecrã abre, vinda de `/categories?categoria=<id>`.
@@ -113,7 +114,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       ),
                       child: Row(
                         children: [
-                          TrText(_headerTitle, style: AppText.title),
+                          Flexible(
+                            child: TrText(
+                              _headerTitle,
+                              style: AppText.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           const SizedBox(width: AppSpacing.sm),
                           TrText(
                             '(${filteredProducts.length})',
@@ -132,16 +140,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                             )
                           : GridView.builder(
                               padding: AppSpacing.card,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount:
-                                        MediaQuery.of(context).size.width > 600
-                                        ? 3
-                                        : 2,
-                                    childAspectRatio: 0.62,
-                                    crossAxisSpacing: AppSpacing.md,
-                                    mainAxisSpacing: AppSpacing.md,
-                                  ),
+                              gridDelegate: productGridDelegate(context),
                               itemCount: filteredProducts.length,
                               itemBuilder: (context, index) {
                                 final product = filteredProducts[index];

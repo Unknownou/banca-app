@@ -12,6 +12,7 @@ import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/theme/design_tokens.dart';
+import '../../../core/widgets/product_grid.dart';
 
 class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key});
@@ -60,12 +61,7 @@ class WishlistScreen extends ConsumerWidget {
 
           return GridView.builder(
             padding: const EdgeInsets.all(16),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
-              childAspectRatio: 0.62,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
+            gridDelegate: productGridDelegate(context),
             itemCount: wishlistProducts.length,
             itemBuilder: (context, index) {
               final product = wishlistProducts[index];

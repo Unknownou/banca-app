@@ -29,6 +29,7 @@ import '../../../core/providers/store_provider.dart';
 import '../widgets/home_header.dart';
 import '../widgets/seller_banner.dart';
 import '../widgets/sponsored_banner.dart';
+import '../../../core/widgets/product_grid.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -133,13 +134,7 @@ class HomeScreen extends ConsumerWidget {
                     : SliverPadding(
                         padding: AppSpacing.screen,
                         sliver: SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                childAspectRatio: 0.62,
-                                crossAxisSpacing: AppSpacing.md,
-                                mainAxisSpacing: AppSpacing.md,
-                              ),
+                          gridDelegate: productGridDelegate(context),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               final product = products[index];

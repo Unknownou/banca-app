@@ -82,21 +82,19 @@ class CategoryChip extends StatelessWidget {
                 child: _Ilustracao(category: category, cor: chipColor),
               ),
               const SizedBox(height: AppSpacing.sm),
-              // O rótulo encolhe se não couber, em vez de quebrar ou cortar:
-              // "Eletrónicos" mede ~62 px a 11 px e o azulejo de cinco-em-fila
-              // tem ~65. (Um OverflowBox aqui rebentava o layout: dentro de
-              // uma Column sem altura limite tenta ocupar altura infinita.)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: TrText(
-                  category.name,
-                  maxLines: 1,
-                  softWrap: false,
-                  textAlign: TextAlign.center,
-                  style: AppText.micro.copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    color: isSelected ? chipColor : AppColors.textPrimary,
-                  ),
+              // Todas as etiquetas têm o mesmo tamanho. Antes, um FittedBox
+              // encolhia só a mais comprida ("Computadores"), que ficava mais
+              // pequena do que "Moda" ou "Casa". Agora a fila dá largura
+              // suficiente (e cresce com a letra) e, se mesmo assim não couber,
+              // a etiqueta parte em duas linhas em vez de diminuir.
+              TrText(
+                category.name,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.micro.copyWith(
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? chipColor : AppColors.textPrimary,
                 ),
               ),
             ],

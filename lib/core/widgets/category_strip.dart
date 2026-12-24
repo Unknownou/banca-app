@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/category.dart';
 import '../theme/design_tokens.dart';
 import 'category_chip.dart';
+import 'product_grid.dart' show escalaDaLetra;
 
 /// A fila de categorias, igual no ecrã inicial e no das categorias.
 ///
@@ -29,6 +30,15 @@ class CategoryStrip extends StatelessWidget {
   static const double _maximo = 68;
   static const double _folga = AppSpacing.sm;
 
+  /// "Eletrónicos" mede ~62 px a 11 px: abaixo disto não cabe numa linha.
+  static const double _minimoParaRotulo = 64;
+
+  /// Duas linhas de etiqueta (11 px, entrelinha com folga).
+  static const double _alturaDeDuasLinhas = 2 * 11 * 1.45;
+
+  /// A largura que "Computadores" pede a 11 px (~70), com folga.
+  static const double _larguraDoRotulo = 96;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -36,8 +46,11 @@ class CategoryStrip extends StatelessWidget {
         final n = categories.length;
         final util = constraints.maxWidth - padding.horizontal;
         final lado = n == 0 ? _maximo : (util - (n - 1) * _folga) / n;
+        final escala = escalaDaLetra(context);
 
-        if (lado >= _minimo) {
+        // Com a letra aumentada os rótulos já não cabem repartidos pela
+        // largura: a fila rola e cada rótulo ganha a largura de que precisa.
+        if (lado >= _minimoParaRotulo && escala <= 1.15) {
           final tamanho = lado.clamp(_minimo, _maximo).toDouble();
           return Padding(
             padding: padding,
@@ -51,13 +64,20 @@ class CategoryStrip extends StatelessWidget {
 
         // Não cabem: rola, com folga maior para se perceber que há mais.
         return SizedBox(
-          height: 62 + AppSpacing.sm + AppSpacing.xl,
+          // Azulejo + folga + duas linhas de etiqueta, que crescem com a letra.
+          // Com uma linha só, uma etiqueta que parta em duas transbordava.
+          height:
+              62 + AppSpacing.sm + _alturaDeDuasLinhas * escala.clamp(1.0, 2.0),
           child: ListView.separated(
             padding: padding,
             scrollDirection: Axis.horizontal,
             itemCount: n,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
-            itemBuilder: (_, i) => _chip(categories[i], 62, labelWidth: 80),
+            itemBuilder: (_, i) => _chip(
+              categories[i],
+              62,
+              labelWidth: _larguraDoRotulo * escala.clamp(1.0, 2.0),
+            ),
           ),
         );
       },

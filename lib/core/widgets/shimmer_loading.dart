@@ -2,6 +2,7 @@ import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'product_grid.dart';
 
 class ShimmerLoading extends StatefulWidget {
   final double width;
@@ -112,12 +113,7 @@ class ProductGridShimmer extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.62,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
+      gridDelegate: productGridDelegate(context),
       itemCount: count,
       itemBuilder: (_, __) => const ProductCardShimmer(),
     );

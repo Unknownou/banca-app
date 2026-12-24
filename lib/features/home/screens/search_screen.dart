@@ -17,6 +17,8 @@ import '../../../core/widgets/shimmer_loading.dart';
 
 import 'package:banca_app/core/data/categories.dart';
 
+import '../../../core/widgets/product_grid.dart';
+
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -385,14 +387,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.all(16),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: MediaQuery.of(context).size.width > 600
-                          ? 3
-                          : 2,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
+                    gridDelegate: productGridDelegate(context),
                     itemCount: products.length,
                     itemBuilder: (context, index) {
                       final product = products[index];
@@ -516,6 +511,11 @@ class _SearchHistory extends ConsumerWidget {
             leading: Icon(Icons.history, color: AppColors.textHint, size: 20),
             title: TrText(query, style: const TextStyle(fontSize: 14)),
             trailing: IconButton(
+              tooltip: tr(context, 'Remover da lista'),
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.touch,
+                minHeight: AppSizes.touch,
+              ),
               icon: Icon(Icons.close, size: 16, color: AppColors.textHint),
               onPressed: () =>
                   ref.read(searchHistoryProvider.notifier).removeSearch(query),
