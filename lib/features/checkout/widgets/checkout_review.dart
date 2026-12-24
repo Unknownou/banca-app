@@ -7,6 +7,7 @@ import '../../../core/widgets/price_tag.dart';
 import '../../../core/providers/address_provider.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/wallet_provider.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/di/repositories_module.dart';
 import '../../../data/repositories/server_checkout.dart';
@@ -16,7 +17,13 @@ import '../../logistics/logistics_api.dart';
 final couponCodeProvider = StateProvider.autoDispose<String?>((ref) => null);
 
 /// The delivery address chosen at checkout; it sets the distance.
-final checkoutAddressProvider = StateProvider<String?>((ref) => null);
+final checkoutAddressProvider = StateProvider<String?>((ref) {
+  // Volta a null quando a conta muda. Sem isto, a conta seguinte arrancava o
+  // checkout com o id do endereço da anterior, não o encontrava na sua lista e
+  // o checkout rebentava.
+  ref.watch(currentUserIdProvider);
+  return null;
+});
 
 final quoteProvider = FutureProvider.autoDispose<Quote>((ref) {
   final repo = ref.watch(orderRepositoryProvider) as ServerCheckout;

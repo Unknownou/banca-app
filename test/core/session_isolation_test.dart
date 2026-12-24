@@ -3,6 +3,9 @@ import 'package:banca_app/core/models/product.dart';
 import 'package:banca_app/core/providers/auth_provider.dart';
 import 'package:banca_app/core/providers/cart_provider.dart';
 import 'package:banca_app/core/providers/notification_provider.dart';
+import 'package:banca_app/core/providers/recently_viewed_provider.dart';
+import 'package:banca_app/core/providers/search_history_provider.dart';
+import 'package:banca_app/features/checkout/widgets/checkout_review.dart';
 import 'package:banca_app/data/di/repositories_module.dart';
 import 'package:banca_app/data/repositories/notification_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,5 +138,44 @@ void main() {
         reason: 'comprar como convidado e entrar a meio não pode esvaziar o carrinho',
       );
     });
+  });
+
+  group('o que a conta anterior fez no dispositivo', () {
+    test('o endereço do checkout não passa para a conta seguinte', () {
+      // Se passasse, o checkout da conta B procurava o endereço de A na lista
+      // de B, não o encontrava e rebentava.
+      c.read(checkoutAddressProvider.notifier).state = 'endereco-de-A';
+      c.read(quem.notifier).state = 'B';
+      expect(c.read(checkoutAddressProvider), isNull);
+    });
+
+    test('"vistos recentemente" não passa para a conta seguinte', () {
+      c.read(recentlyViewedProvider.notifier).addProduct(_produto('1'));
+      expect(c.read(recentlyViewedProvider), hasLength(1));
+      c.read(quem.notifier).state = 'B';
+      expect(c.read(recentlyViewedProvider), isEmpty);
+    });
+
+    test('"pesquisas recentes" não passam para a conta seguinte', () {
+      c.read(searchHistoryProvider.notifier).addSearch('sapatos');
+      expect(c.read(searchHistoryProvider), ['sapatos']);
+      c.read(quem.notifier).state = 'B';
+      expect(c.read(searchHistoryProvider), isEmpty);
+    });
+
+    test(
+      'um convidado que entra na conta conserva o que já vira e pesquisara',
+      () {
+        c.read(quem.notifier).state = null; // convidado
+        c.read(recentlyViewedProvider.notifier).addProduct(_produto('1'));
+        c.read(searchHistoryProvider.notifier).addSearch('sapatos');
+        c.read(checkoutAddressProvider.notifier).state = null;
+
+        c.read(quem.notifier).state = 'A'; // faz login
+
+        expect(c.read(recentlyViewedProvider), hasLength(1));
+        expect(c.read(searchHistoryProvider), ['sapatos']);
+      },
+    );
   });
 }

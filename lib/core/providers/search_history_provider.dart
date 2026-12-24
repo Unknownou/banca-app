@@ -4,9 +4,13 @@ import 'auth_provider.dart';
 
 final searchHistoryProvider =
     StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
-      // a new, empty list for each account on this phone
-      ref.watch(authProvider.select((auth) => auth.user?.id));
-      return SearchHistoryNotifier();
+      final historico = SearchHistoryNotifier();
+      // O que se pesquisou é de quem pesquisou: sair, ou entrar noutra conta,
+      // limpa-o. Um convidado que faz login conserva o que já pesquisara.
+      ref.listen<String?>(currentUserIdProvider, (antes, agora) {
+        if (antes != null && antes != agora) historico.clearHistory();
+      });
+      return historico;
     });
 
 class SearchHistoryNotifier extends StateNotifier<List<String>> {
