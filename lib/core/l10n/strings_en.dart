@@ -170,6 +170,12 @@ const englishStrings = <String, String>{
   'Novo cupão da loja': 'New store coupon',
   'Novos Pedidos': 'New Orders',
   'Pedidos activos': 'Active orders',
+  'Tamanhos e cores (opcional)': 'Sizes and colours (optional)',
+  'Tamanho': 'Size',
+  'Cor': 'Colour',
+  'Remover': 'Remove',
+  'Adicionar tamanho ou cor': 'Add size or colour',
+  'Soma das quantidades em baixo': 'Sum of the quantities below',
   'Conversa da encomenda': 'Order chat',
   'Tem mensagens novas': 'You have new messages',
   'Cliente, loja, estafeta e a equipa BANCA lêem esta conversa.':
@@ -1403,4 +1409,7 @@ const englishStrings = <String, String>{
       '• In the app: Profile, Help and Support',
   '• Website: www.deligotriunfal.com': '• Website: www.deligotriunfal.com',
   '1 avaliação': '1 review',
+  'Quantidade': 'Quantity',
+  'Preencha os mesmos campos em todas as linhas, sem repetir.':
+      'Fill in the same fields on every row, without repeating.',
 };
