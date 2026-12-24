@@ -2,8 +2,9 @@
 -- referral/invite program with personal reward coupons, first-purchase coupon.
 
 -- 0. Bucket for review photos: anyone reads, a signed-in user writes to own folder.
-insert into storage.buckets (id, name, public) values ('review-photos', 'review-photos', true)
-  on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('review-photos', 'review-photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
+  on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 drop policy if exists review_photos_read on storage.objects;
 create policy review_photos_read on storage.objects for select using (bucket_id = 'review-photos');
 drop policy if exists review_photos_write on storage.objects;
@@ -109,19 +110,23 @@ language plpgsql security definer set search_path to 'public' as $$
 declare ref referral; cid uuid; code text;
 begin
   if new.status = 'delivered' and old.status is distinct from 'delivered' then
-    select * into ref from referral where invitee_id = new.buyer_id and rewarded_at is null;
-    if found then
-      code := 'AMIGO' || upper(substr(md5(random()::text || ref.referrer_id::text), 1, 6));
-      insert into coupons(code, discount_type, discount_value, max_discount, max_uses, per_user_limit,
-        active, approval_status, created_by, title, valid_until)
-      values (code, 'percentage', 10, 150, 1, 1, true, 'approved', ref.referrer_id,
-        'Recompensa por convidar um amigo', now() + interval '90 days')
-      returning id into cid;
-      insert into saved_coupons(user_id, coupon_id) values (ref.referrer_id, cid) on conflict do nothing;
-      update referral set rewarded_at = now() where invitee_id = new.buyer_id;
-      perform notify_push(ref.referrer_id, 'Ganhou um cupão de convite',
-        'Um amigo que convidou fez a primeira compra. O seu código ' || code || ' dá 10% na próxima compra.');
-    end if;
+    begin
+      -- claiming the row first: two orders delivered at once reward only once
+      update referral set rewarded_at = now() where invitee_id = new.buyer_id and rewarded_at is null returning * into ref;
+      if found then
+        code := 'AMIGO' || upper(substr(md5(gen_random_uuid()::text), 1, 8));
+        insert into coupons(code, discount_type, discount_value, max_discount, max_uses, per_user_limit,
+          active, approval_status, created_by, title, valid_until)
+        values (code, 'percentage', 10, 150, 1, 1, true, 'approved', ref.referrer_id,
+          'Recompensa por convidar um amigo', now() + interval '90 days')
+        returning id into cid;
+        insert into saved_coupons(user_id, coupon_id) values (ref.referrer_id, cid) on conflict do nothing;
+        perform notify_push(ref.referrer_id, 'Ganhou um cupão de convite',
+          'Um amigo que convidou fez a primeira compra. O seu código ' || code || ' dá 10% na próxima compra.');
+      end if;
+    exception when others then
+      raise warning 'reward_referral: %', sqlerrm;
+    end;
   end if;
   return new;
 end $$;
