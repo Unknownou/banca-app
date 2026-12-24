@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -31,6 +30,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   double? _minPrice;
   double? _maxPrice;
   double? _minRating;
+  bool _inStockOnly = false;
+  bool _onSale = false;
   String _sortBy = 'relevance';
 
   @override
@@ -46,13 +47,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     maxPrice: _maxPrice,
     minRating: _minRating,
     sortBy: _sortBy == 'relevance' ? null : _sortBy,
+    inStockOnly: _inStockOnly,
+    onSale: _onSale,
   );
+
+  /// Com filtros activos mostram-se resultados mesmo sem texto: escolher uma
+  /// categoria e ver o histórico de pesquisas era um beco sem saída.
+  bool get _showResults =>
+      _searchController.text.isNotEmpty || _params.hasFilters;
 
   void _showFilters() {
     double? tempMin = _minPrice;
     double? tempMax = _maxPrice;
     double? tempRating = _minRating;
     String? tempCategory = _selectedCategoryId;
+    bool tempStock = _inStockOnly;
+    bool tempSale = _onSale;
 
     showModalBottomSheet(
       context: context,
@@ -63,7 +73,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Padding(
+            return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 16,
                 20,
@@ -91,6 +101,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             tempMax = null;
                             tempRating = null;
                             tempCategory = null;
+                            tempStock = false;
+                            tempSale = false;
                           });
                         },
                         child: const TrText('Limpar'),
@@ -208,6 +220,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const TrText('Só com stock'),
+                    value: tempStock,
+                    onChanged: (v) => setModalState(() => tempStock = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const TrText('Só com desconto'),
+                    value: tempSale,
+                    onChanged: (v) => setModalState(() => tempSale = v),
+                  ),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
@@ -218,6 +243,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           _maxPrice = tempMax;
                           _minRating = tempRating;
                           _selectedCategoryId = tempCategory;
+                          _inStockOnly = tempStock;
+                          _onSale = tempSale;
                         });
                         Navigator.pop(ctx);
                       },
@@ -274,11 +301,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             onPressed: _showFilters,
             tooltip: tr(context, 'Filtros'),
             icon: Badge(
-              isLabelVisible:
-                  _selectedCategoryId != null ||
-                  _minPrice != null ||
-                  _maxPrice != null ||
-                  _minRating != null,
+              isLabelVisible: _params.hasFilters,
               child: const Icon(Icons.tune),
             ),
           ),
@@ -286,7 +309,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: Column(
         children: [
-          if (_searchController.text.isNotEmpty)
+          if (_showResults)
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.gutter,
@@ -327,7 +350,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ],
               ),
             ),
-          if (_searchController.text.isEmpty)
+          if (!_showResults)
             Expanded(
               child: _SearchHistory(
                 onSelect: (query) {
@@ -348,7 +371,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
                   ),
                 ),
-                error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(productSearchProvider(_params))),
+                error: (e, _) => ErrorState(
+                  error: e,
+                  onRetry: () => ref.invalidate(productSearchProvider(_params)),
+                ),
                 data: (products) {
                   if (products.isEmpty) {
                     return EmptyState(

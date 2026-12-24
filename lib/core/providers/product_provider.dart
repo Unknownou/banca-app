@@ -32,9 +32,12 @@ final productDetailProvider = FutureProvider.family<Product?, String>((
 });
 
 final productSearchProvider =
-    FutureProvider.family<List<Product>, ProductSearchParams>((ref, params) {
+    FutureProvider.family<List<Product>, ProductSearchParams>((
+      ref,
+      params,
+    ) async {
       final repo = ref.watch(productRepositoryProvider);
-      return repo.search(
+      final found = await repo.search(
         query: params.query,
         categoryId: params.categoryId,
         minPrice: params.minPrice,
@@ -42,6 +45,7 @@ final productSearchProvider =
         minRating: params.minRating,
         sortBy: params.sortBy,
       );
+      return params.refine(found);
     });
 
 final sellerProductsProvider = FutureProvider.family<List<Product>, String>((
@@ -139,6 +143,12 @@ class ProductSearchParams {
   final double? minRating;
   final String? sortBy;
 
+  /// Só produtos que se podem comprar agora.
+  final bool inStockOnly;
+
+  /// Só produtos com um preço antigo riscado (em desconto).
+  final bool onSale;
+
   const ProductSearchParams({
     this.query,
     this.categoryId,
@@ -146,7 +156,27 @@ class ProductSearchParams {
     this.maxPrice,
     this.minRating,
     this.sortBy,
+    this.inStockOnly = false,
+    this.onSale = false,
   });
+
+  /// Há algum filtro, para além do texto, a limitar a lista?
+  bool get hasFilters =>
+      categoryId != null ||
+      minPrice != null ||
+      maxPrice != null ||
+      (minRating != null && minRating! > 0) ||
+      inStockOnly ||
+      onSale;
+
+  /// Os dois filtros que o servidor não aplica. Fazem-se aqui, sobre a página
+  /// que já veio, para não mexer no contrato do repositório.
+  List<Product> refine(List<Product> products) => [
+    for (final p in products)
+      if ((!inStockOnly || p.stock > 0) &&
+          (!onSale || (p.originalPrice != null && p.originalPrice! > p.price)))
+        p,
+  ];
 
   @override
   bool operator ==(Object other) =>
@@ -157,9 +187,19 @@ class ProductSearchParams {
           minPrice == other.minPrice &&
           maxPrice == other.maxPrice &&
           minRating == other.minRating &&
-          sortBy == other.sortBy;
+          sortBy == other.sortBy &&
+          inStockOnly == other.inStockOnly &&
+          onSale == other.onSale;
 
   @override
-  int get hashCode =>
-      Object.hash(query, categoryId, minPrice, maxPrice, minRating, sortBy);
+  int get hashCode => Object.hash(
+    query,
+    categoryId,
+    minPrice,
+    maxPrice,
+    minRating,
+    sortBy,
+    inStockOnly,
+    onSale,
+  );
 }
