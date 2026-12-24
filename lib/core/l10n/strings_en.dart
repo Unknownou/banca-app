@@ -169,6 +169,8 @@ const englishStrings = <String, String>{
   'Novo cupão': 'New coupon',
   'Novo cupão da loja': 'New store coupon',
   'Novos Pedidos': 'New Orders',
+  'Pedidos activos': 'Active orders',
+  'Toque para ver e entregar': 'Tap to view and deliver',
   'Numero de telefone': 'Phone number',
   'Número de Telefone': 'Phone Number',
   'Número de telefone': 'Phone number',
