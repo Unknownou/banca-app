@@ -44,88 +44,119 @@ class CouponsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Centro de Cupões')),
-      body: coupons.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            const Center(child: TrText('Não foi possível carregar.')),
-        data: (list) => list.isEmpty
-            ? const EmptyState(
-                icon: Icons.local_offer_outlined,
-                title: 'Sem cupões neste momento',
-                subtitle: 'As promoções aparecem aqui quando começarem.',
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: list.length,
-                itemBuilder: (context, i) {
-                  final c = list[i];
-                  final isSaved = saved.contains(c['id']);
-                  final store =
-                      (c['seller_profile'] as Map?)?['full_name'] as String?;
-                  return Card(
-                    child: Padding(
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.primarySurface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.redeem, color: AppColors.primary),
+                SizedBox(width: 10),
+                Expanded(
+                  child: TrText(
+                    'Primeira compra? Use o código BEMVINDO e ganhe 10% (até 100 MT).',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: coupons.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) =>
+                  const Center(child: TrText('Não foi possível carregar.')),
+              data: (list) => list.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.local_offer_outlined,
+                      title: 'Sem cupões neste momento',
+                      subtitle: 'As promoções aparecem aqui quando começarem.',
+                    )
+                  : ListView.builder(
                       padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TrText(
-                                  couponHeadline(c),
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
+                      itemCount: list.length,
+                      itemBuilder: (context, i) {
+                        final c = list[i];
+                        final isSaved = saved.contains(c['id']);
+                        final store =
+                            (c['seller_profile'] as Map?)?['full_name']
+                                as String?;
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: TrText(
+                                        couponHeadline(c),
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: tr(context, 'Guardar'),
+                                      icon: Icon(
+                                        isSaved
+                                            ? Icons.bookmark
+                                            : Icons.bookmark_border,
+                                      ),
+                                      onPressed: () => _toggle(
+                                        context,
+                                        ref,
+                                        c['id'] as String,
+                                        isSaved,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                TrText(
+                                  c['seller_id'] == null
+                                      ? 'Cupão BANCA'
+                                      : 'Só na loja ${store ?? ''}'.trim(),
+                                ),
+                                const SizedBox(height: 4),
+                                TrText(
+                                  couponTerms(c),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
-                              ),
-                              IconButton(
-                                tooltip: tr(context, 'Guardar'),
-                                icon: Icon(
-                                  isSaved
-                                      ? Icons.bookmark
-                                      : Icons.bookmark_border,
+                                const SizedBox(height: 8),
+                                OutlinedButton.icon(
+                                  icon: const Icon(Icons.copy, size: 16),
+                                  label: TrText(c['code'] as String),
+                                  onPressed: () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: c['code'] as String),
+                                    );
+                                    AppSnackbar.success(
+                                      context,
+                                      'Código copiado',
+                                    );
+                                  },
                                 ),
-                                onPressed: () => _toggle(
-                                  context,
-                                  ref,
-                                  c['id'] as String,
-                                  isSaved,
-                                ),
-                              ),
-                            ],
-                          ),
-                          TrText(
-                            c['seller_id'] == null
-                                ? 'Cupão BANCA'
-                                : 'Só na loja ${store ?? ''}'.trim(),
-                          ),
-                          const SizedBox(height: 4),
-                          TrText(
-                            couponTerms(c),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            icon: const Icon(Icons.copy, size: 16),
-                            label: TrText(c['code'] as String),
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(text: c['code'] as String),
-                              );
-                              AppSnackbar.success(context, 'Código copiado');
-                            },
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../network/api_client.dart';
 import '../models/review.dart';
 import 'auth_provider.dart';
 
@@ -29,10 +35,25 @@ class ReviewActions {
     required String productId,
     required double rating,
     required String comment,
+    List<Uint8List> photos = const [],
   }) async {
     final repo = ref.read(reviewRepositoryProvider);
     final user = ref.read(authProvider).user;
     if (user == null) throw Exception('Utilizador não autenticado');
+
+    // upload up to 4 photos to the user's own folder; keep the storage paths
+    final paths = <String>[];
+    final storage = ApiClient.client.storage.from('review-photos');
+    for (final bytes in photos.take(4)) {
+      final path =
+          '${user.id}/${DateTime.now().microsecondsSinceEpoch}_${paths.length}.jpg';
+      await storage.uploadBinary(
+        path,
+        bytes,
+        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true),
+      );
+      paths.add(path);
+    }
 
     final review = Review(
       id: '',
@@ -42,6 +63,7 @@ class ReviewActions {
       productId: productId,
       rating: rating,
       comment: comment,
+      photos: paths,
       createdAt: DateTime.now(),
     );
 

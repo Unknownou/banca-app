@@ -178,3 +178,13 @@ final sellerAnalyticsProvider =
       );
       return Map<String, dynamic>.from(result as Map);
     });
+
+// The seller's most-viewed products (views are counted by the database).
+final sellerTopViewedProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
+  final user = ref.watch(authProvider).user;
+  if (user == null || !user.isSeller) return const [];
+  final rows = await ApiClient.client.rpc('seller_top_viewed');
+  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+});

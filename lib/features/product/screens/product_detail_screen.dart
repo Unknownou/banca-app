@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -34,6 +33,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
   int _currentImage = 0;
+  bool _viewed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +91,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref.read(recentlyViewedProvider.notifier).addProduct(product);
+          if (!_viewed) {
+            _viewed = true;
+            ApiClient.client
+                .rpc('bump_product_view', params: {'p_product': product.id})
+                .then((_) {}, onError: (_) {});
+          }
         });
 
         return Scaffold(

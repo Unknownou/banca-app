@@ -35,6 +35,7 @@ import '../../features/orders/screens/order_detail_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/screens/edit_profile_screen.dart';
 import '../../features/profile/screens/wishlist_screen.dart';
+import '../../features/referral/referral_screen.dart';
 import '../../features/profile/screens/notifications_screen.dart';
 import '../../features/seller/screens/seller_dashboard_screen.dart';
 import '../../features/seller/screens/seller_products_screen.dart';
@@ -119,6 +120,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/addresses',
         '/notifications',
         '/coupons',
+        '/convidar',
         '/support',
         '/courier',
       ];
@@ -328,6 +330,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/coupons',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const CouponsScreen(),
+      ),
+      GoRoute(
+        path: '/convidar',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ReferralScreen(),
       ),
       GoRoute(
         path: '/reviews/:productId',

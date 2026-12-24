@@ -67,6 +67,7 @@ class SupabaseReviewRepository implements ReviewRepository {
           'rating': review.rating.toInt(),
           'comment': review.comment,
           'status': 'active',
+          'photos': review.photos,
         }, onConflict: 'user_id,target_type,target_id')
         .select('*')
         .single();
@@ -93,6 +94,10 @@ class SupabaseReviewRepository implements ReviewRepository {
       isVerifiedPurchase: row['verified'] as bool? ?? false,
       rating: (row['rating'] as num).toDouble(),
       comment: row['comment'] as String? ?? '',
+      photos: [
+        for (final path in row['photos'] as List? ?? const [])
+          _client.storage.from('review-photos').getPublicUrl(path as String),
+      ],
       createdAt: DateTime.parse(row['created_at'] as String),
     );
   }

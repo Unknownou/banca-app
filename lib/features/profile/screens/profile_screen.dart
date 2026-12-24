@@ -318,6 +318,11 @@ class ProfileScreen extends ConsumerWidget {
             label: 'Centro de Cupões',
             onTap: () => context.push('/coupons'),
           ),
+          _MenuItem(
+            icon: Icons.card_giftcard_outlined,
+            label: 'Convidar amigos',
+            onTap: () => context.push('/convidar'),
+          ),
           const SizedBox(height: 8),
           _SectionLabel(label: 'Conta'),
           _MenuItem(
