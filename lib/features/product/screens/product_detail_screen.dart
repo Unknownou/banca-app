@@ -126,9 +126,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             actions: [
               IconButton(
                 tooltip: tr(context, 'Partilhar no WhatsApp'),
-                onPressed: () => shareOnWhatsApp(
-                  '${product.name} - ${product.formattedPrice}\n${productLink(product.id)}',
-                ),
+                onPressed: () async {
+                  var opened = false;
+                  try {
+                    opened = await shareOnWhatsApp(
+                      '${product.name} - ${product.formattedPrice}\n${productLink(product.id)}',
+                    );
+                  } catch (_) {}
+                  if (!opened && context.mounted) {
+                    AppSnackbar.error(
+                      context,
+                      'Não foi possível abrir o WhatsApp.',
+                    );
+                  }
+                },
                 icon: const Icon(Icons.share_outlined),
               ),
               IconButton(

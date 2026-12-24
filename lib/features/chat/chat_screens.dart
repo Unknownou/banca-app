@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/errors/friendly_error.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/design_tokens.dart';
 import '../../core/widgets/app_snackbar.dart';
 
 /// Conversations between buyers and sellers, one per product and buyer.
@@ -47,7 +48,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               return ListView(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(AppSpacing.xl),
                     child: Text(friendlyError(snap.error!)),
                   ),
                 ],
@@ -61,7 +62,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               return ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: EdgeInsets.all(AppSpacing.xxl),
                     child: TrText(
                       'Ainda não tem mensagens.',
                       textAlign: TextAlign.center,
@@ -192,7 +193,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (rows.isEmpty) {
                   return const Center(
                     child: Padding(
-                      padding: EdgeInsets.all(32),
+                      padding: EdgeInsets.all(AppSpacing.xxl),
                       child: TrText(
                         'Escreva a sua pergunta sobre este produto.',
                         textAlign: TextAlign.center,
@@ -202,7 +203,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 }
                 return ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   itemCount: rows.length,
                   itemBuilder: (context, i) {
                     final mine = rows[i]['sender_id'] == _me;
@@ -212,16 +213,19 @@ class _ChatScreenState extends State<ChatScreen> {
                           : Alignment.centerLeft,
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 300),
-                        margin: const EdgeInsets.symmetric(vertical: 4),
-                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs,
+                        ),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
                           color: mine ? AppColors.primary : AppColors.surface,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                           border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
                           '${rows[i]['body']}',
                           style: TextStyle(
+                            fontSize: AppFontSize.body,
                             color: mine ? Colors.white : AppColors.textPrimary,
                           ),
                         ),
@@ -235,7 +239,7 @@ class _ChatScreenState extends State<ChatScreen> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: Row(
                 children: [
                   Expanded(

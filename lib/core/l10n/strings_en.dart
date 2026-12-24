@@ -1350,6 +1350,7 @@ const englishStrings = <String, String>{
   'Ir para o início': 'Go to home',
   'Mensagens': 'Messages',
   'Mensagem': 'Message',
+  'Não foi possível abrir o WhatsApp.': 'Could not open WhatsApp.',
   'Conversa': 'Conversation',
   'Ainda não tem mensagens.': 'You have no messages yet.',
   'Escreva a sua pergunta sobre este produto.':

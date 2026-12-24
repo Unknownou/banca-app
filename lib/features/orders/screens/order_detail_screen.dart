@@ -11,6 +11,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../logistics/tracking_card.dart';
+import '../../../core/models/order.dart';
 import '../receipt.dart';
 import '../../../core/widgets/app_snackbar.dart';
 
@@ -45,22 +46,24 @@ class OrderDetailScreen extends ConsumerWidget {
           appBar: AppBar(
             title: const TrText('Acompanhar Pedido'),
             actions: [
-              IconButton(
-                tooltip: tr(context, 'Recibo em PDF'),
-                icon: const Icon(Icons.receipt_long_outlined),
-                onPressed: () async {
-                  try {
-                    await shareReceipt(order);
-                  } catch (_) {
-                    if (context.mounted) {
-                      AppSnackbar.error(
-                        context,
-                        'Não foi possível criar o recibo.',
-                      );
+              // no receipt before the order is paid
+              if (order.status != OrderStatus.pending)
+                IconButton(
+                  tooltip: tr(context, 'Recibo em PDF'),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  onPressed: () async {
+                    try {
+                      await shareReceipt(order);
+                    } catch (_) {
+                      if (context.mounted) {
+                        AppSnackbar.error(
+                          context,
+                          'Não foi possível criar o recibo.',
+                        );
+                      }
                     }
-                  }
-                },
-              ),
+                  },
+                ),
             ],
           ),
           body: SingleChildScrollView(
