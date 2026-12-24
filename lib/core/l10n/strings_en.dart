@@ -590,7 +590,7 @@ const englishStrings = <String, String>{
   'Numero mocambicano invalido': 'Invalid Mozambican number',
   'Não foi possível abrir a fotografia.': 'Could not open the photo.',
   'Dados Pessoais': 'Personal Details',
-  'Informacoes basicas da sua conta': 'Basic account information',
+  'Informações básicas da sua conta': 'Basic account information',
   'Verificacao KYC': 'Identity check',
   'Documentos necessarios para vender no BANCA':
       'Documents needed to sell on BANCA',
@@ -701,7 +701,6 @@ const englishStrings = <String, String>{
   'Para questões relacionadas com estes termos, contacte-nos:':
       'For questions about these terms, contact us:',
   '• Email: suporte@banca.co.mz': '• Email: suporte@banca.co.mz',
-  '• Telefone: +258 84 000 0000': '• Phone: +258 84 000 0000',
   '• Website: www.banca.co.mz': '• Website: www.banca.co.mz',
   'Digite o código OTP de 6 dígitos': 'Type the 6-digit code',
   'A senha deve ter no mínimo 6 caracteres':
@@ -1349,4 +1348,26 @@ const englishStrings = <String, String>{
   'Página não encontrada': 'Page not found',
   'Este endereço não existe na BANCA.': 'This address does not exist in BANCA.',
   'Ir para o início': 'Go to home',
+  'Mensagens': 'Messages',
+  'Mensagem': 'Message',
+  'Conversa': 'Conversation',
+  'Ainda não tem mensagens.': 'You have no messages yet.',
+  'Escreva a sua pergunta sobre este produto.':
+      'Write your question about this product.',
+  'Partilhar no WhatsApp': 'Share on WhatsApp',
+  'Perguntar ao vendedor': 'Ask the seller',
+  'Tamanho ou cor': 'Size or colour',
+  'Escolha um tamanho ou cor.': 'Choose a size or colour.',
+  'Crie uma conta para falar com o vendedor.':
+      'Create an account to talk to the seller.',
+  'Recibo em PDF': 'PDF receipt',
+  'Tamanhos ou cores (opcional)': 'Sizes or colours (optional)',
+  'Nome e quantidade: 40:2, 41:5. Substitui o stock.':
+      'Name and quantity: 40:2, 41:5. Replaces the stock.',
+  'Escreva assim: 40:2, 41:5': 'Write it like this: 40:2, 41:5',
+  'Não foi possível criar o recibo.': 'Could not create the receipt.',
+  '• Na aplicação: Perfil, Ajuda e Suporte':
+      '• In the app: Profile, Help and Support',
+  '• Website: www.deligotriunfal.com': '• Website: www.deligotriunfal.com',
+  '1 avaliação': '1 review',
 };

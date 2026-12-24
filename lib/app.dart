@@ -54,8 +54,16 @@ class BancaApp extends ConsumerWidget {
       ],
       routerConfig: router,
       scaffoldMessengerKey: _messengerKey,
-      builder: (context, child) => OfflineNotice(
-        child: LiveUpdates(messenger: _messengerKey, child: child!),
+      builder: (context, child) => ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: OfflineNotice(
+              child: LiveUpdates(messenger: _messengerKey, child: child!),
+            ),
+          ),
+        ),
       ),
     );
   }

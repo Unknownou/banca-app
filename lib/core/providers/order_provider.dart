@@ -118,7 +118,11 @@ class OrderActions {
     final repo = ref.read(orderRepositoryProvider) as ServerCheckout;
     final lines = [
       for (final i in ref.read(cartProvider))
-        (productId: i.product.id, quantity: i.quantity),
+        (
+          productId: i.product.id,
+          quantity: i.quantity,
+          variant: i.selectedVariant,
+        ),
     ];
     await repo.placeOrder(
       lines,

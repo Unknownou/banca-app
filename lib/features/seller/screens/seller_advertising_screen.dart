@@ -15,6 +15,7 @@ import '../../../data/di/repositories_module.dart';
 final myAdRequestsProvider = FutureProvider.autoDispose<List<AdRequest>>((
   ref,
 ) async {
+  ref.watch(currentUserIdProvider);
   return ref.watch(adsRepositoryProvider).myRequests();
 });
 

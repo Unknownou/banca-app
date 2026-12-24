@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -8,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/models/product.dart';
 import '../../../core/providers/cart_provider.dart';
+import '../../../core/utils/share.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/review_provider.dart';
@@ -34,6 +36,24 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
   int _currentImage = 0;
+  String? _variant;
+
+  /// Adds the chosen option to the cart; says what is missing otherwise.
+  bool _addToCart(Product product) {
+    if (product.variants.isNotEmpty && _variant == null) {
+      AppSnackbar.error(context, 'Escolha um tamanho ou cor.');
+      return false;
+    }
+    try {
+      ref
+          .read(cartProvider.notifier)
+          .addItem(product, quantity: _quantity, variant: _variant);
+      return true;
+    } on StateError catch (e) {
+      AppSnackbar.error(context, e.message);
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,27 +116,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
+            // opened from a shared link there is nothing to go back to
+            leading: Navigator.canPop(context)
+                ? null
+                : IconButton(
+                    onPressed: () => context.go('/'),
+                    icon: const Icon(Icons.home_outlined),
+                  ),
             actions: [
               IconButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: TrText(
-                        'Link copiado: banca.mz/produto/${product.id}',
-                      ),
-                      backgroundColor: AppColors.success,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppRadius.mdAll,
-                      ),
-                      action: SnackBarAction(
-                        label: 'OK',
-                        textColor: Colors.white,
-                        onPressed: () {},
-                      ),
-                    ),
-                  );
-                },
+                tooltip: tr(context, 'Partilhar no WhatsApp'),
+                onPressed: () => shareOnWhatsApp(
+                  '${product.name} - ${product.formattedPrice}\n${productLink(product.id)}',
+                ),
                 icon: const Icon(Icons.share_outlined),
               ),
               IconButton(
@@ -356,6 +368,49 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 ],
                               ),
                             ),
+                            if (product.variants.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              const TrText('Tamanho ou cor'),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final v in product.variants)
+                                    ChoiceChip(
+                                      label: Text(v.name),
+                                      selected: _variant == v.name,
+                                      onSelected: v.stock > 0
+                                          ? (_) => setState(
+                                              () => _variant = v.name,
+                                            )
+                                          : null,
+                                    ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                final auth = ref.read(authProvider);
+                                if (!auth.isAuthenticated) {
+                                  LoginRequiredDialog.show(
+                                    context,
+                                    message: 'Crie uma conta para falar com o vendedor.',
+                                  );
+                                  return;
+                                }
+                                if (auth.user?.id == product.sellerId) {
+                                  context.push('/chats');
+                                  return;
+                                }
+                                context.push(
+                                  '/chat/${product.id}/${auth.user!.id}',
+                                );
+                              },
+                              icon: const Icon(Icons.chat_bubble_outline),
+                              label: const TrText('Perguntar ao vendedor'),
+                            ),
                             const SizedBox(height: 20),
                             Text(
                               product.description,
@@ -527,9 +582,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             );
                             return;
                           }
-                          ref
-                              .read(cartProvider.notifier)
-                              .addItem(product, quantity: _quantity);
+                          if (!_addToCart(product)) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: const TrText('Adicionado ao carrinho!'),
@@ -567,9 +620,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             );
                             return;
                           }
-                          ref
-                              .read(cartProvider.notifier)
-                              .addItem(product, quantity: _quantity);
+                          if (!_addToCart(product)) return;
                           context.push('/checkout');
                         },
                         icon: const Icon(Icons.flash_on_rounded, size: 18),

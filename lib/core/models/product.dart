@@ -159,20 +159,17 @@ class Product {
   }
 }
 
+/// A size or colour with its own quantity.
 class ProductVariant {
   final String name;
-  final List<String> options;
+  final int stock;
 
-  const ProductVariant({required this.name, required this.options});
+  const ProductVariant({required this.name, required this.stock});
 
-  factory ProductVariant.fromJson(Map<String, dynamic> json) {
-    return ProductVariant(
-      name: json['name'] as String,
-      options: List<String>.from(json['options'] as List),
-    );
-  }
+  factory ProductVariant.fromJson(Map<String, dynamic> json) => ProductVariant(
+    name: json['name'] as String,
+    stock: (json['stock'] as num?)?.toInt() ?? 0,
+  );
 
-  Map<String, dynamic> toJson() {
-    return {'name': name, 'options': options};
-  }
+  Map<String, dynamic> toJson() => {'name': name, 'stock': stock};
 }

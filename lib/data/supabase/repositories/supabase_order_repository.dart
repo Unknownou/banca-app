@@ -66,7 +66,12 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
   }) => throw UnsupportedError('Use placeOrder');
 
   List<Map<String, dynamic>> _lines(List<CartLine> lines) => [
-    for (final l in lines) {'product_id': l.productId, 'quantity': l.quantity},
+    for (final l in lines)
+      {
+        'product_id': l.productId,
+        'quantity': l.quantity,
+        if (l.variant != null) 'variant': l.variant,
+      },
   ];
 
   @override
@@ -155,7 +160,10 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
       final pi = item as Map<String, dynamic>;
       return OrderItem(
         productId: pi['product_id'] as String? ?? '',
-        productName: pi['name'] as String? ?? '',
+        productName: [
+          pi['name'] as String? ?? '',
+          if (pi['variant'] != null) '(${pi['variant']})',
+        ].join(' '),
         productImageUrl:
             ((pi['product'] as Map?)?['photos'] as List?)?.firstOrNull
                 as String? ??

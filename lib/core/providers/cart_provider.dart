@@ -28,6 +28,13 @@ final cartItemCountProvider = Provider<int>((ref) {
 class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super(const []);
 
+  int _available(Product product, String? variant) =>
+      variant == null || product.variants.isEmpty
+      ? product.stock
+      : product.variants
+            .where((v) => v.name == variant)
+            .fold(0, (sum, v) => sum + v.stock);
+
   void addItem(Product product, {int quantity = 1, String? variant}) {
     if (!product.isActive) {
       throw StateError('Este produto não está disponível.');
@@ -43,6 +50,10 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
       throw StateError('Este produto não tem stock disponível.');
     }
 
+    if (product.variants.isNotEmpty && variant == null) {
+      throw StateError('Escolha um tamanho ou cor.');
+    }
+
     final existingIndex = state.indexWhere(
       (item) =>
           item.product.id == product.id && item.selectedVariant == variant,
@@ -52,8 +63,9 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
         : state[existingIndex].quantity;
     final requestedQuantity = currentQuantity + quantity;
 
-    if (requestedQuantity > product.stock) {
-      throw StateError('Stock insuficiente. Disponível: ${product.stock}.');
+    final available = _available(product, variant);
+    if (requestedQuantity > available) {
+      throw StateError('Stock insuficiente. Disponível: $available.');
     }
 
     final updatedItem = CartItem(
@@ -97,10 +109,9 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     }
 
     final item = state[index];
-    if (quantity > item.product.stock) {
-      throw StateError(
-        'Stock insuficiente. Disponível: ${item.product.stock}.',
-      );
+    final available = _available(item.product, item.selectedVariant);
+    if (quantity > available) {
+      throw StateError('Stock insuficiente. Disponível: $available.');
     }
 
     state = [

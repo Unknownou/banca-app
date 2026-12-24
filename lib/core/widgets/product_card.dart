@@ -11,7 +11,9 @@ import 'rating_stars.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/auth_provider.dart';
 import '../providers/wishlist_provider.dart';
+import 'login_required_dialog.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -61,6 +63,7 @@ class ProductCard extends StatelessWidget {
                           color: AppColors.surfaceVariant,
                           child: product.imageUrls.isNotEmpty
                               ? CachedNetworkImage(
+                                  memCacheWidth: 500,
                                   imageUrl: product.imageUrls.first,
                                   fit: BoxFit.cover,
                                   placeholder: (_, __) => const Center(
@@ -127,7 +130,24 @@ class ProductCard extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               HapticFeedback.lightImpact();
-                              onAddToCart?.call();
+                              // a size or colour is chosen on the product page
+                              if (product.variants.isNotEmpty) {
+                                onTap?.call();
+                              } else {
+                                // the cart needs an account, as on the product page
+                                final auth = ProviderScope.containerOf(
+                                  context,
+                                  listen: false,
+                                ).read(authProvider);
+                                if (auth.isGuest && !auth.isAuthenticated) {
+                                  LoginRequiredDialog.show(
+                                    context,
+                                    message: 'Crie uma conta para adicionar produtos ao carrinho.',
+                                  );
+                                  return;
+                                }
+                                onAddToCart?.call();
+                              }
                             },
                             borderRadius: AppRadius.mdAll,
                             child: const Padding(

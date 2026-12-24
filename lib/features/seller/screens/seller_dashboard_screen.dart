@@ -274,6 +274,11 @@ class SellerDashboardScreen extends ConsumerWidget {
                   onTap: () => context.push('/seller/advertising'),
                 ),
                 _MenuTile(
+                  icon: Icons.chat_bubble_outline,
+                  label: 'Mensagens',
+                  onTap: () => context.push('/chats'),
+                ),
+                _MenuTile(
                   icon: Icons.settings_outlined,
                   label: 'Editar Perfil',
                   onTap: () => context.push('/seller/settings'),

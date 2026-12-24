@@ -58,7 +58,7 @@ class CartScreen extends ConsumerWidget {
                 return AnimatedListItem(
                   index: index,
                   child: Dismissible(
-                    key: Key(item.product.id),
+                    key: Key('${item.product.id}|${item.selectedVariant}'),
                     direction: DismissDirection.endToStart,
                     background: Container(
                       alignment: Alignment.centerRight,
@@ -73,7 +73,10 @@ class CartScreen extends ConsumerWidget {
                       final removedItem = item;
                       ref
                           .read(cartProvider.notifier)
-                          .removeItem(item.product.id);
+                          .removeItem(
+                            item.product.id,
+                            variant: item.selectedVariant,
+                          );
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: TrText(
@@ -93,6 +96,7 @@ class CartScreen extends ConsumerWidget {
                                   .addItem(
                                     removedItem.product,
                                     quantity: removedItem.quantity,
+                                    variant: removedItem.selectedVariant,
                                   );
                             },
                           ),
@@ -117,7 +121,8 @@ class CartScreen extends ConsumerWidget {
                       child: Row(
                         children: [
                           Hero(
-                            tag: 'cart-${item.product.id}',
+                            tag:
+                                'cart-${item.product.id}|${item.selectedVariant}',
                             child: ClipRRect(
                               borderRadius: AppRadius.mdAll,
                               child: Container(
@@ -164,7 +169,9 @@ class CartScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 TrText(
-                                  item.product.sellerName,
+                                  item.selectedVariant == null
+                                      ? item.product.sellerName
+                                      : '${item.product.sellerName} · ${item.selectedVariant}',
                                   style: AppText.small,
                                 ),
                                 const SizedBox(height: 8),
@@ -194,6 +201,7 @@ class CartScreen extends ConsumerWidget {
                                                 .updateQuantity(
                                                   item.product.id,
                                                   item.quantity - 1,
+                                                  variant: item.selectedVariant,
                                                 ),
                                             borderRadius: BorderRadius.circular(
                                               6,
@@ -219,12 +227,23 @@ class CartScreen extends ConsumerWidget {
                                             ),
                                           ),
                                           InkWell(
-                                            onTap: () => ref
-                                                .read(cartProvider.notifier)
-                                                .updateQuantity(
-                                                  item.product.id,
-                                                  item.quantity + 1,
-                                                ),
+                                            onTap: () {
+                                              try {
+                                                ref
+                                                    .read(cartProvider.notifier)
+                                                    .updateQuantity(
+                                                      item.product.id,
+                                                      item.quantity + 1,
+                                                      variant:
+                                                          item.selectedVariant,
+                                                    );
+                                              } on StateError catch (e) {
+                                                AppSnackbar.error(
+                                                  context,
+                                                  e.message,
+                                                );
+                                              }
+                                            },
                                             borderRadius: BorderRadius.circular(
                                               6,
                                             ),

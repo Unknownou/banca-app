@@ -114,9 +114,8 @@ class TermsScreen extends StatelessWidget {
             _buildSection(
               '12. Contactos',
               'Para questões relacionadas com estes termos, contacte-nos:\n'
-                  '• Email: suporte@banca.co.mz\n'
-                  '• Telefone: +258 84 000 0000\n'
-                  '• Website: www.banca.co.mz',
+                  '• Na aplicação: Perfil, Ajuda e Suporte\n'
+                  '• Website: www.deligotriunfal.com',
             ),
             const CompanyCredits(),
             const SizedBox(height: 32),

@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'auth_provider.dart';
+
 final searchHistoryProvider =
     StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
+      // a new, empty list for each account on this phone
+      ref.watch(authProvider.select((auth) => auth.user?.id));
       return SearchHistoryNotifier();
     });
 

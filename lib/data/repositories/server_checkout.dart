@@ -19,7 +19,7 @@ abstract class ServerCheckout {
   });
 }
 
-typedef CartLine = ({String productId, int quantity});
+typedef CartLine = ({String productId, int quantity, String? variant});
 
 class Quote {
   final double subtotal;

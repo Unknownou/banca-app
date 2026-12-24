@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'auth_provider.dart';
+
 import '../models/product.dart';
 
 final recentlyViewedProvider =
     StateNotifierProvider<RecentlyViewedNotifier, List<Product>>((ref) {
+      // a new, empty list for each account on this phone
+      ref.watch(authProvider.select((auth) => auth.user?.id));
       return RecentlyViewedNotifier();
     });
 
