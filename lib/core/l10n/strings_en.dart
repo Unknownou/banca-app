@@ -170,6 +170,12 @@ const englishStrings = <String, String>{
   'Novo cupão da loja': 'New store coupon',
   'Novos Pedidos': 'New Orders',
   'Pedidos activos': 'Active orders',
+  'Conversa da encomenda': 'Order chat',
+  'Cliente, loja, estafeta e a equipa BANCA lêem esta conversa.':
+      'The customer, the shop, the courier and the BANCA team read this chat.',
+  'Ligar: Cliente': 'Call: Customer',
+  'Ligar: Loja': 'Call: Shop',
+  'Ligar: Estafeta': 'Call: Courier',
   'Toque para ver e entregar': 'Tap to view and deliver',
   'Numero de telefone': 'Phone number',
   'Número de Telefone': 'Phone Number',

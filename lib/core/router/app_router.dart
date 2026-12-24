@@ -1,5 +1,6 @@
 import '../utils/share.dart';
 import '../../features/chat/chat_screens.dart';
+import '../../features/chat/order_chat.dart';
 import '../../features/auth/screens/privacy_screen.dart';
 
 import 'package:banca_app/core/l10n/tr.dart';
@@ -161,6 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             '/chat/',
             '/orders/',
             '/order/',
+            '/order-chat/',
           ];
           final allowed =
               path == '/seller' ||
@@ -180,6 +182,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           final allowed =
               path == '/courier' ||
               path.startsWith('/courier/') ||
+              path.startsWith('/order-chat/') ||
               shared.contains(path);
           return allowed ? null : '/courier';
         }
@@ -239,6 +242,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/chats',
         builder: (context, state) => const ChatListScreen(),
+      ),
+      GoRoute(
+        path: '/order-chat/:ref',
+        builder: (context, state) =>
+            OrderChatScreen(orderRef: state.pathParameters['ref']!),
       ),
       GoRoute(
         path: '/chat/:product/:buyer',

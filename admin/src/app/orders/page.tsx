@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
+import OrderContacts from "@/components/OrderContacts";
 import { supabase } from "@/lib/supabase";
 import { useLive } from "@/lib/useLive";
 import { Search, ShoppingCart, Eye, XCircle, Truck, Clock, AlertTriangle } from "lucide-react";
@@ -90,7 +91,7 @@ export default function OrdersPage() {
 
         {selected && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-start">
                 <h2 className="text-lg font-bold">Detalhes da Encomenda</h2>
                 <button onClick={() => setSelected(null)} className="text-[var(--muted)] hover:text-black"><XCircle size={20} /></button>
@@ -110,6 +111,7 @@ export default function OrdersPage() {
                 {selected.shipped_at && <div><p className="text-[var(--muted)]">Enviado em</p><p className="font-medium">{fmtDate(selected.shipped_at)}</p></div>}
                 {selected.delivered_at && <div><p className="text-[var(--muted)]">Entregue em</p><p className="font-medium">{fmtDate(selected.delivered_at)}</p></div>}
               </div>
+              <OrderContacts key={selected.id} orderId={selected.id} />
               {selected.status !== "cancelled" && selected.status !== "delivered" && (
                 <button onClick={() => cancelOrder(selected.id)} className="w-full py-2.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition">Cancelar Encomenda</button>
               )}
