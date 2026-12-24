@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -10,6 +9,7 @@ import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/extensions/datetime_extensions.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -30,8 +30,11 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: notificationsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(notificationsProvider)),
+        loading: () => const ListShimmer(),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(notificationsProvider),
+        ),
         data: (notifications) {
           if (notifications.isEmpty) {
             return Center(

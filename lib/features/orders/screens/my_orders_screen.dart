@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -11,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 class MyOrdersScreen extends ConsumerWidget {
   const MyOrdersScreen({super.key});
@@ -34,8 +34,11 @@ class MyOrdersScreen extends ConsumerWidget {
           ),
         ),
         body: ordersAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(buyerOrdersProvider)),
+          loading: () => const ListShimmer(),
+          error: (e, _) => ErrorState(
+            error: e,
+            onRetry: () => ref.invalidate(buyerOrdersProvider),
+          ),
           data: (orders) => TabBarView(
             children: [
               _OrderList(

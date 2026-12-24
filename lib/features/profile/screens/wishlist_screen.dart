@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -11,6 +10,8 @@ import '../../../core/providers/wishlist_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/shimmer_loading.dart';
+import '../../../core/theme/design_tokens.dart';
 
 class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key});
@@ -32,8 +33,16 @@ class WishlistScreen extends ConsumerWidget {
         ],
       ),
       body: productsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(productsProvider)),
+        loading: () => Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ProductGridShimmer(
+            count: MediaQuery.of(context).size.width > 600 ? 6 : 4,
+          ),
+        ),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(productsProvider),
+        ),
         data: (allProducts) {
           final wishlistProducts = allProducts
               .where((p) => wishlistIds.contains(p.id))

@@ -187,14 +187,18 @@ class HomeScreen extends ConsumerWidget {
               // === Lojas ===
               if ((ref.watch(storesProvider).valueOrNull ?? const [])
                   .isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xl),
+                ),
                 SliverToBoxAdapter(
                   child: SectionHeader(
                     title: 'Lojas',
                     onSeeAll: () => context.go('/categories'),
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xs),
+                ),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 180,
@@ -234,14 +238,18 @@ class HomeScreen extends ConsumerWidget {
 
               // === Vistos Recentemente ===
               if (ref.watch(recentlyViewedProvider).isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xl),
+                ),
                 SliverToBoxAdapter(
                   child: SectionHeader(
                     title: 'Vistos Recentemente',
                     onSeeAll: () {},
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xs),
+                ),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 290,
@@ -249,7 +257,8 @@ class HomeScreen extends ConsumerWidget {
                       padding: AppSpacing.screen,
                       scrollDirection: Axis.horizontal,
                       itemCount: ref.watch(recentlyViewedProvider).length,
-                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(width: AppSpacing.md),
                       itemBuilder: (context, index) {
                         final product = ref.watch(
                           recentlyViewedProvider,

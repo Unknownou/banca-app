@@ -723,6 +723,7 @@ const englishStrings = <String, String>{
       'You will be notified about the delivery.',
   'Saldo: {}': 'Balance: {}',
   'A carregar saldo...': 'Loading balance...',
+  'A carregar…': 'Loading…',
   'Não foi possível ler o saldo': 'Could not read the balance',
   'Cupão {}': 'Coupon {}',
   'Inicie sessão para guardar cupões.': 'Sign in to save coupons.',

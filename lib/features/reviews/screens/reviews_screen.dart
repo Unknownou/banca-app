@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -31,7 +30,10 @@ class ReviewsScreen extends ConsumerWidget {
       appBar: AppBar(title: TrText('Avaliações - $productName')),
       body: reviewsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(productReviewsProvider(productId))),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(productReviewsProvider(productId)),
+        ),
         data: (reviews) {
           return CustomScrollView(
             slivers: [

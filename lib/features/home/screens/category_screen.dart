@@ -91,7 +91,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 padding: AppSpacing.card,
                 child: ProductGridShimmer(count: 2),
               ),
-              error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(productsProvider)),
+              error: (e, _) => ErrorState(
+                error: e,
+                onRetry: () => ref.invalidate(productsProvider),
+              ),
               data: (todos) {
                 final filteredProducts = _selectedCategoryId == null
                     ? todos
