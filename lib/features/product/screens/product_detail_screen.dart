@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/variant_picker.dart';
 import '../../../core/models/product.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/utils/share.dart';
@@ -388,23 +389,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                             if (product.variants.isNotEmpty) ...[
                               const SizedBox(height: 16),
-                              const TrText('Tamanho ou cor'),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final v in product.variants)
-                                    ChoiceChip(
-                                      label: Text(v.name),
-                                      selected: _variant == v.name,
-                                      onSelected: v.stock > 0
-                                          ? (_) => setState(
-                                              () => _variant = v.name,
-                                            )
-                                          : null,
-                                    ),
-                                ],
+                              VariantPicker(
+                                key: ValueKey('variants-${product.id}'),
+                                variants: product.variants,
+                                onChanged: (v) => _variant = v,
                               ),
                             ],
                             const SizedBox(height: 12),

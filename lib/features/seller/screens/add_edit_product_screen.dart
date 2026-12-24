@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/models/product.dart';
+import '../../../core/models/variant_options.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../data/di/repositories_module.dart';
 import '../../../core/theme/app_colors.dart';
@@ -18,27 +19,30 @@ import '../../../core/widgets/app_snackbar.dart';
 
 import 'package:banca_app/core/data/categories.dart';
 
-/// "40:2, Azul:5" into variants; null when something is not written that way.
-List<ProductVariant>? parseVariants(String text) {
-  final out = <ProductVariant>[];
-  final seen = <String>{};
-  for (final part in text.split(',')) {
-    if (part.trim().isEmpty) continue;
-    final cut = part.lastIndexOf(':');
-    if (cut < 0) return null;
-    final name = part.substring(0, cut).trim();
-    final stock = int.tryParse(part.substring(cut + 1).trim());
-    if (name.isEmpty || name.length > 40 || stock == null) return null;
-    if (stock < 0 || stock > 99999 || !seen.add(name.toLowerCase())) {
-      return null;
-    }
-    out.add(ProductVariant(name: name, stock: stock));
-  }
-  return out.length > 30 ? null : out;
-}
-
 String formatVariants(List<ProductVariant> variants) =>
     variants.map((v) => '${v.name}:${v.stock}').join(', ');
+
+/// The fields of one size and colour with its quantity.
+class _VariantRow {
+  _VariantRow([ProductVariant? v])
+    : size = TextEditingController(
+        text: v == null ? '' : splitVariant(v.name).size,
+      ),
+      colour = TextEditingController(
+        text: v == null ? '' : splitVariant(v.name).colour,
+      ),
+      quantity = TextEditingController(text: v == null ? '' : '${v.stock}');
+
+  final TextEditingController size;
+  final TextEditingController colour;
+  final TextEditingController quantity;
+
+  void dispose() {
+    size.dispose();
+    colour.dispose();
+    quantity.dispose();
+  }
+}
 
 class AddEditProductScreen extends ConsumerStatefulWidget {
   final String? productId;
@@ -57,7 +61,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
   final _priceController = TextEditingController();
   final _originalPriceController = TextEditingController();
   final _stockController = TextEditingController();
-  final _variantsController = TextEditingController();
+  final List<_VariantRow> _rows = [];
   final _weightController = TextEditingController(text: '1');
   String _selectedCategoryId = 'moda';
   bool _isLoading = false;
@@ -121,7 +125,9 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
     _priceController.dispose();
     _originalPriceController.dispose();
     _stockController.dispose();
-    _variantsController.dispose();
+    for (final row in _rows) {
+      row.dispose();
+    }
     _weightController.dispose();
     super.dispose();
   }
@@ -136,15 +142,114 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       _originalPriceController.text = product.originalPrice!.toStringAsFixed(0);
     }
     _stockController.text = product.stock.toString();
-    _variantsController.text = formatVariants(product.variants);
+    _rows.addAll(product.variants.map(_VariantRow.new));
     _openedStock = _stockController.text;
-    _openedVariants = _variantsController.text;
+    _openedVariants = formatVariants(product.variants);
     _weightController.text = product.weightKg.toString();
     _selectedCategoryId = product.categoryId;
     for (var i = 0; i < 3 && i < product.imageUrls.length; i++) {
       _savedPhotos[i] = product.imageUrls[i];
     }
   }
+
+  List<ProductVariant>? _variants() => buildVariants([
+    for (final r in _rows)
+      (size: r.size.text, colour: r.colour.text, quantity: r.quantity.text),
+  ]);
+
+  // with sizes or colours the total is the sum of their quantities
+  void _sumStock() {
+    if (_rows.isEmpty) return;
+    _stockController.text =
+        '${_rows.fold(0, (sum, r) => sum + (int.tryParse(r.quantity.text) ?? 0))}';
+  }
+
+  Widget _suggest(
+    TextEditingController controller,
+    String label,
+    List<String> options,
+  ) => TextFormField(
+    controller: controller,
+    decoration: InputDecoration(
+      label: TrText(label),
+      suffixIcon: options.isEmpty
+          ? null
+          : PopupMenuButton<String>(
+              icon: const Icon(Icons.arrow_drop_down),
+              onSelected: (v) => controller.text = v,
+              itemBuilder: (_) => [
+                for (final o in options)
+                  PopupMenuItem(value: o, child: Text(o)),
+              ],
+            ),
+    ),
+  );
+
+  Widget _variantFields() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const TrText('Tamanhos e cores (opcional)'),
+      for (final row in _rows)
+        Padding(
+          key: ObjectKey(row),
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _suggest(
+                      row.size,
+                      'Tamanho',
+                      sizeOptions(_selectedCategoryId),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: _suggest(row.colour, 'Cor', colourOptions)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: row.quantity,
+                      decoration: const InputDecoration(
+                        label: TrText('Quantidade'),
+                      ),
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => _sumStock(),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: tr(context, 'Remover'),
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() {
+                      _rows.remove(row);
+                      // disposed once the fields are off the screen
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => row.dispose(),
+                      );
+                      _sumStock();
+                    }),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      TextButton.icon(
+        onPressed: _rows.length >= 30
+            ? null
+            : () => setState(() {
+                _rows.add(_VariantRow());
+                _sumStock();
+              }),
+        icon: const Icon(Icons.add),
+        label: const TrText('Adicionar tamanho ou cor'),
+      ),
+    ],
+  );
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -161,7 +266,14 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
       final originalPrice = _originalPriceController.text.isNotEmpty
           ? double.parse(_originalPriceController.text)
           : null;
-      final variants = parseVariants(_variantsController.text)!;
+      final variants = _variants();
+      if (variants == null) {
+        AppSnackbar.error(
+          context,
+          'Preencha os mesmos campos em todas as linhas, sem repetir.',
+        );
+        return;
+      }
       final stock = variants.isEmpty
           ? int.tryParse(_stockController.text) ?? 0
           : variants.fold(0, (sum, v) => sum + v.stock);
@@ -185,7 +297,7 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
         // when the form was opened
         final untouched =
             _stockController.text == _openedStock &&
-            _variantsController.text == _openedVariants;
+            formatVariants(variants) == _openedVariants;
 
         await actions.updateProduct(
           existing.copyWith(
@@ -360,33 +472,33 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              TextFormField(
-                controller: _stockController,
-                decoration: const InputDecoration(
-                  label: TrText('Stock disponível'),
-                ),
-                keyboardType: TextInputType.number,
-                // with sizes or colours the total comes from them
-                validator: (v) => _variantsController.text.trim().isEmpty
-                    ? Validators.stock(v)
-                    : null,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+              DropdownButtonFormField<String>(
+                value: _selectedCategoryId,
+                decoration: const InputDecoration(label: TrText('Categoria')),
+                items: appCategories
+                    .map(
+                      (c) =>
+                          DropdownMenuItem(value: c.id, child: TrText(c.name)),
+                    )
+                    .toList(),
+                onChanged: (v) => setState(() => _selectedCategoryId = v!),
               ),
               const SizedBox(height: 14),
               TextFormField(
-                controller: _variantsController,
+                controller: _stockController,
+                readOnly: _rows.isNotEmpty,
                 decoration: InputDecoration(
-                  label: const TrText('Tamanhos ou cores (opcional)'),
-                  helperText: tr(
-                    context,
-                    'Nome e quantidade: 40:2, 41:5. Substitui o stock.',
-                  ),
-                  helperMaxLines: 2,
+                  label: const TrText('Stock disponível'),
+                  helperText: _rows.isEmpty
+                      ? null
+                      : tr(context, 'Soma das quantidades em baixo'),
                 ),
-                validator: (v) => parseVariants(v ?? '') == null
-                    ? 'Escreva assim: 40:2, 41:5'
-                    : null,
+                keyboardType: TextInputType.number,
+                validator: (v) => _rows.isEmpty ? Validators.stock(v) : null,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
+              const SizedBox(height: 14),
+              _variantFields(),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _weightController,
@@ -402,18 +514,6 @@ class _AddEditProductScreenState extends ConsumerState<AddEditProductScreen> {
                       ? 'Indique o peso em kg'
                       : null;
                 },
-              ),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                value: _selectedCategoryId,
-                decoration: const InputDecoration(label: TrText('Categoria')),
-                items: appCategories
-                    .map(
-                      (c) =>
-                          DropdownMenuItem(value: c.id, child: TrText(c.name)),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => _selectedCategoryId = v!),
               ),
               const SizedBox(height: 20),
               Container(

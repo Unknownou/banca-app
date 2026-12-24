@@ -10,6 +10,7 @@ import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../chat/order_chat.dart';
 import '../../logistics/tracking_card.dart';
 import '../../../core/models/order.dart';
 import '../receipt.dart';
@@ -128,6 +129,13 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 const SizedBox(height: 16),
+                if (order.status != OrderStatus.pending) ...[
+                  OrderContacts(
+                    key: ValueKey('contacts-${order.id}'),
+                    orderRef: order.id,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 TrackingCard(orderId: order.id),
                 const SizedBox(height: 16),
                 _ReturnRequestCard(

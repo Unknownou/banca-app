@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../chat/unread_messages.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -150,7 +151,13 @@ class _OrderList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TrText(order.formattedGrandTotal, style: AppText.price),
-                    Icon(Icons.chevron_right, color: AppColors.textHint),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        UnreadChip(order.id),
+                        Icon(Icons.chevron_right, color: AppColors.textHint),
+                      ],
+                    ),
                   ],
                 ),
               ],

@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/order.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../chat/unread_messages.dart';
 
 class SellerOrdersScreen extends ConsumerWidget {
   const SellerOrdersScreen({super.key});
@@ -134,6 +135,7 @@ class _OrdersList extends StatelessWidget {
                       fontSize: 14,
                     ),
                   ),
+                  UnreadChip(order.id),
                   TrText(
                     _timeAgo(order.createdAt),
                     style: TextStyle(fontSize: 12, color: AppColors.textHint),
