@@ -10,6 +10,7 @@ import 'package:banca_app/data/di/repositories_module.dart';
 import 'package:banca_app/data/repositories/notification_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Quando a conta muda, nada da conta anterior pode ficar à vista.
 ///
@@ -65,6 +66,7 @@ void main() {
   late ProviderContainer c;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     quem = StateProvider<String?>((ref) => 'A');
     c = ProviderContainer(
       overrides: [
