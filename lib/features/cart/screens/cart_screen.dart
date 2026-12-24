@@ -25,7 +25,7 @@ class CartScreen extends ConsumerWidget {
         appBar: AppBar(title: const TrText('Carrinho')),
         body: EmptyState(
           icon: Icons.shopping_cart_outlined,
-          title: 'O teu carrinho está vazio',
+          title: 'O seu carrinho está vazio',
           subtitle: 'Explore os nossos produtos e adicione\nos que mais gostar ao carrinho',
           actionLabel: 'Explorar Produtos',
           onAction: () => context.go('/'),

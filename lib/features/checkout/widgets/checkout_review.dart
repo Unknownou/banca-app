@@ -123,7 +123,7 @@ class _CheckoutReviewState extends ConsumerState<CheckoutReview> {
                 controller: _code,
                 textCapitalization: TextCapitalization.characters,
                 decoration: const InputDecoration(
-                  label: TrText('Tens um cupão?'),
+                  label: TrText('Tem um cupão?'),
                   isDense: true,
                 ),
               ),

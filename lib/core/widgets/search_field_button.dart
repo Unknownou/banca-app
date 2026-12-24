@@ -14,7 +14,7 @@ class SearchFieldButton extends StatelessWidget {
   const SearchFieldButton({
     super.key,
     required this.onTap,
-    this.hint = 'O que procuras hoje?',
+    this.hint = 'O que procura hoje?',
   });
 
   @override
