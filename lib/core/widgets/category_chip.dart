@@ -54,8 +54,15 @@ class CategoryChip extends StatelessWidget {
                   // A ilustração fica sempre sobre fundo claro. Antes, escolher
                   // pintava o quadrado de azul sólido — com uma figura azul por
                   // cima, ela desaparecia dentro do próprio destaque.
+                  //
+                  // No modo escuro o tom fraco da cor sobre o fundo escuro dava
+                  // um azulejo quase preto, e as figuras (azuis) quase não se
+                  // viam. Aí o azulejo passa a ter fundo claro, como as imagens
+                  // dos cartões de produto.
                   color: isSelected
                       ? Colors.white
+                      : AppColors.isDark
+                      ? const Color(0xFFE9EFF8)
                       : chipColor.withValues(alpha: 0.08),
                   borderRadius: AppRadius.lgAll,
                   border: Border.all(
