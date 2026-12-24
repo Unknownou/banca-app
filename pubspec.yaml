@@ -30,6 +30,8 @@ dependencies:
   firebase_messaging: ^17.2.0
   geolocator: ^14.0.2
   connectivity_plus: ^7.3.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
   pdf: ^3.14.0
   printing: ^6.0.0
   shared_preferences: ^2.5.6

@@ -1352,6 +1352,25 @@ const englishStrings = <String, String>{
   'Página não encontrada': 'Page not found',
   'Este endereço não existe na BANCA.': 'This address does not exist in BANCA.',
   'Ir para o início': 'Go to home',
+  'Convidar amigos': 'Invite friends',
+  'Partilhe o seu código': 'Share your code',
+  'Quando um amigo fizer a primeira compra, recebe um cupão de 7%.':
+      'When a friend makes their first purchase, you get a 7% coupon.',
+  'Código copiado.': 'Code copied.',
+  'Convite copiado.': 'Invite copied.',
+  'Foi convidado?': 'Were you invited?',
+  'Escreva o código de quem o convidou, antes da sua primeira compra.':
+      'Enter the code of whoever invited you, before your first purchase.',
+  'Código do amigo': 'Friend\'s code',
+  'Convite registado! Ganha o desconto na primeira compra.':
+      'Invite recorded! You get the discount on your first purchase.',
+  'Produtos mais vistos': 'Most viewed products',
+  'Quantas vezes cada produto foi aberto':
+      'How many times each product was opened',
+  'Ainda sem visitas registadas.': 'No visits recorded yet.',
+  'Primeira compra? Use o código BEMVINDO e ganhe 7% (até 100 MT).':
+      'First purchase? Use code BEMVINDO for 7% off (up to 100 MT).',
+  'Remover foto': 'Remove photo',
   'Mensagens': 'Messages',
   'Mensagem': 'Message',
   'Não foi possível abrir o WhatsApp.': 'Could not open WhatsApp.',

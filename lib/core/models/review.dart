@@ -7,6 +7,7 @@ class Review {
   final double rating;
   final String comment;
   final List<String> imageUrls;
+  final List<String> photos;
   final DateTime createdAt;
   final String? sellerReply;
   final DateTime? replyDate;
@@ -22,6 +23,7 @@ class Review {
     required this.rating,
     required this.comment,
     this.imageUrls = const [],
+    this.photos = const [],
     required this.createdAt,
     this.sellerReply,
     this.replyDate,
@@ -38,6 +40,9 @@ class Review {
       userAvatarUrl: json['user_avatar_url'] as String?,
       rating: (json['rating'] as num).toDouble(),
       comment: json['comment'] as String,
+      photos: json['photos'] != null
+          ? List<String>.from(json['photos'] as List)
+          : const [],
       imageUrls: json['image_urls'] != null
           ? List<String>.from(json['image_urls'] as List)
           : const [],
@@ -82,6 +87,7 @@ class Review {
       rating: rating,
       comment: comment,
       imageUrls: imageUrls,
+      photos: photos,
       createdAt: createdAt,
       sellerReply: sellerReply ?? this.sellerReply,
       replyDate: replyDate ?? this.replyDate,

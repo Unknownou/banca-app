@@ -188,6 +188,41 @@ class _SellerStatsScreenState extends ConsumerState<SellerStatsScreen> {
                     (e) => _ProductRow(rank: e.key + 1, item: e.value),
                   ),
                 const SizedBox(height: 22),
+                const _Heading(
+                  'Produtos mais vistos',
+                  'Quantas vezes cada produto foi aberto',
+                ),
+                const SizedBox(height: 12),
+                ref
+                    .watch(sellerTopViewedProvider)
+                    .when(
+                      loading: () => const _Empty('A carregar…'),
+                      error: (_, __) => const SizedBox.shrink(),
+                      data: (viewed) => viewed.isEmpty
+                          ? const _Empty('Ainda sem visitas registadas.')
+                          : Column(
+                              children: [
+                                for (final v in viewed)
+                                  ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const Icon(
+                                      Icons.visibility_outlined,
+                                      color: AppColors.primary,
+                                    ),
+                                    title: Text(
+                                      '${v['name']}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    subtitle: TrText(
+                                      '${v['views']} visitas · ${v['sold']} vendidos · ${v['stock']} em stock',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                    ),
+                const SizedBox(height: 22),
                 const _Heading('Resumo financeiro e stock'),
                 const SizedBox(height: 10),
                 _Summary(

@@ -1,4 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:banca_app/core/l10n/tr.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:banca_app/core/errors/friendly_error.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +93,7 @@ class ReviewsScreen extends ConsumerWidget {
   void _showAddReviewDialog(BuildContext context, WidgetRef ref) {
     double rating = 5;
     final commentController = TextEditingController();
+    final photos = <Uint8List>[];
 
     showModalBottomSheet(
       context: context,
@@ -143,6 +149,56 @@ class ReviewsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (var i = 0; i < photos.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.memory(
+                              photos[i],
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            right: -6,
+                            top: -6,
+                            child: IconButton(
+                              iconSize: 18,
+                              tooltip: tr(context, 'Remover foto'),
+                              icon: const Icon(
+                                Icons.cancel,
+                                color: Colors.black54,
+                              ),
+                              onPressed: () =>
+                                  setState(() => photos.removeAt(i)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (photos.length < 4)
+                    OutlinedButton(
+                      onPressed: () async {
+                        final file = await ImagePicker().pickImage(
+                          source: ImageSource.gallery,
+                          maxWidth: 1200,
+                          imageQuality: 80,
+                        );
+                        if (file == null) return;
+                        final bytes = await file.readAsBytes();
+                        setState(() => photos.add(bytes));
+                      },
+                      child: const Icon(Icons.add_a_photo_outlined),
+                    ),
+                ],
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -157,6 +213,7 @@ class ReviewsScreen extends ConsumerWidget {
                             productId: productId,
                             rating: rating,
                             comment: commentController.text.trim(),
+                            photos: photos,
                           );
                       ref.invalidate(productsProvider);
                       navigator.pop();
@@ -168,11 +225,7 @@ class ReviewsScreen extends ConsumerWidget {
                     } catch (e) {
                       navigator.pop();
                       messenger.showSnackBar(
-                        const SnackBar(
-                          content: TrText(
-                            'Entre na sua conta para avaliar. Não pode avaliar os seus próprios produtos.',
-                          ),
-                        ),
+                        SnackBar(content: Text(friendlyError(e))),
                       );
                     }
                   },
@@ -370,6 +423,37 @@ class _ReviewCard extends ConsumerWidget {
             review.comment,
             style: const TextStyle(fontSize: 13, height: 1.4),
           ),
+          if (review.photos.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 72,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: review.photos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) => GestureDetector(
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => Dialog(
+                      backgroundColor: Colors.transparent,
+                      child: InteractiveViewer(
+                        child: CachedNetworkImage(imageUrl: review.photos[i]),
+                      ),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: review.photos[i],
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (review.sellerReply != null) ...[
             const SizedBox(height: 10),
             Container(

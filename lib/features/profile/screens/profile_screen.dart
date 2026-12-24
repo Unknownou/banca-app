@@ -320,6 +320,11 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.push('/coupons'),
           ),
           _MenuItem(
+            icon: Icons.card_giftcard_outlined,
+            label: 'Convidar amigos',
+            onTap: () => context.push('/convidar'),
+          ),
+          _MenuItem(
             icon: Icons.chat_bubble_outline,
             label: 'Mensagens',
             onTap: () => context.push('/chats'),

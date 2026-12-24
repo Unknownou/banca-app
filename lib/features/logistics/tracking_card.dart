@@ -11,6 +11,7 @@ import '../../core/providers/order_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_snackbar.dart';
 import 'code_entry.dart';
+import 'delivery_map.dart';
 import 'logistics_api.dart';
 import 'proof.dart';
 
@@ -384,7 +385,18 @@ class _CourierLiveInfoState extends ConsumerState<CourierLiveInfo> {
             ),
           ],
         ),
-        if (location != null)
+        if (location != null) ...[
+          const SizedBox(height: 8),
+          DeliveryMap(
+            courierLat: (location['lat'] as num).toDouble(),
+            courierLng: (location['lng'] as num).toDouble(),
+            destLat: (live['destination'] as Map?)?['lat'] == null
+                ? null
+                : ((live['destination'] as Map)['lat'] as num).toDouble(),
+            destLng: (live['destination'] as Map?)?['lng'] == null
+                ? null
+                : ((live['destination'] as Map)['lng'] as num).toDouble(),
+          ),
           TextButton.icon(
             onPressed: () => launchUrl(
               Uri.https('www.google.com', '/maps/search/', {
@@ -395,9 +407,10 @@ class _CourierLiveInfoState extends ConsumerState<CourierLiveInfo> {
             ),
             icon: const Icon(Icons.location_on_outlined),
             label: TrText(
-              'Ver onde está (${formatWhen(location['at'] as String)})',
+              'Abrir no Google Maps (${formatWhen(location['at'] as String)})',
             ),
           ),
+        ],
         if (live['can_rate'] == true) ...[
           const TrText('Avalie o estafeta'),
           Row(
