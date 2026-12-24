@@ -2,13 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
 import '../models/notification.dart';
+import 'auth_provider.dart';
 
 final notificationsProvider = FutureProvider<List<AppNotification>>((ref) {
+  // Depende de quem está autenticado: sem isto, quem entrava a seguir via as
+  // notificações da conta anterior até chegar um evento novo.
+  ref.watch(currentUserIdProvider);
   final repo = ref.watch(notificationRepositoryProvider);
   return repo.getAll();
 });
 
 final unreadCountProvider = FutureProvider<int>((ref) {
+  ref.watch(currentUserIdProvider);
   final repo = ref.watch(notificationRepositoryProvider);
   return repo.getUnreadCount();
 });

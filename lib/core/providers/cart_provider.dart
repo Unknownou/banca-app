@@ -1,10 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/cart_item.dart';
+import 'auth_provider.dart';
 import '../models/product.dart';
 
 final cartProvider = StateNotifierProvider<CartNotifier, List<CartItem>>((ref) {
-  return CartNotifier();
+  final carrinho = CartNotifier();
+  // Sair de uma conta, ou entrar noutra, esvazia o carrinho: ele é de quem o
+  // encheu. Um convidado que faz login a meio da compra (antes era `null`) fica
+  // com o que já tinha.
+  ref.listen<String?>(currentUserIdProvider, (antes, agora) {
+    if (antes != null && antes != agora) carrinho.clear();
+  });
+  return carrinho;
 });
 
 final cartTotalProvider = Provider<double>((ref) {
