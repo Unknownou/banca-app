@@ -61,7 +61,7 @@ class CouponsScreen extends ConsumerWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: TrText(
-                    'Primeira compra? Use o código BEMVINDO e ganhe 10% (até 100 MT).',
+                    'Primeira compra? Use o código BEMVINDO e ganhe 7% (até 100 MT).',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),

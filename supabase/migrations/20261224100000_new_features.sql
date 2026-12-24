@@ -104,6 +104,24 @@ end $$;
 revoke all on function set_referrer(text) from public, anon;
 grant execute on function set_referrer(text) to authenticated;
 
+-- a coupon with an owner is seen and used by that person only
+alter table coupons add column if not exists owner_id uuid references profile(id) on delete cascade;
+drop policy if exists coupons_read on coupons;
+create policy coupons_read on coupons for select
+  using ((active and approval_status = 'approved' and (owner_id is null or owner_id = auth.uid()))
+         or seller_id = auth.uid() or is_admin());
+do $patch$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.order_plan(uuid,jsonb,text)'::regprocedure);
+  if position('k.owner_id' in d) = 0 then
+    n := replace(d, 'and (v_code is null or k.code = v_code)',
+                    'and (v_code is null or k.code = v_code) and (k.owner_id is null or k.owner_id = p_user)');
+    if n = d then raise exception 'order_plan não alterado'; end if;
+    execute n;
+  end if;
+end $patch$;
+
 -- when the invited person's first order is delivered, reward the inviter
 create or replace function reward_referral() returns trigger
 language plpgsql security definer set search_path to 'public' as $$
@@ -116,13 +134,13 @@ begin
       if found then
         code := 'AMIGO' || upper(substr(md5(gen_random_uuid()::text), 1, 8));
         insert into coupons(code, discount_type, discount_value, max_discount, max_uses, per_user_limit,
-          active, approval_status, created_by, title, valid_until)
-        values (code, 'percentage', 10, 150, 1, 1, true, 'approved', ref.referrer_id,
-          'Recompensa por convidar um amigo', now() + interval '90 days')
+          active, approval_status, created_by, title, valid_until, owner_id)
+        values (code, 'percentage', 7, 150, 1, 1, true, 'approved', ref.referrer_id,
+          'Recompensa por convidar um amigo', now() + interval '90 days', ref.referrer_id)
         returning id into cid;
         insert into saved_coupons(user_id, coupon_id) values (ref.referrer_id, cid) on conflict do nothing;
         perform notify_push(ref.referrer_id, 'Ganhou um cupão de convite',
-          'Um amigo que convidou fez a primeira compra. O seu código ' || code || ' dá 10% na próxima compra.');
+          'Um amigo que convidou fez a primeira compra. O seu código ' || code || ' dá 7% na próxima compra.');
       end if;
     exception when others then
       raise warning 'reward_referral: %', sqlerrm;
@@ -153,6 +171,6 @@ $$;
 
 -- 4. First-purchase coupon everyone can use once.
 insert into coupons(code, discount_type, discount_value, max_discount, per_user_limit, welcome_only, active, approval_status, title, created_by)
-select 'BEMVINDO', 'percentage', 10, 100, 1, true, true, 'approved', 'Desconto de primeira compra',
+select 'BEMVINDO', 'percentage', 7, 100, 1, true, true, 'approved', 'Desconto de primeira compra',
   (select id from profile where is_admin order by created_at limit 1)
 where not exists (select 1 from coupons where code = 'BEMVINDO');

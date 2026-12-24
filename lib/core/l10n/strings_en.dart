@@ -1355,8 +1355,8 @@ const englishStrings = <String, String>{
   'Ir para o início': 'Go to home',
   'Convidar amigos': 'Invite friends',
   'Partilhe o seu código': 'Share your code',
-  'Quando um amigo fizer a primeira compra, recebe um cupão de 10%.':
-      'When a friend makes their first purchase, you get a 10% coupon.',
+  'Quando um amigo fizer a primeira compra, recebe um cupão de 7%.':
+      'When a friend makes their first purchase, you get a 7% coupon.',
   'Código copiado.': 'Code copied.',
   'Convite copiado.': 'Invite copied.',
   'Foi convidado?': 'Were you invited?',
@@ -1369,7 +1369,7 @@ const englishStrings = <String, String>{
   'Quantas vezes cada produto foi aberto':
       'How many times each product was opened',
   'Ainda sem visitas registadas.': 'No visits recorded yet.',
-  'Primeira compra? Use o código BEMVINDO e ganhe 10% (até 100 MT).':
-      'First purchase? Use code BEMVINDO for 10% off (up to 100 MT).',
+  'Primeira compra? Use o código BEMVINDO e ganhe 7% (até 100 MT).':
+      'First purchase? Use code BEMVINDO for 7% off (up to 100 MT).',
   'Remover foto': 'Remove photo',
 };

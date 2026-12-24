@@ -11,7 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/design_tokens.dart';
 import '../../core/widgets/app_snackbar.dart';
 
-/// Share an invite code; a friend's first delivered order earns a 10% coupon.
+/// Share an invite code; a friend's first delivered order earns a 7% coupon.
 class ReferralScreen extends ConsumerStatefulWidget {
   const ReferralScreen({super.key});
 
@@ -109,7 +109,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 const TrText(
-                  'Quando um amigo fizer a primeira compra, recebe um cupão de 10%.',
+                  'Quando um amigo fizer a primeira compra, recebe um cupão de 7%.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white),
                 ),
