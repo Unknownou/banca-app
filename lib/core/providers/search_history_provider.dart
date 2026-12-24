@@ -1,8 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'auth_provider.dart';
+
 final searchHistoryProvider =
     StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
-      return SearchHistoryNotifier();
+      final historico = SearchHistoryNotifier();
+      // O que se pesquisou é de quem pesquisou: sair, ou entrar noutra conta,
+      // limpa-o. Um convidado que faz login conserva o que já pesquisara.
+      ref.listen<String?>(currentUserIdProvider, (antes, agora) {
+        if (antes != null && antes != agora) historico.clearHistory();
+      });
+      return historico;
     });
 
 class SearchHistoryNotifier extends StateNotifier<List<String>> {
