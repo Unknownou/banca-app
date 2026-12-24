@@ -181,6 +181,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     hint: TrText('Senha'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
+                      tooltip: tr(
+                        context,
+                        _obscurePassword
+                            ? 'Mostrar palavra-passe'
+                            : 'Esconder palavra-passe',
+                      ),
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined

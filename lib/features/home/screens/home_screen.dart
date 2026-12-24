@@ -29,6 +29,7 @@ import '../../../core/providers/store_provider.dart';
 import '../widgets/home_header.dart';
 import '../widgets/seller_banner.dart';
 import '../widgets/sponsored_banner.dart';
+import '../../../core/widgets/product_grid.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -133,13 +134,7 @@ class HomeScreen extends ConsumerWidget {
                     : SliverPadding(
                         padding: AppSpacing.screen,
                         sliver: SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                childAspectRatio: 0.62,
-                                crossAxisSpacing: AppSpacing.md,
-                                mainAxisSpacing: AppSpacing.md,
-                              ),
+                          gridDelegate: productGridDelegate(context),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               final product = products[index];
@@ -187,14 +182,18 @@ class HomeScreen extends ConsumerWidget {
               // === Lojas ===
               if ((ref.watch(storesProvider).valueOrNull ?? const [])
                   .isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xl),
+                ),
                 SliverToBoxAdapter(
                   child: SectionHeader(
                     title: 'Lojas',
                     onSeeAll: () => context.go('/categories'),
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xs),
+                ),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 180,
@@ -234,14 +233,18 @@ class HomeScreen extends ConsumerWidget {
 
               // === Vistos Recentemente ===
               if (ref.watch(recentlyViewedProvider).isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xl),
+                ),
                 SliverToBoxAdapter(
                   child: SectionHeader(
                     title: 'Vistos Recentemente',
                     onSeeAll: () {},
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xs),
+                ),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 290,
@@ -249,7 +252,8 @@ class HomeScreen extends ConsumerWidget {
                       padding: AppSpacing.screen,
                       scrollDirection: Axis.horizontal,
                       itemCount: ref.watch(recentlyViewedProvider).length,
-                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(width: AppSpacing.md),
                       itemBuilder: (context, index) {
                         final product = ref.watch(
                           recentlyViewedProvider,

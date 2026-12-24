@@ -70,12 +70,12 @@ class SellerBanner extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               TrText(
-                'Abre a tua banca\nonline hoje',
+                'Abra a sua banca\nonline hoje',
                 style: AppText.headline.copyWith(color: Colors.white),
               ),
               const SizedBox(height: AppSpacing.sm),
               TrText(
-                'Vende para todo Moçambique',
+                'Venda para todo Moçambique',
                 style: AppText.body.copyWith(
                   color: Colors.white.withValues(alpha: 0.8),
                 ),
