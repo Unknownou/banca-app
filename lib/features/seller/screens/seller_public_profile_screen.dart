@@ -69,6 +69,15 @@ class SellerPublicProfileScreen extends ConsumerWidget {
           body: CustomScrollView(
             slivers: [
               SliverAppBar(
+                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary,
+                // opened from a shared link there is nothing to go back to
+                leading: Navigator.canPop(context)
+                    ? null
+                    : IconButton(
+                        onPressed: () => context.go('/'),
+                        icon: const Icon(Icons.home_outlined),
+                      ),
                 expandedHeight: 230,
                 pinned: true,
                 flexibleSpace: FlexibleSpaceBar(

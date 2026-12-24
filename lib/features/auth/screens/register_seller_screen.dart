@@ -303,7 +303,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
           ),
           const SizedBox(height: 8),
           TrText(
-            'Informacoes basicas da sua conta',
+            'Informações básicas da sua conta',
             style: GoogleFonts.inter(
               fontSize: 14,
               color: AppColors.textSecondary,

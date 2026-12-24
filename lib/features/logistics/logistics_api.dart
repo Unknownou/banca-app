@@ -47,6 +47,7 @@ final myCourierProvider = FutureProvider.autoDispose<Map<String, dynamic>?>((
 final courierJobsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
 ) async {
+  ref.watch(currentUserIdProvider);
   if (EnvConfig.current.useMockData) return {'open': [], 'mine': []};
   final data = await ApiClient.client.rpc('courier_jobs');
   return data as Map<String, dynamic>;
@@ -98,6 +99,7 @@ String formatWhen(String? iso) {
 /// Earnings, performance and rating of the signed-in courier.
 final courierDashboardProvider =
     FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+      ref.watch(currentUserIdProvider);
       if (EnvConfig.current.useMockData) return const {};
       final data = await ApiClient.client.rpc('courier_dashboard');
       return (data as Map<String, dynamic>?) ?? const {};

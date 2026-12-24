@@ -81,7 +81,7 @@ class TermsScreen extends StatelessWidget {
               '8. Responsabilidades do Comprador',
               '• Verificar a descrição do produto antes da compra.\n'
                   '• Confirmar a recepção do produto em bom estado.\n'
-                  '• Reportar problemas dentro de 48 horas.\n'
+                  '• Reportar problemas até 7 dias após a entrega.\n'
                   '• Não utilizar a plataforma para fins fraudulentos.',
             ),
             _buildSection(
@@ -114,9 +114,8 @@ class TermsScreen extends StatelessWidget {
             _buildSection(
               '12. Contactos',
               'Para questões relacionadas com estes termos, contacte-nos:\n'
-                  '• Email: suporte@banca.co.mz\n'
-                  '• Telefone: +258 84 000 0000\n'
-                  '• Website: www.banca.co.mz',
+                  '• Na aplicação: Perfil, Ajuda e Suporte\n'
+                  '• Website: www.deligotriunfal.com',
             ),
             const CompanyCredits(),
             const SizedBox(height: 32),

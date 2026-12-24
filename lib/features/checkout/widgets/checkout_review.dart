@@ -29,7 +29,11 @@ final quoteProvider = FutureProvider.autoDispose<Quote>((ref) {
   final repo = ref.watch(orderRepositoryProvider) as ServerCheckout;
   final lines = [
     for (final i in ref.watch(cartProvider))
-      (productId: i.product.id, quantity: i.quantity),
+      (
+        productId: i.product.id,
+        quantity: i.quantity,
+        variant: i.selectedVariant,
+      ),
   ];
   ref.watch(addressesProvider);
   return repo.quote(

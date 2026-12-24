@@ -6,7 +6,9 @@ import '../../repositories/wallet_repository.dart';
 
 class SupabaseWalletRepository implements WalletRepository {
   SupabaseClient get _client => ApiClient.client;
-  String get _userId => ApiClient.auth.currentUser!.id;
+  String get _userId =>
+      ApiClient.auth.currentUser?.id ??
+      (throw StateError('Inicie sessão para ver a carteira.'));
 
   @override
   Future<Wallet> getWallet() async {

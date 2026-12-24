@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/utils/share.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/banca_logo.dart';
@@ -77,7 +78,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       await ref.read(authProvider.notifier).restore();
       if (!mounted) return;
       final auth = ref.read(authProvider);
-      if (auth.isAuthenticated) {
+      // a shared product or shop link goes straight to it, even on a first visit
+      if (startLinkPending) {
+        startLinkPending = false;
+        if (!auth.isAuthenticated) {
+          ref.read(authProvider.notifier).enterGuestMode();
+        }
+        context.go(startLink);
+      } else if (auth.isAuthenticated) {
         context.go('/');
       } else if (auth.hasCompletedOnboarding) {
         ref.read(authProvider.notifier).enterGuestMode();

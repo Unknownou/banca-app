@@ -53,7 +53,9 @@ class ReviewsScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       TrText(
-                        '${reviews.length} avaliações',
+                        reviews.length == 1
+                            ? '1 avaliação'
+                            : '${reviews.length} avaliações',
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
@@ -213,7 +215,9 @@ class _ReviewSummaryCard extends StatelessWidget {
               ),
               RatingStars(rating: summary.averageRating),
               TrText(
-                '${summary.totalReviews} avaliações',
+                summary.totalReviews == 1
+                    ? '1 avaliação'
+                    : '${summary.totalReviews} avaliações',
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   color: AppColors.textSecondary,
