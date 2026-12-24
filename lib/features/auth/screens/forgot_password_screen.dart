@@ -184,6 +184,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   label: TrText('Nova Senha'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
+                    tooltip: tr(
+                      context,
+                      _obscurePassword
+                          ? 'Mostrar palavra-passe'
+                          : 'Esconder palavra-passe',
+                    ),
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_off
@@ -202,6 +208,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   label: TrText('Confirmar Senha'),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
+                    tooltip: tr(
+                      context,
+                      _obscureConfirm
+                          ? 'Mostrar palavra-passe'
+                          : 'Esconder palavra-passe',
+                    ),
                     icon: Icon(
                       _obscureConfirm ? Icons.visibility_off : Icons.visibility,
                     ),

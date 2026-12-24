@@ -1,6 +1,8 @@
+import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'product_grid.dart';
 
 class ShimmerLoading extends StatefulWidget {
   final double width;
@@ -111,12 +113,7 @@ class ProductGridShimmer extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.62,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
+      gridDelegate: productGridDelegate(context),
       itemCount: count,
       itemBuilder: (_, __) => const ProductCardShimmer(),
     );
@@ -151,6 +148,32 @@ class ListItemShimmer extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Esqueleto de uma lista que está a carregar: dá a forma do que vai chegar
+/// em vez de uma roda no meio do ecrã vazio. Os leitores de ecrã ouvem
+/// "A carregar…" uma vez, não cada barra cinzenta.
+class ListShimmer extends StatelessWidget {
+  const ListShimmer({super.key, this.count = 6});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: tr(context, 'A carregar…'),
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          itemCount: count,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (_, __) => const ListItemShimmer(),
+        ),
       ),
     );
   }

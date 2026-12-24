@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../data/coupons_api.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 /// Centro de Cupões: discover, save and copy codes.
 class CouponsScreen extends ConsumerWidget {
@@ -69,7 +70,7 @@ class CouponsScreen extends ConsumerWidget {
           ),
           Expanded(
             child: coupons.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const ListShimmer(),
               error: (e, _) =>
                   const Center(child: TrText('Não foi possível carregar.')),
               data: (list) => list.isEmpty

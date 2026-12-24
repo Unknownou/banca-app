@@ -296,6 +296,12 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
                 hint: TrText('Criar senha (mín. 6 caracteres)'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
+                  tooltip: tr(
+                    context,
+                    _obscurePassword
+                        ? 'Mostrar palavra-passe'
+                        : 'Esconder palavra-passe',
+                  ),
                   icon: Icon(
                     _obscurePassword
                         ? Icons.visibility_off_outlined
@@ -314,6 +320,12 @@ class _OtpVerificationSheetState extends ConsumerState<OtpVerificationSheet> {
                 hint: TrText('Confirmar senha'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
+                  tooltip: tr(
+                    context,
+                    _obscureConfirm
+                        ? 'Mostrar palavra-passe'
+                        : 'Esconder palavra-passe',
+                  ),
                   icon: Icon(
                     _obscureConfirm
                         ? Icons.visibility_off_outlined
