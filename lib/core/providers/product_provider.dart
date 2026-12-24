@@ -1,12 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/di/repositories_module.dart';
+import '../cache/product_cache.dart';
 import '../models/product.dart';
 import 'auth_provider.dart';
 
-final productsProvider = FutureProvider<List<Product>>((ref) {
+final productCacheProvider = Provider<ProductCache>((ref) => ProductCache());
+
+/// A montra. Se a rede falhar, mostra a última lista guardada em vez de um
+/// ecrã de erro; só falha de verdade quando não há nada guardado.
+final productsProvider = FutureProvider<List<Product>>((ref) async {
   final repo = ref.watch(productRepositoryProvider);
-  return repo.getAll();
+  final cache = ref.watch(productCacheProvider);
+  try {
+    final products = await repo.getAll();
+    await cache.save(products);
+    return products;
+  } catch (_) {
+    final saved = await cache.load();
+    if (saved.isNotEmpty) return saved;
+    rethrow;
+  }
 });
 
 final productDetailProvider = FutureProvider.family<Product?, String>((
