@@ -1,32 +1,38 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../cache/account_scoped_list.dart';
 import 'auth_provider.dart';
 
+/// O que a conta pesquisou, guardado no telemóvel e separado por conta.
 final searchHistoryProvider =
     StateNotifierProvider<SearchHistoryNotifier, List<String>>((ref) {
-      final historico = SearchHistoryNotifier();
-      // O que se pesquisou é de quem pesquisou: sair, ou entrar noutra conta,
-      // limpa-o. Um convidado que faz login conserva o que já pesquisara.
-      ref.listen<String?>(currentUserIdProvider, (antes, agora) {
-        if (antes != null && antes != agora) historico.clearHistory();
-      });
+      final historico = SearchHistoryNotifier(
+        userId: ref.read(currentUserIdProvider),
+      );
+      ref.listen<String?>(currentUserIdProvider, historico.mudouConta);
       return historico;
     });
 
-class SearchHistoryNotifier extends StateNotifier<List<String>> {
-  SearchHistoryNotifier() : super(const []);
+class SearchHistoryNotifier extends AccountScopedList<String> {
+  SearchHistoryNotifier({super.userId, super.prefs})
+    : super(name: 'pesquisas', limit: 20);
+
+  @override
+  String encode(String item) => item;
+
+  @override
+  String? decode(String raw) => raw;
+
+  @override
+  Object identity(String item) => item;
 
   void addSearch(String query) {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
-    state = [trimmed, ...state.where((s) => s != trimmed)].take(20).toList();
+    colocarNoInicio(trimmed);
   }
 
-  void removeSearch(String query) {
-    state = state.where((s) => s != query).toList();
-  }
+  void removeSearch(String query) => tirar((s) => s == query);
 
-  void clearHistory() {
-    state = [];
-  }
+  void clearHistory() => esvaziar();
 }

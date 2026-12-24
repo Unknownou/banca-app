@@ -1,4 +1,3 @@
-
 import 'package:banca_app/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:banca_app/core/widgets/error_state.dart';
@@ -9,6 +8,7 @@ import '../../../core/providers/address_provider.dart';
 import '../../../core/models/address.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/location/location_button.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 class AddressesScreen extends ConsumerWidget {
   const AddressesScreen({super.key});
@@ -25,8 +25,11 @@ class AddressesScreen extends ConsumerWidget {
         child: const Icon(Icons.add, color: Colors.white),
       ),
       body: addressesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(addressesProvider)),
+        loading: () => const ListShimmer(),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(addressesProvider),
+        ),
         data: (addresses) {
           if (addresses.isEmpty) {
             return Center(

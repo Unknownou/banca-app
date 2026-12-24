@@ -119,6 +119,9 @@ class ReviewsScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (i) {
                   return IconButton(
+                    // Neutro na língua: "3/5". Sem isto o leitor de ecrã diz
+                    // "botão" cinco vezes, sem dizer qual nota é qual.
+                    tooltip: '${i + 1}/5',
                     icon: Icon(
                       i < rating ? Icons.star : Icons.star_border,
                       color: AppColors.rating,

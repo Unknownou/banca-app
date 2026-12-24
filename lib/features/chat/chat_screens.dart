@@ -255,6 +255,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: tr(context, 'Enviar'),
                     onPressed: _sending ? null : _send,
                     icon: const Icon(Icons.send),
                   ),

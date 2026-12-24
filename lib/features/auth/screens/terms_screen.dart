@@ -81,7 +81,7 @@ class TermsScreen extends StatelessWidget {
               '8. Responsabilidades do Comprador',
               '• Verificar a descrição do produto antes da compra.\n'
                   '• Confirmar a recepção do produto em bom estado.\n'
-                  '• Reportar problemas dentro de 48 horas.\n'
+                  '• Reportar problemas até 7 dias após a entrega.\n'
                   '• Não utilizar a plataforma para fins fraudulentos.',
             ),
             _buildSection(

@@ -6,7 +6,7 @@ const englishStrings = <String, String>{
       'Open your online stall and reach customers across the country.',
   'Abra a sua banca online.': 'Open your online stall.',
   'Abra a sua banca\nonline hoje': 'Open your online\nstall today',
-  'Vende para todo Moçambique': 'Sell all over Mozambique',
+  'Venda para todo Moçambique': 'Sell all over Mozambique',
   'Começar agora': 'Get started',
   'NOVO': 'NEW',
   'O que procura hoje?': 'What are you looking for today?',
@@ -175,7 +175,6 @@ const englishStrings = <String, String>{
   'Número do Bilhete de Identidade': 'ID card number',
   'Número de telefone (84/85/82/83/86/87)': 'Phone number (84/85/82/83/86/87)',
   'O seu carrinho está vazio': 'Your cart is empty',
-  'O teu carrinho está vazio': 'Your cart is empty',
   'Objectivo da campanha': 'Campaign goal',
   'Ofertas em Destaque': 'Featured Deals',
   'Os Meus Produtos': 'My Products',
@@ -248,7 +247,7 @@ const englishStrings = <String, String>{
   'Taxa Paysuite (3%)': 'Paysuite fee (3%)',
   'Telefone': 'Phone',
   'Telefone da Loja': 'Store Phone',
-  'Tens um cupão?': 'Have a coupon?',
+  'Tem um cupão?': 'Have a coupon?',
   'Tentar novamente': 'Try again',
   'Tente palavras-chave diferentes\nou ajuste os filtros':
       'Try different keywords\nor adjust the filters',
@@ -660,8 +659,8 @@ const englishStrings = <String, String>{
       '• Check the product description before buying.',
   '• Confirmar a recepção do produto em bom estado.':
       '• Confirm you received the product in good condition.',
-  '• Reportar problemas dentro de 48 horas.':
-      '• Report problems within 48 hours.',
+  '• Reportar problemas até 7 dias após a entrega.':
+      '• Report problems within 7 days of delivery.',
   '• Não utilizar a plataforma para fins fraudulentos.':
       '• Do not use the platform for fraud.',
   '9. Cancelamento e Reembolsos': '9. Cancellation and Refunds',
@@ -722,6 +721,11 @@ const englishStrings = <String, String>{
       'You will be notified about the delivery.',
   'Saldo: {}': 'Balance: {}',
   'A carregar saldo...': 'Loading balance...',
+  'A carregar…': 'Loading…',
+  'Mostrar palavra-passe': 'Show password',
+  'Esconder palavra-passe': 'Hide password',
+  'Remover da lista': 'Remove from list',
+  'Editar perfil': 'Edit profile',
   'Não foi possível ler o saldo': 'Could not read the balance',
   'Cupão {}': 'Coupon {}',
   'Inicie sessão para guardar cupões.': 'Sign in to save coupons.',

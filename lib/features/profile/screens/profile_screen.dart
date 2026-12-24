@@ -235,6 +235,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
+                  tooltip: tr(context, 'Editar perfil'),
                   onPressed: () => context.push('/edit-profile'),
                   icon: const Icon(Icons.edit, color: Colors.white),
                 ),
