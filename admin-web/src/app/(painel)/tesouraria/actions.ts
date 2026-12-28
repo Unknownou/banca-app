@@ -5,12 +5,13 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { supabaseSession } from '@/lib/supabase-session';
 import { supabaseAnonKey, supabaseUrl } from '@/lib/env';
+import type { ActionResult } from '@/lib/types';
 
-async function treasuryAction(payload: Record<string, unknown>) {
+async function treasuryAction(payload: Record<string, unknown>): Promise<ActionResult> {
   await requireAdmin();
   const supabase = await supabaseSession();
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) throw new Error('Sessão expirada. Entre novamente.');
+  if (!session?.access_token) return { error: 'Sessão expirada. Entre novamente.' };
   const response = await fetch(`${supabaseUrl()}/functions/v1/commission-treasury`, {
     method: 'POST',
     headers: {
@@ -22,17 +23,17 @@ async function treasuryAction(payload: Record<string, unknown>) {
     cache: 'no-store',
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error ?? 'Não foi possível concluir a operação.');
+  if (!response.ok) return { error: String(result.error ?? 'Não foi possível concluir a operação.') };
   revalidatePath('/tesouraria');
-  return result;
+  return {};
 }
 
 export async function requestCommissionWithdrawal(formData: FormData) {
   const amount = Number(formData.get('amount'));
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
-    throw new Error('Introduza um valor válido em MT.');
+    return { error: 'Introduza um valor válido em MT.' };
   }
-  await treasuryAction({
+  return treasuryAction({
     action: 'request',
     amount_cents: Math.round(amount * 100),
     idempotency_key: randomUUID(),
@@ -40,29 +41,29 @@ export async function requestCommissionWithdrawal(formData: FormData) {
 }
 
 export async function issueCommissionOtp(withdrawalId: string) {
-  await treasuryAction({ action: 'issue_otp', withdrawal_id: withdrawalId });
+  return treasuryAction({ action: 'issue_otp', withdrawal_id: withdrawalId });
 }
 
 export async function approveCommissionWithdrawal(withdrawalId: string, otp: string) {
-  await treasuryAction({ action: 'approve', withdrawal_id: withdrawalId, otp });
+  return treasuryAction({ action: 'approve', withdrawal_id: withdrawalId, otp });
 }
 
 export async function requestRecipientChange(newPhone: string) {
-  await treasuryAction({ action: 'request_recipient_change', new_phone: newPhone });
+  return treasuryAction({ action: 'request_recipient_change', new_phone: newPhone });
 }
 
 export async function issueRecipientChangeOtp(requestId: string) {
-  await treasuryAction({ action: 'issue_recipient_otp', request_id: requestId });
+  return treasuryAction({ action: 'issue_recipient_otp', request_id: requestId });
 }
 
 export async function approveRecipientChange(requestId: string, otp: string) {
-  await treasuryAction({ action: 'approve_recipient_change', request_id: requestId, otp });
+  return treasuryAction({ action: 'approve_recipient_change', request_id: requestId, otp });
 }
 
 export async function processCommissionPayout(withdrawalId: string) {
-  await treasuryAction({ action: 'process_payout', withdrawal_id: withdrawalId });
+  return treasuryAction({ action: 'process_payout', withdrawal_id: withdrawalId });
 }
 
 export async function reconcileCommissionPayout(withdrawalId: string) {
-  await treasuryAction({ action: 'reconcile_payout', withdrawal_id: withdrawalId });
+  return treasuryAction({ action: 'reconcile_payout', withdrawal_id: withdrawalId });
 }
