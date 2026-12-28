@@ -997,6 +997,7 @@ const englishStrings = <String, String>{
   'Desempenho da sua loja': 'Your store performance',
   'Vendas brutas': 'Gross sales',
   'Receita estimada': 'Estimated revenue',
+  'Receita líquida': 'Net revenue',
   'Encomendas': 'Orders',
   'Ticket médio': 'Average order',
   'Unidades vendidas': 'Units sold',

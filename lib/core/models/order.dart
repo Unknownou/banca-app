@@ -9,6 +9,10 @@ class Order {
   final double totalAmount;
   final double deliveryFee;
   final double discountAmount;
+
+  /// What the server stored for the seller: platform commission and net.
+  final double commission;
+  final double sellerNet;
   final OrderStatus status;
   final String deliveryAddress;
   final String paymentMethod;
@@ -26,6 +30,8 @@ class Order {
     required this.totalAmount,
     this.deliveryFee = 250,
     this.discountAmount = 0,
+    this.commission = 0,
+    this.sellerNet = 0,
     required this.status,
     required this.deliveryAddress,
     required this.paymentMethod,
@@ -47,6 +53,8 @@ class Order {
       totalAmount: (json['total_amount'] as num).toDouble(),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 250,
       discountAmount: (json['discount_amount'] as num?)?.toDouble() ?? 0,
+      commission: (json['commission'] as num?)?.toDouble() ?? 0,
+      sellerNet: (json['seller_net'] as num?)?.toDouble() ?? 0,
       status: OrderStatus.values.firstWhere((s) => s.name == json['status']),
       deliveryAddress: json['delivery_address'] as String,
       paymentMethod: json['payment_method'] as String,
@@ -75,6 +83,8 @@ class Order {
       'total_amount': totalAmount,
       'delivery_fee': deliveryFee,
       'discount_amount': discountAmount,
+      'commission': commission,
+      'seller_net': sellerNet,
       'status': status.name,
       'delivery_address': deliveryAddress,
       'payment_method': paymentMethod,
@@ -84,6 +94,10 @@ class Order {
       'estimated_delivery_days_max': estimatedDeliveryDaysMax,
     };
   }
+
+  /// Paid and not cancelled: the only orders that count as a sale.
+  bool get isSale =>
+      status != OrderStatus.pending && status != OrderStatus.cancelled;
 
   Meticais get totalMT => Meticais(totalAmount);
   Meticais get deliveryFeeMT => Meticais(deliveryFee);
@@ -105,6 +119,8 @@ class Order {
     double? totalAmount,
     double? deliveryFee,
     double? discountAmount,
+    double? commission,
+    double? sellerNet,
     OrderStatus? status,
     String? deliveryAddress,
     String? paymentMethod,
@@ -122,6 +138,8 @@ class Order {
       totalAmount: totalAmount ?? this.totalAmount,
       deliveryFee: deliveryFee ?? this.deliveryFee,
       discountAmount: discountAmount ?? this.discountAmount,
+      commission: commission ?? this.commission,
+      sellerNet: sellerNet ?? this.sellerNet,
       status: status ?? this.status,
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
       paymentMethod: paymentMethod ?? this.paymentMethod,

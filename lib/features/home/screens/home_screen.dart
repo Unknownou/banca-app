@@ -7,13 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/auth_provider.dart';
-import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/recently_viewed_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/design_tokens.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/login_required_dialog.dart';
 import '../../../core/widgets/category_strip.dart';
 import '../../../core/widgets/search_field_button.dart';
@@ -30,6 +28,7 @@ import '../widgets/home_header.dart';
 import '../widgets/seller_banner.dart';
 import '../widgets/sponsored_banner.dart';
 import '../../../core/widgets/product_grid.dart';
+import '../../../core/widgets/quick_add.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -156,11 +155,10 @@ class HomeScreen extends ConsumerWidget {
                                           );
                                           return;
                                         }
-                                        ref
-                                            .read(cartProvider.notifier)
-                                            .addItem(product);
-                                        AppSnackbar.success(
+                                        quickAddToCart(
                                           context,
+                                          ref,
+                                          product,
                                           '${product.name} adicionado ao carrinho',
                                         );
                                       }
@@ -276,11 +274,10 @@ class HomeScreen extends ConsumerWidget {
                                       );
                                       return;
                                     }
-                                    ref
-                                        .read(cartProvider.notifier)
-                                        .addItem(product);
-                                    AppSnackbar.success(
+                                    quickAddToCart(
                                       context,
+                                      ref,
+                                      product,
                                       '${product.name} adicionado',
                                     );
                                   }

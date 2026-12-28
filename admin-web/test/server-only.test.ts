@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -53,7 +53,7 @@ describe("marcador server-only", () => {
     const leitores = [...ficheirosDe('data'), ...ficheirosDe('lib')].filter((p) =>
       readFileSync(p, 'utf8').includes('SUPABASE_SERVICE_ROLE_KEY'),
     );
-    expect(leitores.map((p) => p.split('/').pop())).toEqual(['env.ts']);
+    expect(leitores.map((p) => basename(p))).toEqual(['env.ts']);
   });
 
   it('a chave de serviço nunca ganha o prefixo que a tornaria pública', () => {

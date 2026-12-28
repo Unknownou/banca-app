@@ -104,7 +104,8 @@ class SellerDashboardScreen extends ConsumerWidget {
                     ),
                     error: (_, __) => const SizedBox.shrink(),
                     data: (orders) {
-                      final totalRevenue = orders.fold<double>(
+                      final sales = orders.where((o) => o.isSale).toList();
+                      final totalRevenue = sales.fold<double>(
                         0,
                         (sum, o) => sum + o.totalAmount,
                       );
@@ -121,7 +122,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                             child: _StatCard(
                               label: 'Total Vendas',
                               value: formatMt(totalRevenue),
-                              subtitle: '${orders.length} pedidos',
+                              subtitle: '${sales.length} pedidos',
                             ),
                           ),
                           const SizedBox(width: 12),

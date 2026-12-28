@@ -6,10 +6,8 @@ import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/design_tokens.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/category_strip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
@@ -19,6 +17,7 @@ import 'package:banca_app/core/data/categories.dart';
 
 import '../widgets/sponsored_banner.dart';
 import '../../../core/widgets/product_grid.dart';
+import '../../../core/widgets/quick_add.dart';
 
 class CategoryScreen extends ConsumerStatefulWidget {
   /// A categoria com que o ecrã abre, vinda de `/categories?categoria=<id>`.
@@ -150,11 +149,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                       context.push('/product/${product.id}'),
                                   onAddToCart: product.stock > 0
                                       ? () {
-                                          ref
-                                              .read(cartProvider.notifier)
-                                              .addItem(product);
-                                          AppSnackbar.success(
+                                          quickAddToCart(
                                             context,
+                                            ref,
+                                            product,
                                             '${product.name} adicionado',
                                           );
                                         }

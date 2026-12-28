@@ -138,7 +138,7 @@ export async function reviewCoupon(form: FormData) {
 
 export async function createAdminCoupon(form: FormData) {
   const admin = await requireAdmin();
-  const code = String(form.get('code') ?? '').trim().toUpperCase().replace(/\\s+/g,'');
+  const code = String(form.get('code') ?? '').trim().toUpperCase().replace(/\s+/g,'');
   const type = String(form.get('discount_type') ?? '');
   const amount = Number(form.get('discount_value'));
   const minimum = Number(form.get('min_purchase') || 0);
@@ -150,7 +150,7 @@ export async function createAdminCoupon(form: FormData) {
   const expiry = validUntil ? new Date(validUntil) : null;
   if (expiry && Number.isNaN(expiry.getTime())) throw new Error('Data de validade inválida.');
   const { error } = await supabaseAdmin().from('coupons').insert({
-    seller_id:admin.id, created_by:admin.id, code, discount_type:type, discount_value:type==='free_delivery'?0:amount,
+    seller_id:null, created_by:admin.id, code, discount_type:type, discount_value:type==='free_delivery'?0:amount,
     min_purchase:minimum, max_uses:maxUses>0?Math.trunc(maxUses):null,
     valid_until:expiry?.toISOString() ?? null,
     approval_status:'approved', active:true,

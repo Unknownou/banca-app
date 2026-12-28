@@ -94,7 +94,9 @@ export default function SupportPage() {
     if (!reply.trim() || !selected) return;
     setSending(true);
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("ticket_messages").insert({ ticket_id: selected.id, sender_id: session?.user.id, message: reply, is_admin: true });
+    const { error } = await supabase.from("ticket_messages").insert({ ticket_id: selected.id, sender_id: session?.user.id, message: reply, is_admin: true });
+    // Keep the typed reply when it could not be sent.
+    if (error) { setSending(false); alert(`Não foi possível enviar: ${error.message}`); return; }
     await supabase.from("support_tickets").update({ status: "waiting_user" }).eq("id", selected.id);
     setReply("");
     const { data } = await supabase.from("ticket_messages").select("*").eq("ticket_id", selected.id).order("created_at", { ascending: true });
