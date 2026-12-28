@@ -40,6 +40,10 @@ class ResumeReload {
   }
 }
 
+/// The pop-up prints a row's text, so it must only ever show the reader's own.
+bool isOwnNotification(Map<String, dynamic> row, String? userId) =>
+    userId != null && row['user_id'] == userId;
+
 /// Keeps every screen current without pull-to-refresh: listens for database
 /// changes the signed-in user may see and reloads the affected data.
 class LiveUpdates extends ConsumerStatefulWidget {
@@ -120,11 +124,23 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
     final channel = ApiClient.client.channel(
       'live-${DateTime.now().millisecondsSinceEpoch}',
     );
+    final userId = ApiClient.auth.currentUser?.id;
     for (final table in _tables) {
+      // Some accounts may read more rows than their own (staff, for one), so
+      // the inbox is filtered here as well as by the database.
+      final inbox = table == 'notifications';
+      if (inbox && userId == null) continue;
       channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
         table: table,
+        filter: inbox
+            ? PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'user_id',
+                value: userId!,
+              )
+            : null,
         callback: (change) {
           if (table == 'notifications' &&
               change.eventType == PostgresChangeEvent.insert) {
@@ -140,6 +156,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
   }
 
   void _announce(Map<String, dynamic> row) {
+    if (!isOwnNotification(row, ApiClient.auth.currentUser?.id)) return;
     // in the background the push notification already rings
     final state = WidgetsBinding.instance.lifecycleState;
     if (state == null || state == AppLifecycleState.resumed) playAlertSound();
