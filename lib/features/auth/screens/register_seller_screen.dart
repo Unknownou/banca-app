@@ -398,7 +398,7 @@ class _RegisterSellerScreenState extends ConsumerState<RegisterSellerScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TrText(
-                    'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.',
+                    'Comissão da BANCA: 12% sobre cada venda. A PaySuite cobra 3% nos depósitos.',
                     style: TextStyle(
                       fontSize: AppFontSize.body,
                       color: AppColors.primary.withValues(alpha: 0.85),

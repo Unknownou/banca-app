@@ -1304,7 +1304,7 @@ const englishStrings = <String, String>{
       'The customer changed the delivery address.',
   'Veja o novo endereço na entrega.': 'See the new address on the delivery.',
   'EMERGÊNCIA de estafeta': 'Courier EMERGENCY',
-  '• A BANCA fica com 10% do valor dos produtos de cada venda e 2% da taxa de entrega.': '• BANCA keeps 10% of the product value of each sale and 2% of the delivery fee.',
+  '• A BANCA fica com 12% do valor dos produtos de cada venda e 2% da taxa de entrega.': '• BANCA keeps 12% of the product value of each sale and 2% of the delivery fee.',
   '• A PaySuite cobra 3% em cada depósito na carteira.':
       '• PaySuite charges 3% on every wallet deposit.',
   '• O estafeta recebe a taxa de entrega menos os 2%.':
@@ -1325,8 +1325,6 @@ const englishStrings = <String, String>{
   'Código para dar ao cliente': 'Code to give the customer',
   'Dê-o ao cliente só com a encomenda entregue. O pagamento é libertado quando ele o escrever.': 'Give it only after handing over the order. Payment is released when the customer types it.',
   'Cliente avisado. Peça-lhe o código.': 'Customer notified. Ask for the code.',
-  'A BANCA cobra 10% de comissão sobre cada venda':
-      'BANCA takes a 10% commission on each sale',
   'Comissão (10%)': 'Commission (10%)',
   'Comissao da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depositos.':
       'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
@@ -1347,8 +1345,8 @@ const englishStrings = <String, String>{
   'Algo correu mal. Tente novamente.': 'Something went wrong. Try again.',
   'Ligue os dados móveis ou o Wi-Fi. Este aviso fecha sozinho quando a rede voltar.': 'Turn on mobile data or Wi-Fi. This closes by itself when the network returns.',
   'Continuar sem rede': 'Continue offline',
-  'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.':
-      'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
+  'Comissão da BANCA: 12% sobre cada venda. A PaySuite cobra 3% nos depósitos.':
+      'BANCA commission: 12% of each sale. PaySuite charges 3% on deposits.',
   'Página não encontrada': 'Page not found',
   'Este endereço não existe na BANCA.': 'This address does not exist in BANCA.',
   'Ir para o início': 'Go to home',
