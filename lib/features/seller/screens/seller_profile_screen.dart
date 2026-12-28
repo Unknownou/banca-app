@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/store_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/company_credits.dart';
 
@@ -19,6 +20,7 @@ class SellerProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
     final user = authState.user;
+    final verified = ref.watch(mySellerVerifiedProvider).valueOrNull ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -61,24 +63,26 @@ class SellerProfileScreen extends ConsumerWidget {
                           letterSpacing: -0.2,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.verified,
-                            color: Colors.white70,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          TrText(
-                            'Vendedor Verificado',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white.withValues(alpha: 0.8),
+                      if (verified) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.verified,
+                              color: Colors.white70,
+                              size: 14,
                             ),
-                          ),
-                        ],
-                      ),
+                            const SizedBox(width: 4),
+                            TrText(
+                              'Vendedor Verificado',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.white.withValues(alpha: 0.8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
