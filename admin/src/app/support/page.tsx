@@ -97,7 +97,8 @@ export default function SupportPage() {
     const { error } = await supabase.from("ticket_messages").insert({ ticket_id: selected.id, sender_id: session?.user.id, message: reply, is_admin: true });
     // Keep the typed reply when it could not be sent.
     if (error) { setSending(false); alert(`Não foi possível enviar: ${error.message}`); return; }
-    await supabase.from("support_tickets").update({ status: "waiting_user" }).eq("id", selected.id);
+    const { data: changed, error: statusError } = await supabase.from("support_tickets").update({ status: "waiting_user" }).eq("id", selected.id).select("id");
+    if (statusError || !changed?.length) alert(`Resposta enviada, mas o estado do ticket não mudou: ${statusError?.message || "sem permissão"}`);
     setReply("");
     const { data } = await supabase.from("ticket_messages").select("*").eq("ticket_id", selected.id).order("created_at", { ascending: true });
     setMessages(data || []);
@@ -107,7 +108,9 @@ export default function SupportPage() {
 
   async function updateStatus(id: string, status: string) {
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("support_tickets").update({ status, ...(status === "resolved" ? { resolved_at: new Date().toISOString() } : {}) }).eq("id", id);
+    const { data: changed, error } = await supabase.from("support_tickets").update({ status, ...(status === "resolved" ? { resolved_at: new Date().toISOString() } : {}) }).eq("id", id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível actualizar o ticket: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `ticket_${status}`, target_type: "support_ticket", target_id: id, details: { status } });
     if (selected?.id === id) setSelected({ ...selected, status });
     fetchTickets();

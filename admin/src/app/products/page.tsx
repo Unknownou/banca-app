@@ -48,14 +48,17 @@ export default function ProductsPage() {
   async function handleApproval(id: string, status: string) {
     setActionLoading(id);
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("product").update({ approval_status: status, approved_by: session?.user.id }).eq("id", id);
-    await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `product_${status}`, target_type: "product", target_id: id, details: { status } });
+    const { data: changed, error } = await supabase.from("product").update({ approval_status: status, approved_by: session?.user.id }).eq("id", id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) alert(`Não foi possível actualizar o produto: ${error?.message || "sem permissão"}`);
+    else await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `product_${status}`, target_type: "product", target_id: id, details: { status } });
     setActionLoading(null);
     fetchProducts();
   }
 
   async function toggleFeatured(id: string, current: boolean) {
-    await supabase.from("product").update({ featured: !current }).eq("id", id);
+    const { data: changed, error } = await supabase.from("product").update({ featured: !current }).eq("id", id).select("id");
+    if (error || !changed?.length) alert(`Não foi possível alterar o destaque: ${error?.message || "sem permissão"}`);
     fetchProducts();
   }
 

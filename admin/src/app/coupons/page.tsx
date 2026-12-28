@@ -47,8 +47,9 @@ export default function CouponsPage() {
   }
 
   async function update(c: Coupon, values: Partial<Coupon>, action: string) {
-    const { error } = await supabase.from("coupons").update(values).eq("id", c.id);
-    if (error) return setError(error.message);
+    const { data: changed, error } = await supabase.from("coupons").update(values).eq("id", c.id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) return setError(error?.message || "Sem permissão para alterar este cupão.");
     await audit(action, c.id);
     load();
   }

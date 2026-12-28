@@ -139,8 +139,9 @@ export default function AdsPage() {
       updates.reviewed_by = session?.user.id;
       updates.reviewed_at = new Date().toISOString();
 
-      const { error } = await supabase.from("ad_requests").update(updates).eq("id", req.id);
-      if (error) { alert(`Falhou: ${error.message}`); return; }
+      const { data: changed, error } = await supabase.from("ad_requests").update(updates).eq("id", req.id).select("id");
+      // RLS can block an update without an error, so check that a row changed.
+      if (error || !changed?.length) { alert(`Falhou: ${error?.message || "sem permissão"}`); return; }
       await audit(`ad_request_${status}`, req.id, updates);
       await loadAll();
     } finally {
@@ -172,13 +173,13 @@ export default function AdsPage() {
         reviewed_by: session?.user.id,
         reviewed_at: new Date().toISOString(),
       };
-      const { error } = await supabase.from("ad_requests").update(updates).eq("id", req.id);
-      if (error) { alert(`Falhou: ${error.message}`); return; }
+      const { data: changed, error } = await supabase.from("ad_requests").update(updates).eq("id", req.id).select("id");
+      if (error || !changed?.length) { alert(`Falhou: ${error?.message || "sem permissão"}`); return; }
       await audit("ad_request_quoted", req.id, updates);
 
       // Tell the seller through the support thread the request came from.
       if (req.ticket_id) {
-        await supabase.from("ticket_messages").insert({
+        const { error: sendError } = await supabase.from("ticket_messages").insert({
           ticket_id: req.ticket_id,
           sender_id: session?.user.id,
           is_admin: true,
@@ -188,6 +189,7 @@ export default function AdsPage() {
             (note ? ` ${note}` : "") +
             " O anúncio é publicado após confirmarmos o pagamento.",
         });
+        if (sendError) alert(`A proposta foi guardada, mas a mensagem ao vendedor não foi enviada: ${sendError.message}`);
       }
       await loadAll();
     } finally {
@@ -210,11 +212,12 @@ export default function AdsPage() {
         payment_confirmed_at: new Date().toISOString(),
         payment_reference: reference,
       };
-      const { error } = await supabase.from("ad_campaigns").update(updates).eq("id", c.id);
-      if (error) { alert(`Falhou: ${error.message}`); return; }
+      const { data: changed, error } = await supabase.from("ad_campaigns").update(updates).eq("id", c.id).select("id");
+      if (error || !changed?.length) { alert(`Falhou: ${error?.message || "sem permissão"}`); return; }
       await audit("ad_payment_confirmed", c.id, { ...updates, price: c.price });
       if (c.request_id) {
-        await supabase.from("ad_requests").update({ status: "paid" }).eq("id", c.request_id);
+        const { data: linked, error: linkError } = await supabase.from("ad_requests").update({ status: "paid" }).eq("id", c.request_id).select("id");
+        if (linkError || !linked?.length) alert(`Pagamento confirmado, mas o pedido não foi actualizado: ${linkError?.message || "sem permissão"}`);
       }
       await loadAll();
     } finally {
@@ -240,11 +243,12 @@ export default function AdsPage() {
 
     setBusyId(c.id);
     try {
-      const { error } = await supabase.from("ad_campaigns").update(updates).eq("id", c.id);
-      if (error) { alert(`Falhou: ${error.message}`); return; }
+      const { data: changed, error } = await supabase.from("ad_campaigns").update(updates).eq("id", c.id).select("id");
+      if (error || !changed?.length) { alert(`Falhou: ${error?.message || "sem permissão"}`); return; }
       await audit(`ad_campaign_${status}`, c.id, updates);
       if (status === "active" && c.request_id) {
-        await supabase.from("ad_requests").update({ status: "published" }).eq("id", c.request_id);
+        const { data: linked, error: linkError } = await supabase.from("ad_requests").update({ status: "published" }).eq("id", c.request_id).select("id");
+        if (linkError || !linked?.length) alert(`Campanha publicada, mas o pedido não foi actualizado: ${linkError?.message || "sem permissão"}`);
       }
       await loadAll();
     } finally {

@@ -66,7 +66,7 @@ export default function FinancesPage() {
     const [txRes, payRes, ordRes, evRes] = await Promise.all([
       supabase.from("wallet_transactions").select("*").order("created_at", { ascending: false }).limit(200),
       supabase.from("payout").select("*").order("created_at", { ascending: false }).limit(200),
-      supabase.from("purchase").select("total, commission, status"),
+      supabase.from("purchase").select("total, commission, status").in("status", ["paid", "shipped", "delivered"]),
       supabase.from("paysuite_webhook_events").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setTransactions(txRes.data || []);
