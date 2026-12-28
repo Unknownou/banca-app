@@ -20,6 +20,26 @@ import '../providers/review_provider.dart';
 import '../providers/store_provider.dart';
 import '../providers/wallet_provider.dart';
 
+/// Limits how often coming back to the app reloads everything.
+class ResumeReload {
+  static const interval = Duration(seconds: 30);
+
+  /// Reloaded on every resume: the user may be back from the payment page a
+  /// few seconds after the last full reload and must see the deposit.
+  static const always = ['wallets', 'wallet_transactions'];
+
+  DateTime? _last;
+
+  /// The tables to reload, out of [all], for a resume happening at [now].
+  List<String> tables(List<String> all, DateTime now) {
+    final last = _last;
+    // abs(): a clock set backwards must not block reloads until it catches up
+    if (last != null && now.difference(last).abs() < interval) return always;
+    _last = now;
+    return all;
+  }
+}
+
 /// Keeps every screen current without pull-to-refresh: listens for database
 /// changes the signed-in user may see and reloads the affected data.
 class LiveUpdates extends ConsumerStatefulWidget {
@@ -37,6 +57,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
   RealtimeChannel? _channel;
   final _pending = <String>{};
   Timer? _debounce;
+  final _resume = ResumeReload();
 
   static const _tables = [
     'profile',
@@ -79,7 +100,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_enabled && state == AppLifecycleState.resumed) {
-      _pending.addAll(_tables);
+      _pending.addAll(_resume.tables(_tables, DateTime.now()));
       _schedule();
     }
   }
@@ -150,6 +171,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates>
       // the router moves the user when an application is decided
       ref.read(authProvider.notifier).restore();
       ref.invalidate(storesProvider);
+      ref.invalidate(mySellerVerifiedProvider);
     }
     if (has(['notifications'])) {
       ref.invalidate(notificationsProvider);

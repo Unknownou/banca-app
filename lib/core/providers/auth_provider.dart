@@ -1,14 +1,32 @@
 import '../errors/friendly_error.dart';
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
 
 import '../../data/di/repositories_module.dart';
+import '../config/env_config.dart';
 import '../models/seller_application.dart';
 import '../models/user.dart';
+import '../network/api_client.dart';
 
 enum AppMode { buyer, seller }
 
 enum AuthStep { idle, otpSent, authenticated }
+
+/// Fires when Supabase drops the session: sign-out, expiry or revocation.
+/// Empty with mock data or without a backend (tests).
+final signedOutProvider = Provider<Stream<void>>((ref) {
+  if (EnvConfig.current.useMockData) return const Stream.empty();
+  try {
+    return ApiClient.auth.onAuthStateChange
+        .where((change) => change.event == AuthChangeEvent.signedOut)
+        .map((_) {});
+  } catch (_) {
+    return const Stream.empty();
+  }
+});
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(ref);
@@ -72,8 +90,30 @@ class AuthState {
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final Ref _ref;
+  late final StreamSubscription<void> _signedOut;
 
-  AuthNotifier(this._ref) : super(const AuthState());
+  AuthNotifier(this._ref) : super(const AuthState()) {
+    _signedOut = _ref
+        .read(signedOutProvider)
+        .listen(
+          (_) => _onSignedOut(),
+          // a failed token refresh arrives as a stream error; signedOut follows
+          // if the session is really gone
+          onError: (Object _) {},
+        );
+  }
+
+  void _onSignedOut() {
+    // nothing to drop for guests, or while an account is still being created
+    if (!mounted || state.user == null) return;
+    state = const AuthState(hasCompletedOnboarding: true);
+  }
+
+  @override
+  void dispose() {
+    _signedOut.cancel();
+    super.dispose();
+  }
 
   void enterGuestMode() {
     state = state.copyWith(hasCompletedOnboarding: true, isGuest: true);
