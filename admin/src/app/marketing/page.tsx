@@ -36,18 +36,26 @@ export default function MarketingPage() {
 
   async function createCoupon() {
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("coupons").insert({ code: form.code?.toUpperCase(), discount_type: form.discount_type || "percentage", discount_value: parseFloat(form.discount_value) || 0, min_purchase: parseFloat(form.min_purchase) || 0, max_uses: form.max_uses ? parseInt(form.max_uses) : null, valid_until: form.valid_until || null, created_by: session?.user.id });
+    const { error } = await supabase.from("coupons").insert({ code: form.code?.toUpperCase(), discount_type: form.discount_type || "percentage", discount_value: parseFloat(form.discount_value) || 0, min_purchase: parseFloat(form.min_purchase) || 0, max_uses: form.max_uses ? parseInt(form.max_uses) : null, valid_until: form.valid_until || null, created_by: session?.user.id });
+    // keep the form filled in when the coupon could not be created
+    if (error) { alert(`Não foi possível criar o cupão: ${error.message}`); return; }
     setShowForm(false); setForm({}); loadAll();
   }
 
-  async function toggleCoupon(id: string, active: boolean) { await supabase.from("coupons").update({ active: !active }).eq("id", id); loadAll(); }
-  async function toggleBanner(id: string, active: boolean) { await supabase.from("banners").update({ active: !active }).eq("id", id); loadAll(); }
+  // RLS can block an update or delete without an error, so check that a row changed.
+  function reloadAfter({ data, error }: { data: unknown[] | null; error: { message: string } | null }) {
+    if (error || !data?.length) alert(`Não foi possível guardar: ${error?.message || "sem permissão"}`);
+    loadAll();
+  }
 
-  async function deleteCoupon(id: string) { if (!confirm("Eliminar este cupão?")) return; await supabase.from("coupons").delete().eq("id", id); loadAll(); }
-  async function deleteBanner(id: string) { if (!confirm("Eliminar este banner?")) return; await supabase.from("banners").delete().eq("id", id); loadAll(); }
+  async function toggleCoupon(id: string, active: boolean) { reloadAfter(await supabase.from("coupons").update({ active: !active }).eq("id", id).select("id")); }
+  async function toggleBanner(id: string, active: boolean) { reloadAfter(await supabase.from("banners").update({ active: !active }).eq("id", id).select("id")); }
 
-  async function setCampaignStatus(id: string, status: string) { const { error } = await supabase.from("campaigns").update({ status }).eq("id", id); if (error) alert(error.message); loadAll(); }
-  async function deleteCampaign(id: string) { if (!confirm("Eliminar esta campanha?")) return; await supabase.from("campaigns").delete().eq("id", id); loadAll(); }
+  async function deleteCoupon(id: string) { if (!confirm("Eliminar este cupão?")) return; reloadAfter(await supabase.from("coupons").delete().eq("id", id).select("id")); }
+  async function deleteBanner(id: string) { if (!confirm("Eliminar este banner?")) return; reloadAfter(await supabase.from("banners").delete().eq("id", id).select("id")); }
+
+  async function setCampaignStatus(id: string, status: string) { reloadAfter(await supabase.from("campaigns").update({ status }).eq("id", id).select("id")); }
+  async function deleteCampaign(id: string) { if (!confirm("Eliminar esta campanha?")) return; reloadAfter(await supabase.from("campaigns").delete().eq("id", id).select("id")); }
 
   const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString("pt-MZ", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 

@@ -74,7 +74,12 @@ export default function SecurityPage() {
       const { data: changed, error } = await supabase.from("profile").update({ status }).eq("id", userId).select("id");
       if (error || !changed?.length) { alert(`Não foi possível alterar a conta: ${error?.message || "sem permissão"}`); return; }
     }
-    await supabase.from("user_actions").insert({ user_id: userId, admin_id: session?.user.id, action, reason });
+    const { error: recordError } = await supabase.from("user_actions").insert({ user_id: userId, admin_id: session?.user.id, action, reason });
+    if (recordError) {
+      alert(`Não foi possível registar a acção: ${recordError.message}`);
+      // without a status change nothing happened, so there is nothing to audit
+      if (!status) return;
+    }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `user_${action}`, target_type: "user", target_id: userId, details: { reason } });
     loadAll();
   }

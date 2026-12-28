@@ -72,8 +72,9 @@ export default function AdminsPage() {
 
   async function assignRole(userId: string, roleId: string | null) {
     const { data: { session } } = await supabase.auth.getSession();
-    const { error } = await supabase.from("profile").update({ admin_role_id: roleId }).eq("id", userId);
-    if (error) { alert(error.message); return; }
+    const { data: changed, error } = await supabase.from("profile").update({ admin_role_id: roleId }).eq("id", userId).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível atribuir o papel: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "assign_role", target_type: "user", target_id: userId, details: { role_id: roleId } });
     load();
   }
@@ -84,8 +85,8 @@ export default function AdminsPage() {
     const { data: profile } = await supabase.from("profile").select("id").eq("phone", form.phone).single();
     if (!profile) { alert("Utilizador não encontrado. Deve criar conta primeiro."); return; }
     const { data: { session } } = await supabase.auth.getSession();
-    const { error } = await supabase.from("profile").update({ is_admin: true, admin_role_id: form.role_id || null }).eq("id", profile.id);
-    if (error) { alert(error.message); return; }
+    const { data: changed, error } = await supabase.from("profile").update({ is_admin: true, admin_role_id: form.role_id || null }).eq("id", profile.id).select("id");
+    if (error || !changed?.length) { alert(`Não foi possível adicionar o admin: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "add_admin", target_type: "user", target_id: profile.id, details: { phone: form.phone } });
     setShowForm(false); setForm({}); load();
   }
@@ -93,8 +94,8 @@ export default function AdminsPage() {
   async function removeAdmin(id: string) {
     if (!confirm("Remover privilégios de administrador?")) return;
     const { data: { session } } = await supabase.auth.getSession();
-    const { error } = await supabase.from("profile").update({ is_admin: false, admin_role_id: null }).eq("id", id);
-    if (error) { alert(error.message); return; }
+    const { data: changed, error } = await supabase.from("profile").update({ is_admin: false, admin_role_id: null }).eq("id", id).select("id");
+    if (error || !changed?.length) { alert(`Não foi possível remover o admin: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "remove_admin", target_type: "user", target_id: id, details: {} });
     load();
   }

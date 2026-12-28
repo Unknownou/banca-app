@@ -58,7 +58,9 @@ export default function ComplaintsPage() {
     const resolution = prompt(status === "resolved" ? "Descrição da resolução:" : "Razão da rejeição:");
     if (!resolution) return;
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("complaints").update({ status, resolution, resolved_by: session?.user.id, resolved_at: new Date().toISOString() }).eq("id", id);
+    const { data: changed, error } = await supabase.from("complaints").update({ status, resolution, resolved_by: session?.user.id, resolved_at: new Date().toISOString() }).eq("id", id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível actualizar a reclamação: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `complaint_${status}`, target_type: "complaint", target_id: id, details: { resolution } });
     setSelected(null);
     fetch_();
@@ -66,7 +68,8 @@ export default function ComplaintsPage() {
 
   async function investigate(id: string) {
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("complaints").update({ status: "investigating", assigned_admin_id: session?.user.id }).eq("id", id);
+    const { data: changed, error } = await supabase.from("complaints").update({ status: "investigating", assigned_admin_id: session?.user.id }).eq("id", id).select("id");
+    if (error || !changed?.length) { alert(`Não foi possível actualizar a reclamação: ${error?.message || "sem permissão"}`); return; }
     fetch_();
   }
 
