@@ -7,13 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/network/api_client.dart';
-import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/shimmer_loading.dart';
+import '../../../core/widgets/quick_add.dart';
 
 class SellerPublicProfileScreen extends ConsumerWidget {
   final String sellerId;
@@ -265,11 +264,10 @@ class SellerPublicProfileScreen extends ConsumerWidget {
                           onTap: () => context.push('/product/${product.id}'),
                           onAddToCart: product.stock > 0
                               ? () {
-                                  ref
-                                      .read(cartProvider.notifier)
-                                      .addItem(product);
-                                  AppSnackbar.success(
+                                  quickAddToCart(
                                     context,
+                                    ref,
+                                    product,
                                     '${product.name} adicionado',
                                   );
                                 }

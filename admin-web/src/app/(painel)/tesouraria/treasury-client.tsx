@@ -1,6 +1,8 @@
 'use client';
 
+import { unstable_rethrow } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import type { ActionResult } from '@/lib/types';
 import {
   approveCommissionWithdrawal,
   issueCommissionOtp,
@@ -59,16 +61,18 @@ export function TreasuryClient({
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
-  function run(id: string, task: () => Promise<unknown>, reload = true) {
+  function run(id: string, task: () => Promise<ActionResult>, reload = true) {
     startTransition(async () => {
       try {
-        const result = await task();
-        setMessages((old) => ({ ...old, [id]: JSON.stringify(result) }));
-        if (reload) window.location.reload();
+        const { error } = await task();
+        setMessages((old) => ({ ...old, [id]: error ?? '' }));
+        if (!error && reload) window.location.reload();
       } catch (error) {
+        unstable_rethrow(error);
+        // Sem resposta não se sabe se a operação ficou feita.
         setMessages((old) => ({
           ...old,
-          [id]: error instanceof Error ? error.message : 'Erro inesperado.',
+          [id]: 'Erro inesperado. Recarregue a página e confirme o estado antes de repetir.',
         }));
       }
     });

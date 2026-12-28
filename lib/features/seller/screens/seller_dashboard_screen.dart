@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/order_provider.dart';
 import '../../../core/providers/product_provider.dart';
+import '../../../core/providers/store_provider.dart';
 import '../../../core/models/order.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../chat/unread_messages.dart';
@@ -145,24 +146,7 @@ class _SellerDashboardScreenState extends ConsumerState<SellerDashboardScreen> {
                                   letterSpacing: -0.2,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              const Row(
-                                children: [
-                                  Icon(
-                                    Icons.verified,
-                                    size: 14,
-                                    color: Colors.white70,
-                                  ),
-                                  SizedBox(width: 4),
-                                  TrText(
-                                    'Vendedor Verificado',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              const SellerVerifiedBadge(),
                             ],
                           ),
                         ),
@@ -175,7 +159,8 @@ class _SellerDashboardScreenState extends ConsumerState<SellerDashboardScreen> {
                       ),
                       error: (_, __) => const SizedBox.shrink(),
                       data: (orders) {
-                        final totalRevenue = orders.fold<double>(
+                        final sales = orders.where((o) => o.isSale).toList();
+                        final totalRevenue = sales.fold<double>(
                           0,
                           (sum, o) => sum + o.totalAmount,
                         );
@@ -192,7 +177,7 @@ class _SellerDashboardScreenState extends ConsumerState<SellerDashboardScreen> {
                               child: _StatCard(
                                 label: 'Total Vendas',
                                 value: formatMt(totalRevenue),
-                                subtitle: '${orders.length} pedidos',
+                                subtitle: '${sales.length} pedidos',
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -405,6 +390,30 @@ class _SellerDashboardScreenState extends ConsumerState<SellerDashboardScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown only once the seller's own store has been verified.
+class SellerVerifiedBadge extends ConsumerWidget {
+  const SellerVerifiedBadge({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final verified = ref.watch(mySellerVerifiedProvider).valueOrNull ?? false;
+    if (!verified) return const SizedBox.shrink();
+    return const Padding(
+      padding: EdgeInsets.only(top: 2),
+      child: Row(
+        children: [
+          Icon(Icons.verified, size: 14, color: Colors.white70),
+          SizedBox(width: 4),
+          TrText(
+            'Vendedor Verificado',
+            style: TextStyle(fontSize: 12, color: Colors.white70),
+          ),
+        ],
       ),
     );
   }

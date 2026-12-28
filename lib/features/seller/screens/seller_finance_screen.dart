@@ -24,12 +24,13 @@ class SellerFinanceScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(sellerOrdersProvider),
         ),
         data: (orders) {
-          final totalSales = orders.fold<double>(
+          final sales = orders.where((o) => o.isSale).toList();
+          final totalSales = sales.fold<double>(
             0,
             (s, o) => s + o.totalAmount,
           );
-          final commission = totalSales * 0.10;
-          final balance = totalSales - commission;
+          final commission = sales.fold<double>(0, (s, o) => s + o.commission);
+          final net = sales.fold<double>(0, (s, o) => s + o.sellerNet);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -48,12 +49,12 @@ class SellerFinanceScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       const TrText(
-                        'Saldo Disponível',
+                        'Receita líquida',
                         style: TextStyle(fontSize: 14, color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
                       TrText(
-                        formatMt(balance),
+                        formatMt(net),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
@@ -96,7 +97,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _InfoCard(
-                        label: 'Comissão (10%)',
+                        label: 'Comissão BANCA',
                         value: formatMt(commission),
                         icon: Icons.percent,
                         color: AppColors.warning,
@@ -113,7 +114,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...orders
+                ...sales
                     .take(5)
                     .expand(
                       (order) => [
@@ -129,7 +130,7 @@ class SellerFinanceScreen extends ConsumerWidget {
                         _TransactionItem(
                           title: 'Comissão BANCA',
                           subtitle: 'Pedido #${order.orderNumber}',
-                          amount: '-${formatMt(order.totalAmount * 0.10)}',
+                          amount: '-${formatMt(order.commission)}',
                           date: _formatDate(order.createdAt),
                           isCredit: false,
                         ),

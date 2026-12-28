@@ -58,7 +58,9 @@ export default function OrdersPage() {
     const reason = prompt("Razão do cancelamento:");
     if (!reason) return;
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("purchase").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", id);
+    const { data: changed, error } = await supabase.from("purchase").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível cancelar: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "order_cancelled", target_type: "purchase", target_id: id, details: { reason } });
     setSelected(null);
     fetchOrders();

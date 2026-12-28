@@ -188,6 +188,8 @@ class SupabaseOrderRepository implements OrderRepository, ServerCheckout {
       totalAmount: (row['items_subtotal'] as num?)?.toDouble() ?? total,
       deliveryFee: deliveryFee,
       discountAmount: (row['discount'] as num?)?.toDouble() ?? 0,
+      commission: (row['commission'] as num?)?.toDouble() ?? 0,
+      sellerNet: (row['seller_net'] as num?)?.toDouble() ?? 0,
       status: _parseStatus(row['status'] as String?),
       deliveryAddress: row['delivery_address'] as String? ?? '',
       paymentMethod: 'wallet',

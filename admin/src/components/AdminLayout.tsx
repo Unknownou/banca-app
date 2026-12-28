@@ -33,11 +33,12 @@ export default function AdminLayout({
 
       const { data: profile } = await supabase
         .from("profile")
-        .select("full_name, is_admin")
+        .select("full_name, is_admin, status")
         .eq("id", session.user.id)
         .single();
 
-      if (!profile?.is_admin) {
+      // suspended, banned or blocked admins stay out; no status means active
+      if (!profile?.is_admin || (profile.status ?? "active") !== "active") {
         router.push("/login");
         return;
       }

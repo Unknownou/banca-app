@@ -82,7 +82,9 @@ export default function AuditPage() {
     try { parsed = JSON.parse(editValue); } catch { parsed = editValue; }
     const { data: { session } } = await supabase.auth.getSession();
     const oldValue = editSetting.value;
-    await supabase.from("platform_settings").update({ value: parsed, updated_by: session?.user.id, updated_at: new Date().toISOString() }).eq("key", editSetting.key);
+    const { data: changed, error } = await supabase.from("platform_settings").update({ value: parsed, updated_by: session?.user.id, updated_at: new Date().toISOString() }).eq("key", editSetting.key).select("key");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível guardar a configuração: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: "setting_updated", target_type: "setting", target_id: editSetting.key, details: { key: editSetting.key, old_value: oldValue, new_value: parsed } });
     setEditSetting(null);
     load();

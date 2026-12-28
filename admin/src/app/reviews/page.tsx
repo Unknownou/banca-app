@@ -45,7 +45,9 @@ export default function ReviewsPage() {
       if (!reason) return;
     }
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("reviews").update({ status, removal_reason: reason, removed_by: status === "removed" ? session?.user.id : null }).eq("id", id);
+    const { data: changed, error } = await supabase.from("reviews").update({ status, removal_reason: reason, removed_by: status === "removed" ? session?.user.id : null }).eq("id", id).select("id");
+    // RLS can block an update without an error, so check that a row changed.
+    if (error || !changed?.length) { alert(`Não foi possível moderar a avaliação: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `review_${status}`, target_type: "review", target_id: id, details: { reason } });
     fetch_();
   }

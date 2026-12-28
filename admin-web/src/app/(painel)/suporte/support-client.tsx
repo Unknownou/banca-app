@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ActionForm } from '@/components/action-form';
 import { replySupportTicket, reviewSellerAdRequest, setSupportTicketStatus } from './actions';
 
 type Ticket = {
@@ -22,7 +23,6 @@ const adStatus:Record<string,string>={pending:'Pendente',reviewing:'Em análise'
 export function SupportClient({tickets,messages,ads}:{tickets:Ticket[];messages:Message[];ads:AdRequest[]}) {
   const [tab,setTab]=useState<'tickets'|'ads'>('tickets');
   const [filter,setFilter]=useState('all');
-  const [error,setError]=useState<string|null>(null);
   const filtered=tickets.filter(t=>filter==='all'||t.status===filter);
   const grouped=new Map<string,Message[]>();
   for(const m of messages){const list=grouped.get(m.ticket_id)??[];list.push(m);grouped.set(m.ticket_id,list);}
@@ -35,7 +35,6 @@ export function SupportClient({tickets,messages,ads}:{tickets:Ticket[];messages:
       <button onClick={()=>setTab('tickets')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab==='tickets'?'bg-banca-primary text-white':'border border-banca-border'}`}>Pedidos de suporte ({tickets.length})</button>
       <button onClick={()=>setTab('ads')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab==='ads'?'bg-banca-primary text-white':'border border-banca-border'}`}>Publicidade ({ads.length})</button>
     </div>
-    {error?<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-banca-error">{error}</p>:null}
     {tab==='tickets'?<>
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm text-banca-muted">Estado</label>
@@ -53,18 +52,18 @@ export function SupportClient({tickets,messages,ads}:{tickets:Ticket[];messages:
           <div className="space-y-2">
             {(grouped.get(t.id)??[]).map(m=><div key={m.id} className={`max-w-2xl rounded-lg p-3 text-sm ${m.is_admin?'ml-auto bg-banca-surface-blue':'bg-banca-bg'}`}><p className="mb-1 text-xs font-semibold">{m.is_admin?'Administração':'Vendedor'} · {formatDate(m.created_at)}</p>{m.message}</div>)}
           </div>
-          <form action={async form=>{setError(null);try{await replySupportTicket(form);}catch(e){setError(e instanceof Error?e.message:'Falha ao responder.');}}} className="grid gap-2">
+          <ActionForm action={replySupportTicket} resetOnSuccess className="grid gap-2">
             <input type="hidden" name="ticket_id" value={t.id}/>
             <textarea name="message" required minLength={2} maxLength={5000} rows={3} placeholder="Escreva uma resposta ao utilizador..." className="w-full rounded-lg border border-banca-border p-3 text-sm"/>
             <button className="w-fit rounded-lg bg-banca-primary px-4 py-2 text-sm font-semibold text-white">Enviar resposta</button>
-          </form>
-          <form action={async form=>{setError(null);try{await setSupportTicketStatus(form);}catch(e){setError(e instanceof Error?e.message:'Falha ao alterar estado.');}}} className="flex flex-wrap items-center gap-2">
+          </ActionForm>
+          <ActionForm action={setSupportTicketStatus} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="ticket_id" value={t.id}/>
             <select name="status" defaultValue={t.status??'open'} className="rounded-lg border border-banca-border px-3 py-2 text-sm">
               <option value="open">Aberto</option><option value="in_progress">Em atendimento</option><option value="waiting_user">Aguarda vendedor</option><option value="resolved">Resolvido</option><option value="closed">Fechado</option>
             </select>
             <button className="rounded-lg border border-banca-border px-3 py-2 text-sm">Actualizar estado</button>
-          </form>
+          </ActionForm>
         </div>
       </details>)}
     </>:<>
@@ -77,14 +76,14 @@ export function SupportClient({tickets,messages,ads}:{tickets:Ticket[];messages:
           </div>
           <div className="rounded-lg bg-banca-bg p-3 text-sm"><p className="font-medium">Objectivo</p><p className="mt-1 whitespace-pre-wrap">{a.goal??'—'}</p>{a.notes?<><p className="mt-2 font-medium">Notas</p><p className="whitespace-pre-wrap">{a.notes}</p></>:null}</div>
           {ticket?<details className="rounded-lg border border-banca-border p-3"><summary className="cursor-pointer text-sm font-medium">Ver conversa de suporte associada</summary><div className="mt-3 space-y-2">{(grouped.get(ticket.id)??[]).map(m=><div key={m.id} className="rounded bg-banca-bg p-2 text-sm"><b>{m.is_admin?'Administração':'Vendedor'}:</b> {m.message}</div>)}</div></details>:null}
-          <form action={async form=>{setError(null);try{await reviewSellerAdRequest(form);}catch(e){setError(e instanceof Error?e.message:'Falha ao rever anúncio.');}}} className="grid gap-3 rounded-lg border border-banca-border p-3 md:grid-cols-4">
+          <ActionForm action={reviewSellerAdRequest} className="grid gap-3 rounded-lg border border-banca-border p-3 md:grid-cols-4">
             <input type="hidden" name="request_id" value={a.id}/>
             <label className="text-xs">Decisão<select name="status" defaultValue={a.status==='pending'?'reviewing':a.status} className="mt-1 w-full rounded border border-banca-border p-2 text-sm"><option value="reviewing">Em análise</option><option value="awaiting_payment">Enviar proposta de preço</option><option value="rejected">Recusar</option></select></label>
             <label className="text-xs">Preço (MT)<input name="quoted_price" type="number" min="1" step="0.01" defaultValue={a.quoted_price??''} className="mt-1 w-full rounded border border-banca-border p-2 text-sm"/></label>
             <label className="text-xs">Duração (dias)<input name="quoted_days" type="number" min="1" max="365" defaultValue={a.quoted_days??7} className="mt-1 w-full rounded border border-banca-border p-2 text-sm"/></label>
             <label className="text-xs">Nota / motivo<input name="quote_note" defaultValue={a.quote_note??a.rejection_reason??''} className="mt-1 w-full rounded border border-banca-border p-2 text-sm"/></label>
             <button className="w-fit rounded-lg bg-banca-primary px-4 py-2 text-sm font-semibold text-white md:col-span-4">Guardar decisão e notificar vendedor</button>
-          </form>
+          </ActionForm>
         </section>;
       })}
     </>}

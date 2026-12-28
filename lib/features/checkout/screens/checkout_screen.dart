@@ -201,9 +201,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         if (addresses.isEmpty || _selectedAddressId == null) {
           throw StateError('Adicione e seleccione um endereço de entrega.');
         }
-        final selectedAddr = addresses.firstWhere(
-          (a) => a.id == _selectedAddressId,
-        );
+        final selectedAddr = addresses
+            .where((a) => a.id == _selectedAddressId)
+            .firstOrNull;
+        if (selectedAddr == null) {
+          throw StateError('Adicione e seleccione um endereço de entrega.');
+        }
         if (selectedAddr.fullAddress.trim().isEmpty ||
             selectedAddr.city.trim().isEmpty) {
           throw StateError('O endereço seleccionado está incompleto.');
@@ -283,6 +286,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       }
     } catch (e) {
       if (mounted) {
+        // Without a fresh quote, "os preços mudaram" repeats on every retry.
+        ref.invalidate(quoteProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: TrText(serverMessage(e)),

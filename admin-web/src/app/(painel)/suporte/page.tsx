@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/auth';
+import { fetchAll, PAGE_SIZE } from '@/lib/fetch-all';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { SupportClient } from './support-client';
 
@@ -20,7 +21,7 @@ export default async function SupportPage() {
   const [{data:profiles,error:profileError},{data:products,error:productError},{data:messages,error:messageError}] = await Promise.all([
     userIds.length?db.from('profile').select('id,full_name,phone').in('id',userIds):Promise.resolve({data:[],error:null}),
     productIds.length?db.from('product').select('id,name').in('id',productIds):Promise.resolve({data:[],error:null}),
-    ticketRows.length?db.from('ticket_messages').select('id,ticket_id,sender_id,message,is_admin,created_at').in('ticket_id',ticketRows.map(t=>t.id)).order('created_at',{ascending:true}).limit(1000):Promise.resolve({data:[],error:null}),
+    ticketRows.length?fetchAll(loaded=>db.from('ticket_messages').select('id,ticket_id,sender_id,message,is_admin,created_at').in('ticket_id',ticketRows.map(t=>t.id)).order('created_at',{ascending:true}).order('id',{ascending:true}).range(loaded,loaded+PAGE_SIZE-1)):Promise.resolve({data:[],error:null}),
   ]);
   if(profileError) throw new Error('Falha ao carregar utilizadores: '+profileError.message);
   if(productError) throw new Error('Falha ao carregar produtos: '+productError.message);

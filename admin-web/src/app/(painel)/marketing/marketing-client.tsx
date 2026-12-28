@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
+import { ActionForm } from '@/components/action-form';
 import { createAdminCoupon, createCampaignUpload, discardCampaignUpload, publishCampaign } from './actions';
 
 export function MarketingClient() {
@@ -25,13 +26,14 @@ export function MarketingClient() {
     try {
       if (!(file instanceof File) || file.size === 0) throw new Error('Seleccione uma imagem ou vídeo.');
       const upload = await createCampaignUpload({fileName:file.name,fileType:file.type,fileSize:file.size});
+      if (upload.error !== undefined) throw new Error(upload.error);
       uploadedPath = upload.path;
       const supabase = createClient(upload.supabaseUrl, upload.anonKey);
       const { error: uploadError } = await supabase.storage
         .from('marketing-assets')
         .uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
       if (uploadError) throw new Error('Falha ao enviar o ficheiro: '+uploadError.message);
-      await publishCampaign({
+      const published = await publishCampaign({
         title:String(data.get('title') ?? ''),
         linkUrl:String(data.get('link_url') ?? ''),
         placement:String(data.get('placement') ?? 'home_banner'),
@@ -41,6 +43,7 @@ export function MarketingClient() {
         path:upload.path,
         mediaType:file.type.startsWith('video/')?'video':'image',
       });
+      if (published.error) throw new Error(published.error);
       form.reset();
       setPreview(null);
       setMediaType(null);
@@ -79,7 +82,7 @@ export function MarketingClient() {
       <div className="space-y-2"><p className="text-sm font-medium">Pré-visualização</p><div className="flex min-h-56 items-center justify-center overflow-hidden rounded-xl border border-dashed border-banca-border bg-banca-bg">
         {!preview ? <p className="px-6 text-center text-sm text-banca-hint">A pré-visualização do ficheiro seleccionado aparece aqui.</p> : mediaType==='video' ? <video src={preview} controls muted className="max-h-80 w-full object-contain"/> : <img src={preview} alt="Pré-visualização do banner" className="max-h-80 w-full object-contain"/>}
       </div><p className="text-xs text-banca-hint">Os banners da Home aparecem automaticamente na aplicação quando estão activos e dentro do período configurado.</p></div>
-    </form> : <form action={createAdminCoupon} className="grid gap-4 p-5 md:grid-cols-2">
+    </form> : <ActionForm action={createAdminCoupon} resetOnSuccess className="grid gap-4 p-5 md:grid-cols-2">
       <div><label className="mb-1 block text-sm font-medium">Código promocional</label><input name="code" required minLength={3} maxLength={32} placeholder="BANCA10" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
       <div><label className="mb-1 block text-sm font-medium">Tipo de desconto</label><select name="discount_type" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"><option value="percentage">Percentagem</option><option value="fixed">Valor fixo (MT)</option><option value="free_delivery">Entrega grátis</option></select></div>
       <div><label className="mb-1 block text-sm font-medium">Valor do desconto</label><input name="discount_value" type="number" min="0" step="0.01" defaultValue="10" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
@@ -87,7 +90,7 @@ export function MarketingClient() {
       <div><label className="mb-1 block text-sm font-medium">Limite de utilizações</label><input name="max_uses" type="number" min="0" placeholder="0 = ilimitado" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
       <div><label className="mb-1 block text-sm font-medium">Validade (opcional)</label><input name="valid_until" type="datetime-local" className="w-full rounded-lg border border-banca-border px-3 py-2 text-sm"/></div>
       <div className="md:col-span-2"><button type="submit" className="rounded-lg bg-banca-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-banca-primary-light">Criar cupão activo</button></div>
-    </form>}
+    </ActionForm>}
     <div className="border-t border-banca-border px-5 py-3 text-xs text-banca-hint">Acesso exclusivo à equipa de administração. O upload usa um token temporário de um único ficheiro; a chave de serviço nunca chega ao browser.</div>
   </section>;
 }
