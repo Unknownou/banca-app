@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/product.dart';
-import '../providers/cart_provider.dart';
-import 'app_snackbar.dart';
 import 'product_card.dart';
+import 'quick_add.dart';
 
 class ProductCarousel extends ConsumerWidget {
   final AsyncValue<List<Product>> productsAsync;
@@ -46,9 +45,10 @@ class ProductCarousel extends ConsumerWidget {
                 onTap: () => context.push('/product/${product.id}'),
                 onAddToCart: product.stock > 0
                     ? () {
-                        ref.read(cartProvider.notifier).addItem(product);
-                        AppSnackbar.success(
+                        quickAddToCart(
                           context,
+                          ref,
+                          product,
                           '${product.name} adicionado',
                         );
                       }

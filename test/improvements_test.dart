@@ -1,19 +1,29 @@
+import 'package:banca_app/core/models/variant_options.dart';
 import 'package:banca_app/core/models/order.dart';
 import 'package:banca_app/core/models/product.dart';
 import 'package:banca_app/core/providers/cart_provider.dart';
 import 'package:banca_app/features/orders/receipt.dart';
-import 'package:banca_app/features/seller/screens/add_edit_product_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('variants are read from text and written back', () {
-    final v = parseVariants('40:2, Azul escuro:5')!;
-    expect(v.map((e) => e.stock), [2, 5]);
-    expect(formatVariants(v), '40:2, Azul escuro:5');
-    expect(parseVariants(''), isEmpty);
-    expect(parseVariants('40'), isNull);
-    expect(parseVariants('40:1, 40:2'), isNull);
-    expect(parseVariants('40:-1'), isNull);
+  test('size and colour are kept in one variant name', () {
+    final v = buildVariants([
+      (size: '40', colour: 'Preto', quantity: '2'),
+      (size: '41', colour: 'Azul', quantity: '5'),
+    ])!;
+    expect(v.map((x) => x.name), ['40 · Preto', '41 · Azul']);
+    expect(splitVariant('40 · Preto'), (size: '40', colour: 'Preto'));
+    expect(splitVariant('Azul'), (size: '', colour: 'Azul'));
+    expect(splitVariant('40'), (size: '40', colour: ''));
+    expect(buildVariants([(size: '40', colour: '', quantity: '')]), isNull);
+    expect(
+      buildVariants([
+        (size: '40', colour: '', quantity: '1'),
+        (size: '', colour: 'Azul', quantity: '1'),
+      ]),
+      isNull,
+    );
+    expect(buildVariants([(size: '', colour: '', quantity: '1')]), isNull);
   });
 
   test('the cart respects the stock of the chosen variant', () {

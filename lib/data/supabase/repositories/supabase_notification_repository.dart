@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
+
 import '../../../core/models/notification.dart';
 import '../../../core/network/api_client.dart';
 import '../../repositories/notification_repository.dart';
@@ -21,8 +23,17 @@ class SupabaseNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<int> getUnreadCount() async =>
-      (await getAll()).where((n) => !n.isRead).length;
+  Future<int> getUnreadCount() async {
+    final id = _userId;
+    if (id == null) return 0;
+    // Counted by the server, without downloading rows. `not is true` also
+    // counts a null is_read, which the model treats as unread.
+    return ApiClient.client
+        .from('notifications')
+        .count(CountOption.exact)
+        .eq('user_id', id)
+        .not('is_read', 'is', true);
+  }
 
   @override
   Future<void> markRead(String notificationId) async {

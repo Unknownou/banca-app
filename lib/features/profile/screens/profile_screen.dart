@@ -11,7 +11,9 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/extensions/string_extensions.dart';
+import '../../../core/providers/order_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../chat/unread_messages.dart';
 import '../../../core/widgets/company_credits.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -307,6 +309,11 @@ class ProfileScreen extends ConsumerWidget {
           _MenuItem(
             icon: Icons.receipt_long_outlined,
             label: 'Meus Pedidos',
+            active: activeOrders(ref.watch(buyerOrdersProvider).valueOrNull),
+            unread: unreadFor(
+              ref.watch(unreadMessagesProvider),
+              ref.watch(buyerOrdersProvider).valueOrNull,
+            ),
             onTap: () => context.push('/orders'),
           ),
           _MenuItem(
@@ -663,12 +670,16 @@ class _MenuItem extends StatelessWidget {
   final String label;
   final Color? color;
   final VoidCallback onTap;
+  final int active;
+  final int unread;
 
   const _MenuItem({
     required this.icon,
     required this.label,
     this.color,
     required this.onTap,
+    this.active = 0,
+    this.unread = 0,
   });
 
   @override
@@ -676,7 +687,12 @@ class _MenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
-        leading: Icon(icon, color: color ?? AppColors.textSecondary),
+        leading: OrderCounterIcon(
+          icon,
+          active: active,
+          unread: unread,
+          color: color ?? AppColors.textSecondary,
+        ),
         title: TrText(label),
         trailing: Icon(Icons.chevron_right, color: AppColors.textHint),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

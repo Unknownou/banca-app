@@ -4,15 +4,14 @@ import 'package:banca_app/core/widgets/error_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/product_provider.dart';
 import '../../../core/providers/wishlist_provider.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/product_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/product_grid.dart';
+import '../../../core/widgets/quick_add.dart';
 
 class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key});
@@ -71,9 +70,10 @@ class WishlistScreen extends ConsumerWidget {
                 onTap: () => context.push('/product/${product.id}'),
                 onAddToCart: product.stock > 0
                     ? () {
-                        ref.read(cartProvider.notifier).addItem(product);
-                        AppSnackbar.success(
+                        quickAddToCart(
                           context,
+                          ref,
+                          product,
                           '${product.name} adicionado ao carrinho',
                         );
                       }

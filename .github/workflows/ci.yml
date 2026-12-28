@@ -63,6 +63,22 @@ jobs:
           name: banca-apk-arm64
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
+  web:
+    name: App web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: banca-web
+          path: build/web
+
   portal:
     name: Portal de administração
     runs-on: ubuntu-latest
@@ -123,3 +139,28 @@ jobs:
 
       - name: Vulnerabilidades nas dependências
         run: npm audit --audit-level=high
+
+  admin:
+    name: Painel admin (anterior)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - run: npm ci
+
+      # O build também verifica os tipos. O lint fica de fora até os erros
+      # que já existem serem corrigidos.
+      - name: Compilar
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-publica-de-compilacao

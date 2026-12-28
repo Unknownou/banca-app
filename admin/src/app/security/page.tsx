@@ -69,11 +69,16 @@ export default function SecurityPage() {
     const reason = prompt(`Razão para ${actionLabels[action]?.toLowerCase() || action}:`);
     if (!reason) return;
     const { data: { session } } = await supabase.auth.getSession();
-    await supabase.from("user_actions").insert({ user_id: userId, admin_id: session?.user.id, action, reason });
-    if (["suspend", "ban", "block"].includes(action)) {
-      await supabase.from("profile").update({ status: action === "suspend" ? "suspended" : action === "ban" ? "banned" : "blocked" }).eq("id", userId);
-    } else if (action === "reactivate") {
-      await supabase.from("profile").update({ status: "active" }).eq("id", userId);
+    const status = ({ suspend: "suspended", ban: "banned", block: "blocked", reactivate: "active" } as Record<string, string>)[action];
+    if (status) {
+      const { data: changed, error } = await supabase.from("profile").update({ status }).eq("id", userId).select("id");
+      if (error || !changed?.length) { alert(`Não foi possível alterar a conta: ${error?.message || "sem permissão"}`); return; }
+    }
+    const { error: recordError } = await supabase.from("user_actions").insert({ user_id: userId, admin_id: session?.user.id, action, reason });
+    if (recordError) {
+      alert(`Não foi possível registar a acção: ${recordError.message}`);
+      // without a status change nothing happened, so there is nothing to audit
+      if (!status) return;
     }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `user_${action}`, target_type: "user", target_id: userId, details: { reason } });
     loadAll();

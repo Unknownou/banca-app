@@ -488,7 +488,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final amount = double.tryParse(_amountController.text) ?? 0;
+    final amount = double.tryParse(_amountController.text.replaceAll(',', '.')) ?? 0;
     final fee = double.parse((amount * 0.03).toStringAsFixed(2));
 
     return Container(
@@ -658,7 +658,7 @@ class _WithdrawSheetState extends ConsumerState<_WithdrawSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final amount = double.tryParse(_amountController.text) ?? 0;
+    final amount = double.tryParse(_amountController.text.replaceAll(',', '.')) ?? 0;
     final balance = ref.watch(walletProvider).valueOrNull?.balance ?? 0;
     final overBalance = amount > balance;
 

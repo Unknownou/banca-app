@@ -2,7 +2,7 @@
 
 Marketplace digital multi-vendedor para Moçambique, concebido para aproximar compradores e comerciantes numa única plataforma.
 
-> **Estado do projecto:** aplicação Flutter em desenvolvimento. A arquitectura e os requisitos do produto estão documentados; backend de produção, pagamentos e integrações logísticas ainda não estão confirmados como implementados.
+> **Estado do projecto:** aplicação Flutter ligada a um backend Supabase, com painéis de administração em Next.js. Os documentos em `docs/` descrevem em parte uma arquitectura-alvo (API NestJS) que não foi construída.
 
 ## Visão geral
 
@@ -63,53 +63,25 @@ próprio, destinado apenas à equipa de operação. Ver
 
 ## Stack tecnológica
 
-### Aplicação móvel — presente no projecto
-- Flutter / Dart
-- Riverpod — gestão de estado
-- GoRouter — navegação
-- Google Fonts
-- Cached Network Image
-- Shimmer
-- Intl
-
-### Backend — arquitectura proposta, não confirmada como implementada
-- API REST versionada
-- NestJS / TypeScript (recomendação)
-- PostgreSQL
-- Redis
-- Object Storage
-- Filas/Workers para tarefas assíncronas
-
-### Integrações previstas
-- Paysuite para pagamentos, sujeito a validação técnica e comercial.
-- Parceiros logísticos a seleccionar.
-- Serviços de email, SMS e notificações push a definir.
+- **App (Android e web):** Flutter / Dart, Riverpod, GoRouter, `supabase_flutter`.
+- **Backend:** Supabase (Postgres com RLS, funções SQL, Auth, Storage, Realtime e Edge Functions).
+- **Pagamentos:** carteira BANCA carregada por PaySuite.
+- **Notificações push:** Firebase Cloud Messaging (Android).
+- **Painéis de administração:** Next.js.
 
 ## Estrutura do repositório
 
-A organização abaixo resume as áreas principais identificadas no projecto Flutter. A estrutura exacta pode evoluir durante o desenvolvimento.
-
-```text
-banca-app/
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── PRD.md
-├── e2e/
-│   └── testes end-to-end (Playwright)
-├── lib/
-│   ├── core/
-│   ├── data/
-│   └── features/
-├── test/
-├── pubspec.yaml
-└── README.md
-```
-
-- `lib/core/`: componentes e serviços transversais da aplicação.
-- `lib/data/`: fontes de dados, dados de demonstração e repositórios.
-- `lib/features/`: funcionalidades organizadas por domínio.
-- `test/`: testes Flutter.
-- `e2e/`: cenários end-to-end existentes no repositório.
+| Pasta | Conteúdo |
+|---|---|
+| `lib/core/` | Componentes e serviços transversais da app |
+| `lib/data/` | Repositórios (Supabase e dados de demonstração) |
+| `lib/features/` | Funcionalidades por domínio |
+| `test/` | Testes Flutter |
+| `supabase/` | Migrações e Edge Functions. **Incompleto:** parte do esquema só existe no projecto Supabase |
+| `admin-web/` | Painel com autorização no servidor e testes. É a base a manter |
+| `admin/` | Painel anterior, com mais secções. Sai quando `admin-web/` tiver as mesmas |
+| `docs/` | Requisitos e arquitectura |
+| `e2e/` | Testes Playwright (fora do CI) |
 
 ## Começar a desenvolver
 
@@ -186,19 +158,11 @@ A confirmação de pagamento deverá ser validada no servidor; a aplicação mó
 - O backend e a persistência central são necessários antes de considerar a plataforma pronta para produção.
 - Não guardar dados completos de cartões na aplicação ou na base de dados da BANCA.
 
-## Estado e próximos passos
+## Próximos passos
 
-O repositório já contém uma aplicação Flutter com estrutura por funcionalidades, gestão de estado e navegação, bem como documentação de arquitectura e produto.
-
-Próximos passos recomendados:
-
-1. Auditar os ecrãs e separar fluxos funcionais de dados mock.
-2. Fechar as decisões comerciais e operacionais pendentes no [PRD](docs/PRD.md).
-3. Definir contratos da API e modelo de dados.
-4. Implementar backend, autenticação e persistência.
-5. Ligar progressivamente a aplicação Flutter à API.
-6. Integrar pagamentos, comissões e logística após validação.
-7. Executar testes funcionais, segurança e preparação para publicação.
+1. Trazer para o repositório o esquema completo do Supabase e todas as Edge Functions.
+2. Separar os projectos Supabase de desenvolvimento, teste e produção (hoje é um só).
+3. Passar para `admin-web/` as secções que só existem em `admin/` e retirar `admin/`.
 
 ## Contribuição
 

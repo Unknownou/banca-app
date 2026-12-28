@@ -78,7 +78,7 @@ export default function DashboardPage() {
       supabase.from("purchase").select("*", { count: "exact", head: true }),
       supabase.from("product").select("*", { count: "exact", head: true }),
       supabase.from("product").select("*", { count: "exact", head: true }).eq("approval_status", "pending"),
-      supabase.from("purchase").select("total, commission"),
+      supabase.from("purchase").select("total, commission").in("status", ["paid", "shipped", "delivered"]),
       supabase.from("seller_kyc").select("id, store_name, status, created_at, nuit").order("created_at", { ascending: false }).limit(5),
       supabase.from("complaints").select("*", { count: "exact", head: true }).in("status", ["open", "investigating"]),
       supabase.from("support_tickets").select("*", { count: "exact", head: true }).in("status", ["open", "in_progress"]),

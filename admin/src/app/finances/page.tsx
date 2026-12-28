@@ -66,7 +66,7 @@ export default function FinancesPage() {
     const [txRes, payRes, ordRes, evRes] = await Promise.all([
       supabase.from("wallet_transactions").select("*").order("created_at", { ascending: false }).limit(200),
       supabase.from("payout").select("*").order("created_at", { ascending: false }).limit(200),
-      supabase.from("purchase").select("total, commission, status"),
+      supabase.from("purchase").select("total, commission, status").in("status", ["paid", "shipped", "delivered"]),
       supabase.from("paysuite_webhook_events").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setTransactions(txRes.data || []);
@@ -94,7 +94,8 @@ export default function FinancesPage() {
       if (!reason) return;
       updates.failure_reason = reason;
     }
-    await supabase.from("payout").update(updates).eq("id", id);
+    const { data: changed, error } = await supabase.from("payout").update(updates).eq("id", id).select("id");
+    if (error || !changed?.length) { alert(`Não foi possível actualizar o levantamento: ${error?.message || "sem permissão"}`); return; }
     await supabase.from("admin_audit_log").insert({ admin_id: session?.user.id, action: `payout_${action}`, target_type: "payout", target_id: id, details: updates });
     loadAll();
   }

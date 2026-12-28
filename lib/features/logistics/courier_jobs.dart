@@ -1,4 +1,5 @@
 import 'courier_extras.dart';
+import '../chat/order_chat.dart';
 import '../../core/widgets/notification_bell.dart';
 
 import 'dart:async';
@@ -212,6 +213,7 @@ class _CourierJobsState extends ConsumerState<CourierJobs> {
         style: const TextStyle(color: AppColors.primary),
       ),
       _summary(j),
+      OrderContacts(key: ValueKey('contacts-$id'), orderRef: id),
       if (j['buyer_name'] != null) ...[
         TrText('Telefone da loja: ${j['store_phone'] ?? '-'}'),
         TrText('Cliente: ${j['buyer_name']} · ${j['buyer_phone']}'),

@@ -6,6 +6,12 @@
  * no plural que não existem.
  */
 
+/**
+ * O que uma Server Action devolve. Um erro que o administrador deve ler vai em
+ * `error` e não em `throw`: em produção o Next apaga a mensagem das excepções.
+ */
+export type ActionResult = { error?: string };
+
 /** Os valores do tipo `kyc_status` em `seller_kyc`. */
 export type KycStatus = 'pending' | 'approved' | 'rejected';
 
