@@ -55,7 +55,7 @@ class TermsScreen extends StatelessWidget {
             ),
             _buildSection(
               '5. Comissões e Taxas',
-              '• A BANCA fica com 10% do valor dos produtos de cada venda e 2% da taxa de entrega.\n'
+              '• A BANCA fica com 12% do valor dos produtos de cada venda e 2% da taxa de entrega.\n'
                   '• A PaySuite cobra 3% em cada depósito na carteira.\n'
                   '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.\n'
                   '• O estafeta recebe a taxa de entrega menos os 2%.\n'
