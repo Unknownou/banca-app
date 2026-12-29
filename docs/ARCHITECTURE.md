@@ -190,7 +190,7 @@ Cada módulo deve expor uma interface clara e evitar acesso directo às tabelas 
 
 ## 8. Pagamentos e comissão
 
-A taxa de comissão definida para o projecto é de **15% sobre as transferências elegíveis**. A base exacta de cálculo deve ser formalizada antes da implementação: valor do produto, inclusão/exclusão da entrega, descontos, reembolsos e taxas do gateway.
+A taxa de comissão sobre vendas aprovada para o projecto é **15%**. A base exacta de cálculo deve ser formalizada antes da implementação: valor do produto, inclusão/exclusão da entrega, descontos, reembolsos e taxas do gateway.
 
 Exemplo ilustrativo, se a comissão incidir sobre o valor elegível do produto:
 - Valor elegível: 1.000 MT
@@ -328,7 +328,7 @@ Observabilidade:
 
 Antes de fechar a arquitectura de produção, confirmar:
 1. Documentação e capacidades exactas da integração Paysuite.
-2. Se a comissão de 15% incide sobre produtos, total da encomenda ou outra base.
+2. Se a comissão de 15% incide sobre produtos, total da encomenda ou outra base de cálculo.
 3. Modelo de liquidação aos vendedores e responsabilidade por reembolsos.
 4. Parceiros logísticos, cálculo de portes e cobertura geográfica.
 5. Métodos de pagamento disponíveis no lançamento.

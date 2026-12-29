@@ -50,7 +50,7 @@ const englishStrings = <String, String>{
   'Cidade': 'City',
   'Comece a vender adicionando\no seu primeiro produto':
       'Start selling by adding\nyour first product',
-  'Comissão (12%)': 'Commission (12%)',
+  'Comissão (15%)': 'Commission (15%)',
   'Comissão BANCA': 'BANCA commission',
   'Comprador': 'Buyer',
   'Comprar': 'Buy',
@@ -322,8 +322,8 @@ const englishStrings = <String, String>{
   'Carregue todas as fotos obrigatórias': 'Upload all required photos',
   'Número moçambicano inválido': 'Invalid Mozambican number',
   'Verificação KYC': 'KYC verification',
-  'Comissão da plataforma: 15% sobre cada venda (12% BANCA + 3% Paysuite).':
-      'Platform commission: 15% of each sale (12% BANCA + 3% Paysuite).',
+  'Comissão da plataforma: 15% sobre cada venda.':
+      'Platform commission: 15% of each sale.',
   'Número do BI': 'ID number',
   'Fotos obrigatórias': 'Required photos',
   'Processo de Verificação': 'Verification process',
@@ -608,8 +608,8 @@ const englishStrings = <String, String>{
   'Verificacao KYC': 'Identity check',
   'Documentos necessarios para vender no BANCA':
       'Documents needed to sell on BANCA',
-  'Comissao da BANCA: 12% sobre cada venda. A PaySuite cobra 3% nos depositos.':
-      'BANCA commission: 12% of each sale. PaySuite charges 3% on deposits.',
+  'Comissao da BANCA: 15% sobre cada venda. A PaySuite cobra 3% nos depositos.':
+      'BANCA commission: 15% of each sale. PaySuite charges 3% on deposits.',
   'Numero do BI': 'ID number',
   'Fotos obrigatorias': 'Required photos',
   'Dados da Loja': 'Store Details',
@@ -642,8 +642,8 @@ const englishStrings = <String, String>{
   '• O saldo na carteira não gera juros.':
       '• The wallet balance earns no interest.',
   '5. Comissões e Taxas': '5. Commissions and Fees',
-  '• A plataforma cobra 12% sobre o valor dos produtos de cada venda.':
-      '• The platform charges 12% of the product value of each sale.',
+  '• A plataforma cobra 15% sobre o valor dos produtos de cada venda.':
+      '• The platform charges 15% of the product value of each sale.',
   '• Na entrega ao domicílio o comprador paga também a taxa de entrega, mostrada antes da compra.': '• For home delivery the buyer also pays the delivery fee, shown before purchase.',
   '• A taxa de entrega é do estafeta, menos a percentagem da plataforma.':
       '• The delivery fee goes to the courier, less the platform percentage.',
@@ -875,8 +875,8 @@ const englishStrings = <String, String>{
   'Fotos do Produto': 'Product photos',
   'Ex: Ténis Esportivos Nike': 'E.g.: Nike sports sneakers',
   'Indique o peso em kg': 'Enter the weight in kg',
-  'A BANCA cobra 12% de comissão sobre cada venda':
-      'BANCA takes a 12% commission on each sale',
+  'A BANCA cobra 15% de comissão sobre cada venda':
+      'BANCA takes a 15% commission on each sale',
   'Publicar Produto': 'Publish product',
   'Formatos disponíveis': 'Available formats',
   'Os meus pedidos': 'My requests',
@@ -1320,7 +1320,7 @@ const englishStrings = <String, String>{
       'The customer changed the delivery address.',
   'Veja o novo endereço na entrega.': 'See the new address on the delivery.',
   'EMERGÊNCIA de estafeta': 'Courier EMERGENCY',
-  '• A BANCA fica com 10% do valor dos produtos de cada venda e 2% da taxa de entrega.': '• BANCA keeps 10% of the product value of each sale and 2% of the delivery fee.',
+  '• A BANCA fica com 15% do valor dos produtos de cada venda e 2% da taxa de entrega.': '• BANCA keeps 15% of the product value of each sale and 2% of the delivery fee.',
   '• A PaySuite cobra 3% em cada depósito na carteira.':
       '• PaySuite charges 3% on every wallet deposit.',
   '• O estafeta recebe a taxa de entrega menos os 2%.':
@@ -1341,11 +1341,6 @@ const englishStrings = <String, String>{
   'Código para dar ao cliente': 'Code to give the customer',
   'Dê-o ao cliente só com a encomenda entregue. O pagamento é libertado quando ele o escrever.': 'Give it only after handing over the order. Payment is released when the customer types it.',
   'Cliente avisado. Peça-lhe o código.': 'Customer notified. Ask for the code.',
-  'A BANCA cobra 10% de comissão sobre cada venda':
-      'BANCA takes a 10% commission on each sale',
-  'Comissão (10%)': 'Commission (10%)',
-  'Comissao da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depositos.':
-      'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
   'O estafeta chegou com a sua encomenda':
       'The courier is here with your order',
   'O seu código de recepção é {}. Dê-o só depois de ter a encomenda nas mãos.':
@@ -1363,8 +1358,8 @@ const englishStrings = <String, String>{
   'Algo correu mal. Tente novamente.': 'Something went wrong. Try again.',
   'Ligue os dados móveis ou o Wi-Fi. Este aviso fecha sozinho quando a rede voltar.': 'Turn on mobile data or Wi-Fi. This closes by itself when the network returns.',
   'Continuar sem rede': 'Continue offline',
-  'Comissão da BANCA: 10% sobre cada venda. A PaySuite cobra 3% nos depósitos.':
-      'BANCA commission: 10% of each sale. PaySuite charges 3% on deposits.',
+  'Comissão da BANCA: 15% sobre cada venda. A PaySuite cobra 3% nos depósitos.':
+      'BANCA commission: 15% of each sale. PaySuite charges 3% on deposits.',
   'Página não encontrada': 'Page not found',
   'Este endereço não existe na BANCA.': 'This address does not exist in BANCA.',
   'Ir para o início': 'Go to home',
