@@ -1341,11 +1341,6 @@ const englishStrings = <String, String>{
   'Código para dar ao cliente': 'Code to give the customer',
   'Dê-o ao cliente só com a encomenda entregue. O pagamento é libertado quando ele o escrever.': 'Give it only after handing over the order. Payment is released when the customer types it.',
   'Cliente avisado. Peça-lhe o código.': 'Customer notified. Ask for the code.',
-  'A BANCA cobra 15% de comissão sobre cada venda':
-      'BANCA takes a 15% commission on each sale',
-  'Comissão (15%)': 'Commission (15%)',
-  'Comissao da BANCA: 15% sobre cada venda. A PaySuite cobra 3% nos depositos.':
-      'BANCA commission: 15% of each sale. PaySuite charges 3% on deposits.',
   'O estafeta chegou com a sua encomenda':
       'The courier is here with your order',
   'O seu código de recepção é {}. Dê-o só depois de ter a encomenda nas mãos.':
