@@ -231,14 +231,14 @@ Reviews, cupões, fidelização, chat e recomendações ficam fora do núcleo t�
 
 ### 7.3 Comissão
 
-A taxa indicada no PRD é 15%, mas a base de cálculo permanece por aprovar. Antes de activar comissões reais, definir formalmente:
+A taxa de comissão sobre vendas aprovada é 15%, mas a base de cálculo permanece por aprovar. Antes de activar comissões reais, definir formalmente:
 - Incidência sobre produtos ou total da encomenda.
 - Tratamento de portes, descontos e taxas do gateway.
 - Tratamento de cancelamentos parciais, devoluções e reembolsos.
 - Momento de reconhecimento da comissão.
 - Regras de liquidação e saldo do vendedor.
 
-Guardar taxa, base, valor, moeda e versão da regra no momento da operação. O exemplo de 15% sobre 1.000 MT não deve ser tratado como regra definitiva sem aprovação.
+A taxa de 15% está aprovada; o exemplo sobre 1.000 MT continua ilustrativo até se aprovar a base de cálculo.
 
 ## 8. Pagamentos e segurança financeira
 
@@ -493,7 +493,7 @@ O MVP só pode ser considerado tecnicamente pronto quando:
 | Gateway PaySuite | Pretendido; validar API, contrato e cobertura |
 | Modelo de autenticação/OTP | Definir fornecedor e fluxo |
 | Parceiro logístico | Pendente |
-| Comissão de 15% | Taxa indicada; base e liquidação por aprovar |
+| Comissão de 15% | Taxa aprovada; base e liquidação por aprovar |
 | Política de retenção e backups | Definir |
 | Metas finais de disponibilidade/desempenho | Validar após testes |
 | Portal administrativo | Definir se será web separado ou módulo dedicado |

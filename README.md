@@ -17,7 +17,7 @@ A BANCA pretende permitir que pessoas e empresas descubram produtos, comprem a v
 | Plataformas | Android e iOS |
 | Aplicação móvel | Flutter / Dart |
 | Moeda inicial | Metical moçambicano (MZN / MT) |
-| Comissão indicada | 15% — base de cálculo por validar |
+| Comissão aprovada | 15% — base de cálculo por validar |
 
 ## Documentação
 
@@ -151,7 +151,7 @@ A confirmação de pagamento deverá ser validada no servidor; a aplicação mó
 
 ## Regras e decisões importantes
 
-- A taxa de comissão indicada é 15%; a base de cálculo ainda precisa de aprovação.
+- A taxa de comissão aprovada é 15%; a base de cálculo ainda precisa de aprovação.
 - A moeda inicial de apresentação é MZN/MT.
 - Paysuite é a opção de gateway pretendida, mas a integração depende da documentação, credenciais e validação do fornecedor.
 - Parceiros logísticos, cobertura, custos e prazos ainda precisam de definição.

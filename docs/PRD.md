@@ -143,7 +143,7 @@ A prioridade final destas funcionalidades depende de validação com utilizadore
 - Cancelamentos parciais devem ser suportados conforme o estado da encomenda e a política a aprovar.
 
 ### 6.2 Comissão
-A taxa indicada para o projecto é **15%**. A base exacta ainda carece de decisão formal: valor dos produtos, inclusão de portes, descontos, taxas do gateway, cancelamentos e reembolsos.
+A taxa de comissão sobre vendas aprovada para o projecto é **15%**. A base exacta ainda carece de decisão formal: valor dos produtos, inclusão de portes, descontos, taxas do gateway, cancelamentos e reembolsos.
 
 Até essa decisão, qualquer cálculo em protótipos deve ser identificado como ilustrativo. O sistema deverá guardar a taxa, a base de cálculo e o valor calculado no momento da operação.
 
@@ -284,7 +284,7 @@ O MVP só deverá ser considerado funcional quando:
 ## 14. Riscos e dependências
 
 - A integração Paysuite depende de documentação, credenciais e aprovação comercial.
-- A comissão de 15% não pode ser implementada definitivamente sem base de cálculo e regras de reembolso.
+- A taxa de 15% está aprovada; a implementação financeira definitiva ainda depende da base de cálculo e das regras de reembolso.
 - A logística depende de parceiros, cobertura e modelo de cobrança.
 - A operação financeira depende de regras de liquidação e reconciliação.
 - Requisitos legais, fiscais, de protecção de dados e de comércio electrónico devem ser revistos localmente.
@@ -298,7 +298,7 @@ O MVP só deverá ser considerado funcional quando:
 | Android e iOS | Definido |
 | Flutter/Dart | Definido |
 | Marketplace B2C e B2B | Definido como visão do produto |
-| Comissão de 15% | Taxa indicada; base de cálculo por aprovar |
+| Comissão de 15% | Taxa sobre vendas aprovada; base de cálculo por aprovar |
 | Paysuite | Gateway pretendido; integração por validar |
 | Parceiros e modelo logístico | Pendente |
 | Métodos de pagamento no lançamento | Pendente |
